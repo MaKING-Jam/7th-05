@@ -6,6 +6,10 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 5f;
+
+    [Header("References")]
+    [SerializeField] private Transform palmPoint;
+    public Vector2 PalmPointPosition => palmPoint.position;
     private PlayerInput input;
 
     private void Awake()
