@@ -4,15 +4,23 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    [Header("Movement Settings")]
+    [SerializeField] private float moveSpeed = 5f;
+    private PlayerInput input;
+
+    private void Awake()
     {
-        
+        input = GetComponent<PlayerInput>();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        
+        Move();
+    }
+
+    private void Move()
+    {
+        Vector2 move = input.MoveInput * moveSpeed * Time.deltaTime;
+        transform.Translate(move.x, move.y, 0);
     }
 }

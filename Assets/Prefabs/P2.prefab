@@ -64,6 +64,14 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -0.107
       objectReference: {fileID: 0}
+    - target: {fileID: 8999302089723950324, guid: d5c812e2ded6c9e40a4a79ea01f17668, type: 3}
+      propertyPath: clapAction
+      value: 
+      objectReference: {fileID: -7351009588648383458, guid: ba3c6da21c07ee74393e6c7da2eb3e59, type: 3}
+    - target: {fileID: 8999302089723950324, guid: d5c812e2ded6c9e40a4a79ea01f17668, type: 3}
+      propertyPath: moveAction
+      value: 
+      objectReference: {fileID: 3340944867628179272, guid: ba3c6da21c07ee74393e6c7da2eb3e59, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
