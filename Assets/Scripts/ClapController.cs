@@ -14,6 +14,10 @@ public class ClapController : MonoBehaviour
     [SerializeField] private float clapTimeWindow = 0.3f;
     [SerializeField] private float maxClapDistance = 2f;
 
+    [Header("Attack Settings")]
+    [SerializeField] private float attackRadius = 2f;
+    [SerializeField] private int attackDamage = 1;
+
     private float p1ClapTime = float.NegativeInfinity;
     private float p2ClapTime = float.NegativeInfinity;
 
@@ -75,7 +79,7 @@ public class ClapController : MonoBehaviour
     private void Clap()
     {
         Vector2 clapCenter = GetClapCenter(); //공격 위치
-        Debug.Log($"짝! 위치: {clapCenter}");
+        Attack(clapCenter);
     }
 
     private bool IsWithinClapDistance()
@@ -89,10 +93,23 @@ public class ClapController : MonoBehaviour
         return (p1.PalmPointPosition + p2.PalmPointPosition) * 0.5f;
     }
 
-    private void OnDrawGizmosSelected() //디버그: 박수 입력 거리 시각화 //Codex 사용
+    private void Attack(Vector2 center)
+    {
+        Debug.Log($"짝! 위치: {center}");
+        //TODO: 공격 범위 내 몬스터 탐색
+        //TODO: 탐색된 몬스터에 피해 전달
+    }
+
+    //디버깅: 시각화 //Codex 사용
+    //박수 입력 거리 시각화
+    //공격 범위 시각화
+    private void OnDrawGizmosSelected() 
     {
         if (p1 == null || p2 == null) return;
 
+        Vector2 center = GetClapCenter();
+
+        //박수 입력 거리
         Gizmos.color = IsWithinClapDistance()
             ? Color.green
             : Color.red;
@@ -102,7 +119,12 @@ public class ClapController : MonoBehaviour
             p2.PalmPointPosition
         );
 
+        //박수 중심점
         Gizmos.color = Color.yellow;
         Gizmos.DrawSphere(GetClapCenter(), 0.05f);
+
+        //공격 범위
+        Gizmos.color = new Color(0f, 1f, 1f, 0.2f);
+        Gizmos.DrawSphere(center, attackRadius);
     }
 }
