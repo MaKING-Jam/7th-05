@@ -29,7 +29,6 @@ public class PlayerInput : MonoBehaviour
     }
     private void HandleClap(InputAction.CallbackContext context)
     {
-        Debug.Log($"{gameObject.name}: Clap!");
         OnClapPressed?.Invoke();
     }
 }

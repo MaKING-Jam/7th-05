@@ -13,13 +13,22 @@ public class ClapController : MonoBehaviour
     [Header("Clap Settings")]
     [SerializeField] private float clapTimeWindow = 0.3f;
     [SerializeField] private float maxClapDistance = 2f;
+    [SerializeField] private float cooldownDuration = 1f;
+    private enum ClapState //FSM
+    {
+        Ready, //박수 입력 가능
+        Waiting, //상대 박수 입력 대기
+        Cooldown //쿨타임: 박수 입력 불가
+    }
+
+    private ClapState currentState = ClapState.Ready;
+    private PlayerInput firstInput;
+    private float firstInputTime;
+    private float cooldownTimer;
 
     [Header("Attack Settings")]
     [SerializeField] private float attackRadius = 2f;
     [SerializeField] private int attackDamage = 1;
-
-    private float p1ClapTime = float.NegativeInfinity;
-    private float p2ClapTime = float.NegativeInfinity;
 
     private void Awake()
     {
@@ -39,27 +48,85 @@ public class ClapController : MonoBehaviour
         p2Input.OnClapPressed -= HandleP2Clap;
     }
 
+    private void Update()
+    {
+        switch (currentState)
+        {
+            case ClapState.Waiting:
+                UpdateWaitingState();
+                break;
+            case ClapState.Cooldown:
+                UpdateCooldownState();
+                break;
+        }
+    }
+
+    private void UpdateWaitingState()
+    {
+        //박수 입력 시간 초과 판정
+        if (Time.time - firstInputTime <= clapTimeWindow) return;
+        Debug.Log("박수 실패: 입력 시간 초과");
+        StartCooldown();
+    }
+    private void UpdateCooldownState()
+    {
+        cooldownTimer -= Time.deltaTime;
+        if (cooldownTimer > 0f) return;
+
+        cooldownTimer = 0f;
+        currentState = ClapState.Ready;
+        Debug.Log($"{currentState}: 쿨타임 종료");
+    }
+
     private void HandleP1Clap()
     {
-        p1ClapTime = Time.time;
+        HandleClapInput(p1Input);
         TryClap();
     }
 
     private void HandleP2Clap()
     {
-        p2ClapTime = Time.time;
+        HandleClapInput(p2Input);
         TryClap();
+    }
+    private void HandleClapInput(PlayerInput player)
+    {
+        switch (currentState)
+        {
+            case ClapState.Ready:
+                StartWaiting(player);
+                break;
+
+            case ClapState.Waiting:
+                //
+                break;
+
+            case ClapState.Cooldown:
+                Debug.Log("박수 실패: 쿨타임 중");
+                break;
+        }
+    }
+    private void StartWaiting(PlayerInput player)
+    {
+        currentState = ClapState.Waiting;
+
+        firstInput = player;
+        firstInputTime = Time.time;
+
+        Debug.Log($"{currentState}: {player.gameObject.name} 박수 입력");
+    }
+
+    private void StartCooldown()
+    {
+        currentState = ClapState.Cooldown;
+        firstInput = null; //박수 입력 초기화
+        cooldownTimer = cooldownDuration;
+        Debug.Log($"{currentState}: 쿨타임 시작({cooldownDuration}초)");
     }
 
     //박수 입력 판정
     private void TryClap()
     {
-        float timeDifference = Mathf.Abs(p1ClapTime - p2ClapTime);
-
-        if (timeDifference > clapTimeWindow) return; //박수 입력 시간 판정
-
-        ResetInput();
-
         if (!IsWithinClapDistance()) //박수 입력 거리 판정
         {
             Debug.Log("박수 실패: 입력 거리 초과");
@@ -67,13 +134,7 @@ public class ClapController : MonoBehaviour
         }
 
         Clap();
-    }
-
-    //박수 입력 초기화(한 번에 박수 여러 번 치는 것 방지)
-    private void ResetInput()
-    {
-        p1ClapTime = float.NegativeInfinity;
-        p2ClapTime = float.NegativeInfinity;
+        StartCooldown();
     }
 
     private void Clap()
