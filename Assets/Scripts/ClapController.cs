@@ -81,13 +81,11 @@ public class ClapController : MonoBehaviour
     private void HandleP1Clap()
     {
         HandleClapInput(p1Input);
-        TryClap();
     }
 
     private void HandleP2Clap()
     {
         HandleClapInput(p2Input);
-        TryClap();
     }
     private void HandleClapInput(PlayerInput player)
     {
@@ -98,7 +96,9 @@ public class ClapController : MonoBehaviour
                 break;
 
             case ClapState.Waiting:
-                //
+                UpdateWaitingState();
+                if (currentState != ClapState.Waiting || player == firstInput) return;
+                TryClap();
                 break;
 
             case ClapState.Cooldown:
