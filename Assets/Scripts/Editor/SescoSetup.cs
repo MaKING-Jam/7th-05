@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 상단 메뉴 Sesco 에서 실행.
-/// 1) 샘플 데이터 만들기(갱신): 기획서 웨이브 1~8 + WaveSet + 강화 아이템 7종 + 임시 몬스터 5종 프리팹 (다시 실행하면 기획 수치로 덮어씀)
+/// 1) 샘플 데이터 만들기(갱신): 기획서 웨이브 1~8 + WaveSet + 강화 아이템 8종 + 임시 몬스터 7종(대왕 2종 포함) 프리팹 (다시 실행하면 기획 수치로 덮어씀)
 /// 2) 현재 씬에 게임 시스템 세팅: 매니저/플레이영역/카드/캔버스/카메라 + 해상도 1920x1080
 /// 씬 오브젝트는 이미 있으면 재사용함. 샘플 데이터는 1번을 다시 누르면 기획 수치로 갱신됨.
 /// </summary>
@@ -30,30 +30,34 @@ public static class SescoSetup
         CreateMonsterPrefab(MonsterType.Beetle, "Placeholder_Beetle", 2, 1.2f, 200, 2.0f, 0.8f, new Color(0.2f, 0.5f, 0.25f));
         CreateMonsterPrefab(MonsterType.Cockroach, "Placeholder_Cockroach", 1, 1.6f, 200, 1.5f, 0.7f, new Color(0.45f, 0.25f, 0.1f));
         CreateMonsterPrefab(MonsterType.Wasp, "Placeholder_Wasp", 1, 2.4f, 300, 1.0f, 0.7f, new Color(0.95f, 0.8f, 0.1f));
+        // 특수 웨이브 보스 (일반보다 3배 크기). 분열/무제한 번식/빠른 돌진 같은 특성은 진짜 프리팹(조혜민)에서
+        CreateMonsterPrefab(MonsterType.GiantFruitFly, "Placeholder_GiantFruitFly", 4, 1.5f, 600, 1.5f, 1.5f, new Color(0.65f, 0.35f, 0.1f));
+        CreateMonsterPrefab(MonsterType.GiantWasp, "Placeholder_GiantWasp", 5, 2.4f, 700, 1.0f, 2.1f, new Color(0.85f, 0.6f, 0.05f));
 
         // 기획서 웨이브 표 (노션 12/19 수정본). 1웨이브는 전부 즉시, 2웨이브부터 60% / 10초 후 나머지.
-        // 4, 8 웨이브는 특수 웨이브 (전부 즉시). 9웨이브부터는 WaveSet 이 자동 계산.
+        // 4, 8 웨이브는 특수 웨이브 (대왕 1 + 일반 3, 전부 즉시). 9웨이브부터는 WaveSet 이 자동 계산.
         //                       모기 초파리 딱정 바퀴 말벌
         var waves = new List<WaveData>
         {
             MakeWave("Wave_01", false, 5, 0, 0, 0, 0, 1f),
             MakeWave("Wave_02", false, 5, 2, 0, 0, 0, 0.6f),
-            MakeWave("Wave_03", false, 5, 2, 1, 0, 0, 0.6f),
-            MakeWave("Wave_04", true,  0, 8, 0, 0, 0, 1f),
-            MakeWave("Wave_05", false, 5, 3, 1, 1, 0, 0.6f),
-            MakeWave("Wave_06", false, 5, 3, 2, 1, 1, 0.6f),
-            MakeWave("Wave_07", false, 5, 3, 2, 2, 2, 0.6f),
-            MakeWave("Wave_08", true,  0, 0, 0, 0, 6, 1f),
+            MakeWave("Wave_03", false, 5, 2, 0, 0, 1, 0.6f),
+            MakeWave("Wave_04", true,  0, 3, 0, 0, 0, 1f, giantFruitFly: 1),
+            MakeWave("Wave_05", false, 5, 3, 1, 0, 2, 0.6f),
+            MakeWave("Wave_06", false, 5, 3, 1, 1, 3, 0.6f),
+            MakeWave("Wave_07", false, 5, 3, 2, 2, 3, 0.6f),
+            MakeWave("Wave_08", true,  0, 0, 0, 0, 3, 1f, giantWasp: 1),
         };
 
         var set = LoadOrCreate<WaveSet>($"{DataDir}/WaveSet.asset");
         set.waves.Clear();
         set.waves.AddRange(waves);
         set.extraPerWave = 2;
-        set.addOrder = new[] { MonsterType.Mosquito, MonsterType.FruitFly, MonsterType.Beetle, MonsterType.Cockroach, MonsterType.Wasp };
+        set.addOrder = new[] { MonsterType.Mosquito, MonsterType.FruitFly, MonsterType.Beetle, MonsterType.Wasp, MonsterType.Cockroach };
         set.specialEvery = 4;
-        set.fruitFlySwarmStart = 8; set.fruitFlySwarmStep = 4;
-        set.waspSwarmStart = 6; set.waspSwarmStep = 3;
+        set.fruitFlySwarmStart = 3; set.fruitFlySwarmStep = 4;
+        set.waspSwarmStart = 3; set.waspSwarmStep = 3;
+        set.bossHpStep = 1; // 기획: 재등장마다 보스 체력 증가 (수치 미정, 임시)
         EditorUtility.SetDirty(set);
 
         // 기획에서 빠진 아이템 정리
@@ -63,9 +67,10 @@ public static class SescoSetup
         // 능력치 강화형
         MakeStat("Upgrade_BigGlove", "왕장갑", "손 크기, 박수 반경 +15px, 두 손 최대 거리 +40px\n최대: 3번째 박수마다 거대 박수(반경 180px, 피해 2)", StatType.ClapRange, 0.15f, 3,
             new StatEffect(StatType.MaxHandDistance, 0.4f), new StatEffect(StatType.HandScale, 0.15f));
-        MakeStat("Upgrade_EnergyDrink", "에너지 드링크", "박수 쿨타임 -0.15초\n최대: 3번째 박수마다 0.3초 뒤 추가 공격", StatType.ClapCooldown, -0.15f, 3);
+        MakeStat("Upgrade_EnergyDrink", "에너지 드링크", "박수 쿨타임 -0.15초\n최대: 3번째 박수마다 3초간 쿨타임 0.15초", StatType.ClapCooldown, -0.15f, 3);
         MakeStat("Upgrade_CoupleRing", "커플링", "동시 입력 허용 시간 +0.05초\n최대: 3번째 박수마다 십자 레이저", StatType.TimingWindow, 0.05f, 3);
         MakeStat("Upgrade_Sneakers", "운동화", "손 이동 속도 +50px/s\n최대: 3번째 박수마다 3초간 질주(속도 +50%, 스턴 무시)", StatType.HandSpeed, 0.5f, 3);
+        MakeStat("Upgrade_PowerGlove", "파워 장갑", "박수 공격력 +1\n최대: 처치한 몬스터가 폭발(반경 100px, 피해 1, 박수당 최대 3번)", StatType.ClapDamage, 1f, 2);
         // 오브젝트 생성형 (다음 웨이브 첫 박수 때 자동 생성)
         MakeConsumable("Upgrade_Trap", "트랩", "다음 웨이브 첫 박수 때 생성. 8초간 450px 안 몬스터를 끌어당김", ConsumableType.Trap);
         MakeConsumable("Upgrade_Web", "거미줄", "다음 웨이브 첫 박수 때 생성. 8초간 300px 안 몬스터 이동 정지", ConsumableType.Web);
@@ -182,27 +187,7 @@ public static class SescoSetup
         if (so.FindProperty("waveSet").objectReferenceValue == null) so.FindProperty("waveSet").objectReferenceValue = waveSet;
         if (so.FindProperty("defaultMonsterPrefab").objectReferenceValue == null)
             so.FindProperty("defaultMonsterPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Placeholder_Mosquito.prefab");
-        var mp = so.FindProperty("monsterPrefabs");
-        // 없는 종류만 추가 (조혜민 프리팹이 연결된 항목은 건드리지 않음)
-        var prefabNames = new Dictionary<MonsterType, string>
-        {
-            { MonsterType.Mosquito, "Placeholder_Mosquito" },
-            { MonsterType.FruitFly, "Placeholder_FruitFly" },
-            { MonsterType.Beetle, "Placeholder_Beetle" },
-            { MonsterType.Wasp, "Placeholder_Wasp" },
-            { MonsterType.Cockroach, "Placeholder_Cockroach" },
-        };
-        foreach (var kv in prefabNames)
-        {
-            bool found = false;
-            for (int i = 0; i < mp.arraySize; i++)
-                if (mp.GetArrayElementAtIndex(i).FindPropertyRelative("type").intValue == (int)kv.Key) { found = true; break; }
-            if (found) continue;
-            mp.arraySize++;
-            var e = mp.GetArrayElementAtIndex(mp.arraySize - 1);
-            e.FindPropertyRelative("type").intValue = (int)kv.Key;
-            e.FindPropertyRelative("prefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/{kv.Value}.prefab");
-        }
+        EnsureMonsterEntries(so.FindProperty("monsterPrefabs"));
         so.FindProperty("playArea").objectReferenceValue = box;
         so.FindProperty("monsterParent").objectReferenceValue = inGameRoot.transform;
         so.ApplyModifiedProperties();
@@ -210,15 +195,7 @@ public static class SescoSetup
         so = new SerializedObject(um);
         so.FindProperty("playerStats").objectReferenceValue = stats;
         so.FindProperty("itemInventory").objectReferenceValue = inv;
-        // 풀은 Assets/Data/Upgrades 폴더 기준으로 매번 다시 채움 (지워진 아이템 정리)
-        var poolProp = so.FindProperty("pool");
-        {
-            var guids = AssetDatabase.FindAssets("t:UpgradeData", new[] { UpgradeDir });
-            poolProp.arraySize = guids.Length;
-            for (int i = 0; i < guids.Length; i++)
-                poolProp.GetArrayElementAtIndex(i).objectReferenceValue =
-                    AssetDatabase.LoadAssetAtPath<UpgradeData>(AssetDatabase.GUIDToAssetPath(guids[i]));
-        }
+        RefreshUpgradePool(so.FindProperty("pool"));
         var cardsProp = so.FindProperty("cards");
         cardsProp.arraySize = cards.Count;
         for (int i = 0; i < cards.Count; i++) cardsProp.GetArrayElementAtIndex(i).objectReferenceValue = cards[i];
@@ -231,13 +208,41 @@ public static class SescoSetup
 
     // ───────── helpers ─────────
 
-    static WaveData MakeWave(string name, bool special, int mosquito, int fruitFly, int beetle, int cockroach, int wasp, float initialRatio)
+    /// WaveManager.monsterPrefabs 에 없는 종류만 임시 몬스터로 추가 (연결된 항목은 건드리지 않음)
+    static void EnsureMonsterEntries(SerializedProperty mp)
+    {
+        foreach (MonsterType type in System.Enum.GetValues(typeof(MonsterType)))
+        {
+            bool found = false;
+            for (int i = 0; i < mp.arraySize; i++)
+                if (mp.GetArrayElementAtIndex(i).FindPropertyRelative("type").intValue == (int)type) { found = true; break; }
+            if (found) continue;
+            mp.arraySize++;
+            var e = mp.GetArrayElementAtIndex(mp.arraySize - 1);
+            e.FindPropertyRelative("type").intValue = (int)type;
+            e.FindPropertyRelative("prefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Placeholder_{type}.prefab");
+        }
+    }
+
+    /// 강화 아이템 풀은 Assets/Data/Upgrades 폴더 기준으로 매번 다시 채움 (새 아이템 추가, 지워진 아이템 정리)
+    static void RefreshUpgradePool(SerializedProperty poolProp)
+    {
+        var guids = AssetDatabase.FindAssets("t:UpgradeData", new[] { UpgradeDir });
+        poolProp.arraySize = guids.Length;
+        for (int i = 0; i < guids.Length; i++)
+            poolProp.GetArrayElementAtIndex(i).objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<UpgradeData>(AssetDatabase.GUIDToAssetPath(guids[i]));
+    }
+
+    static WaveData MakeWave(string name, bool special, int mosquito, int fruitFly, int beetle, int cockroach, int wasp, float initialRatio,
+        int giantFruitFly = 0, int giantWasp = 0)
     {
         string path = $"{WaveDir}/{name}.asset";
         var w = LoadOrCreate<WaveData>(path);
         w.isSpecial = special;
         w.timeLimit = 60f;
         w.mosquito = mosquito; w.fruitFly = fruitFly; w.beetle = beetle; w.cockroach = cockroach; w.wasp = wasp;
+        w.giantFruitFly = giantFruitFly; w.giantWasp = giantWasp;
         w.initialRatio = initialRatio;
         w.delayedSpawnTime = 10f;
         EditorUtility.SetDirty(w);
@@ -343,6 +348,7 @@ public static class SescoSetup
         {
             var wso = new SerializedObject(wm);
             var mp = wso.FindProperty("monsterPrefabs");
+            EnsureMonsterEntries(mp); // 새로 생긴 종류(대왕 몬스터 등)도 목록에 넣기
             for (int i = 0; i < mp.arraySize; i++)
             {
                 var e = mp.GetArrayElementAtIndex(i);
@@ -353,6 +359,15 @@ public static class SescoSetup
                 linked++;
             }
             wso.ApplyModifiedProperties();
+        }
+
+        // 새 강화 아이템(파워 장갑 등)도 풀에 넣기
+        var um = Object.FindObjectOfType<UpgradeManager>();
+        if (um != null)
+        {
+            var uso = new SerializedObject(um);
+            RefreshUpgradePool(uso.FindProperty("pool"));
+            uso.ApplyModifiedProperties();
         }
 
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());

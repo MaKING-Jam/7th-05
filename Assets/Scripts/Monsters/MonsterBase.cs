@@ -33,6 +33,14 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
 
     public int ScoreValue => scoreValue;
     public int CurrentHealth => currentHealth;
+    public int MaxHealth => maxHealth;
+
+    /// [김유나] 웨이브가 보스 체력을 바꿀 때 사용 (특수 웨이브 재등장마다 대왕 몬스터 체력 증가)
+    public void SetMaxHealth(int hp)
+    {
+        maxHealth = Mathf.Max(1, hp);
+        currentHealth = maxHealth;
+    }
     public bool IsDead => isDead;
     /// false 면 처치해도 점수 0 (번식으로 생긴 초파리)
     public bool GivesScore { get; set; } = true;

@@ -17,6 +17,8 @@ public static class GameEvents
     /// 박수 발생. (박수 위치 = 두 손의 중점, 성공 여부)
     /// ClapUtility.Clap() 이 대신 호출해 줌. 이펙트/사운드는 여기 구독.
     public static event Action<Vector2, bool> Clapped;
+    /// 박수 한 번의 피해 처리 끝 (맞힌 수, 처치 수). 맞힌 수 0 이면 공격 실패 → 콤보 초기화. Clapped 직전에 발생
+    public static event Action<int, int> ClapResolved;
 
     // ── 몬스터 (조혜민) ────────────────────────
     /// 웨이브 매니저 밖에서 몬스터를 직접 생성했을 때(초파리 번식 등) 호출 → 클리어 조건에 포함됨.
@@ -33,6 +35,8 @@ public static class GameEvents
 
     // ── 점수 ──────────────────────────────────
     public static event Action<int> ScoreChanged;
+    /// 콤보 변경 (콤보 수, 처치 점수 배율). 콤보 UI 용
+    public static event Action<int, float> ComboChanged;
 
     // ── 강화 아이템 ───────────────────────────
     public static event Action<IReadOnlyList<UpgradeData>> UpgradesOffered;
@@ -47,6 +51,8 @@ public static class GameEvents
 
     public static void RaiseStateChanged(GameState prev, GameState next) => StateChanged?.Invoke(prev, next);
     public static void RaiseClapped(Vector2 pos, bool success) => Clapped?.Invoke(pos, success);
+    public static void RaiseClapResolved(int hits, int kills) => ClapResolved?.Invoke(hits, kills);
+    public static void RaiseComboChanged(int combo, float multiplier) => ComboChanged?.Invoke(combo, multiplier);
     public static void RaiseMonsterSpawned(GameObject monster) => MonsterSpawned?.Invoke(monster);
     public static void RaiseMonsterKilled(GameObject monster, int score) => MonsterKilled?.Invoke(monster, score);
     public static void RaiseWaveStarted(int wave) => WaveStarted?.Invoke(wave);

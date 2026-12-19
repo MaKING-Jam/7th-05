@@ -1397,8 +1397,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
@@ -1581,6 +1581,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 52acffc264548d44483121d3abcfc155, type: 2}
   - {fileID: 11400000, guid: 443228f25b1953848b3270346a173c1a, type: 2}
   - {fileID: 11400000, guid: 9946f6a8d46dea7498cb55aa3da70118, type: 2}
+  - {fileID: 11400000, guid: b21b61a2e056f4a42825de657cf3dd88, type: 2}
   - {fileID: 11400000, guid: dc657f2901c376e4d8e80b5f605a5672, type: 2}
   - {fileID: 11400000, guid: 4a6c366786d633a47b58b1eec2fbc0ee, type: 2}
   - {fileID: 11400000, guid: 6fe10781ddac70c46a1f5d9bb54f0c6a, type: 2}
@@ -1615,6 +1616,10 @@ MonoBehaviour:
     prefab: {fileID: 6471082785912786070, guid: 675faf032c6989246b3d7bc27323f411, type: 3}
   - type: 4
     prefab: {fileID: 4328103237323561204, guid: f0e606967d2cd924bb1fdf7bd0fad16e, type: 3}
+  - type: 5
+    prefab: {fileID: 7852777795516671766, guid: 99202668c150ee0478eef813864594e9, type: 3}
+  - type: 6
+    prefab: {fileID: 6571835118136317466, guid: 0d00fb363cebb9e44a15c7c853e780c5, type: 3}
   defaultMonsterPrefab: {fileID: 7575891626307603139, guid: 6d3360bc01de40649ab5fddeacb43f41, type: 3}
   playArea: {fileID: 588624124}
   fallbackPlayRect:
@@ -1644,6 +1649,7 @@ MonoBehaviour:
   baseBonusTime: 0
   baseMaxHandDistance: 1.6
   baseHandScale: 1
+  baseClapDamage: 1
   minClapCooldown: 0.1
 --- !u!114 &945158028
 MonoBehaviour:
