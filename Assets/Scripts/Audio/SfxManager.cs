@@ -22,6 +22,20 @@ public class SfxManager : MonoBehaviour
     static readonly string[] Sets = { "Pick", "Synth", "Kenney" };
     readonly Dictionary<string, int> lastIndex = new Dictionary<string, int>();
 
+    /// 효과음 음량 0~1 (설정 슬라이더용, PlayerPrefs 에 저장)
+    public static float SfxVolume
+    {
+        get => PlayerPrefs.GetFloat("SfxVolume", 1f);
+        set { PlayerPrefs.SetFloat("SfxVolume", Mathf.Clamp01(value)); PlayerPrefs.Save(); if (instance != null) instance.source.volume = SfxVolume; GameEvents.RaiseVolumeChanged(SfxVolume, BgmVolume); }
+    }
+
+    /// 배경음 음량 0~1 (설정 슬라이더용, PlayerPrefs 에 저장). BGM 코드는 이 값을 AudioSource.volume 에 곱하고 GameEvents.VolumeChanged 를 구독
+    public static float BgmVolume
+    {
+        get => PlayerPrefs.GetFloat("BgmVolume", 1f);
+        set { PlayerPrefs.SetFloat("BgmVolume", Mathf.Clamp01(value)); PlayerPrefs.Save(); GameEvents.RaiseVolumeChanged(SfxVolume, BgmVolume); }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
     {
@@ -68,6 +82,7 @@ public class SfxManager : MonoBehaviour
     {
         source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
+        source.volume = SfxVolume;
         LogSet();
     }
 
@@ -138,13 +153,15 @@ public class SfxManager : MonoBehaviour
 
     void OnSpawned(GameObject go)
     {
-        if (go.name.Contains("Giant")) Play("boss_appear");
+        if (IsBoss(go)) Play("boss_appear");
         else Play("monster_spawn", 1f, 0.3f);
     }
 
+    static bool IsBoss(GameObject go) => go != null && (go.GetComponent<BigFruitFly>() != null || go.GetComponent<BigWasp>() != null || go.name.Contains("Giant"));
+
     void OnKilled(GameObject go, int __)
     {
-        if (go.name.Contains("Giant")) Play("boss_kill");
+        if (IsBoss(go)) Play("boss_kill");
         else if (!ClapUtility.IsResolving) Play("kill"); // 폭탄 등 박수 밖에서 죽은 것
     }
 
