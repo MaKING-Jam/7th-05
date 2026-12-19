@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98a0e3cb64d36ef48953b4c61b4597e1, type: 3}
+  m_Name: Wave_06
+  m_EditorClassIdentifier: 
+  timeLimit: 60
+  mosquito: 7
+  fruitFly: 4
+  beetle: 2
+  wasp: 1
+  initialRatio: 0.6
+  delayedSpawnTime: 10
