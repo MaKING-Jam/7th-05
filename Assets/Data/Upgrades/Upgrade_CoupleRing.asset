@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49fa570c26b31de4d9b2be6fd309bfe0, type: 3}
   m_Name: Upgrade_CoupleRing
   m_EditorClassIdentifier: 
-  displayName: "\uCEE4\uD50C\uB9C1"
+  displayName: "\uC6B0\uC815 \uD314\uCC0C"
   description: "\uB3D9\uC2DC \uC785\uB825 \uD5C8\uC6A9 \uC2DC\uAC04 +0.05\uCD08\n\uCD5C\uB300:
     3\uBC88\uC9F8 \uBC15\uC218\uB9C8\uB2E4 \uC2ED\uC790 \uB808\uC774\uC800"
   icon: {fileID: 0}

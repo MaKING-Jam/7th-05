@@ -33,7 +33,7 @@ public class ClapController : MonoBehaviour
     [SerializeField] private KeyCode soloTestClapKey = KeyCode.Space;
 
     [Header("Attack Settings")]
-    [SerializeField] private float attackRadius = 0.9f;
+    [SerializeField] private float attackRadius = 0.7f;
     [SerializeField] private int attackDamage = 1;
 
     private void Awake()
@@ -47,13 +47,23 @@ public class ClapController : MonoBehaviour
     {
         p1Input.OnClapPressed += HandleP1Clap;
         p2Input.OnClapPressed += HandleP2Clap;
+        GameEvents.StateChanged += HandleStateChanged;
     }
 
     private void OnDisable()
     {
         p1Input.OnClapPressed -= HandleP1Clap;
         p2Input.OnClapPressed -= HandleP2Clap;
+        GameEvents.StateChanged -= HandleStateChanged;
         clapAnimation.Cancel();
+        firstInput = null;
+        currentState = ClapState.Ready;
+    }
+
+    // [김유나] 메인에서 Enter(= P2 박수 키)로 시작하면 그 입력이 박수 대기로 남아 시작하자마자 실패 → 화면이 바뀌면 대기 취소
+    private void HandleStateChanged(GameState prev, GameState next)
+    {
+        if (currentState != ClapState.Waiting) return;
         firstInput = null;
         currentState = ClapState.Ready;
     }
@@ -99,7 +109,7 @@ public class ClapController : MonoBehaviour
     }
     private void UpdateCooldownState()
     {
-        cooldownTimer -= Time.deltaTime;
+        cooldownTimer = Mathf.Min(cooldownTimer, Cooldown) - Time.deltaTime; // [김유나] 카페인이 켜지면 진행 중인 쿨타임도 바로 짧아지게
         if (cooldownTimer > 0f) return;
 
         cooldownTimer = 0f;
@@ -125,7 +135,9 @@ public class ClapController : MonoBehaviour
         switch (currentState)
         {
             case ClapState.Ready:
-                if (clapAnimation.IsClapping) return;
+                if (clapAnimation.IsClapping && !MaxLevelEffects.CaffeineActive) return; // [김유나] 카페인 중엔 박수 애니(0.38초) 끝나기 전에도 다음 박수
+                var gm = GameManager.Instance; // [김유나] 시간 초과 뒤·결과 화면에선 박수 안 나감 (남은 벌레는 실패 연출)
+                if (gm != null && (gm.IsTimeUp || gm.State == GameState.Result)) return;
                 StartWaiting(player);
                 break;
 
@@ -179,7 +191,9 @@ public class ClapController : MonoBehaviour
 
     private void Clap()
     {
-        Vector2 clapCenter = GetClapCenter(); //공격 위치
+        if (clapAnimation.IsClapping) clapAnimation.Cancel(); // 카페인 연타: 이전 박수 애니를 끊고 새로 (손이 닿는 0.1초는 쿨타임 0.15초 안에 끝남)
+        Vector2 clapCenter = GetClapCenter(); //공격 위치 (Cancel 로 손이 제자리로 돌아온 뒤)
+        SfxManager.Play("clap"); // [김유나] 두 번째 입력 순간에 바로 박수 소리 (손 닿는 애니 0.1초 뒤 처치 소리가 이어짐)
         clapAnimation.PlayClap(clapCenter, Attack);
     }
 

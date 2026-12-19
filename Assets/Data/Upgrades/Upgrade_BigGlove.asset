@@ -27,7 +27,7 @@ MonoBehaviour:
     value: 0.4
   - stat: 7
     modifier: 0
-    value: 0.15
+    value: 0.3
   maxEffectTitle: "[초특급레전드 왕손]"
   maxEffectDescription: "박수 3회마다 손이 잠시 2배로 커지고 넓은 범위에 최소 2의 피해를 줍니다."
   maxEffectSound: {fileID: 0}

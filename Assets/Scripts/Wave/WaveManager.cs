@@ -153,7 +153,7 @@ public class WaveManager : MonoBehaviour
         else if (TimeRemaining <= 0f)
         {
             TimeRemaining = 0f;
-            StopWave(false); // 남은 몬스터는 결과 화면 갈 때 정리됨
+            StopWave(false); // 남은 벌레는 실패 연출로 결과 화면까지 남김 → 재시작/메인 갈 때 StartWave·StopWave(true)로 정리
             GameEvents.RaiseWaveFailed(CurrentIndex);
         }
     }
@@ -202,10 +202,20 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    /// 화면 위 가운데 타이머 UI 자리 (1920x1080, 100PPU 월드 좌표). 몬스터·손이 못 들어감 (2차 플테: 타이머를 가림)
+    public static readonly Rect NoEntryArea = new Rect(-2.1f, 2.7f, 4.2f, 2.9f); // 중심 기준이라 스프라이트 반 크기만큼 여유
+
+    /// NoEntryArea 안이면 아래 가장자리로 밀어냄
+    public static Vector2 PushOutOfNoEntry(Vector2 p)
+    {
+        if (NoEntryArea.Contains(p)) p.y = NoEntryArea.yMin;
+        return p;
+    }
+
     public Vector2 RandomPoint()
     {
         var r = PlayRect;
-        return new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax));
+        return PushOutOfNoEntry(new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)));
     }
 
     void HandleMonsterKilled(GameObject monster, int score)
@@ -221,7 +231,9 @@ public class WaveManager : MonoBehaviour
     // 초파리 번식 등 몬스터가 직접 만든 몬스터도 클리어 조건에 포함
     void HandleExternalSpawn(GameObject monster)
     {
-        if (!IsRunning || monster == null || alive.Contains(monster)) return;
+        if (monster == null || alive.Contains(monster)) return;
+        // 시간 초과 뒤(실패 연출·결과 화면)엔 번식을 막아 벌레 수가 계속 불어나지 않게 함
+        if (!IsRunning) { Destroy(monster); return; }
         alive.Add(monster);
         TotalThisWave++;
         SpawnedCount++;
