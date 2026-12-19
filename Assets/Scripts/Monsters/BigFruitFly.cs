@@ -20,7 +20,8 @@ public class BigFruitFly : MonsterBase
 
         base.Awake();
 
-        transform.localScale *= 3f;
+        transform.localScale = Vector3.one * 3f;
+
 
         SpawnInitialFlies();
     }
@@ -85,7 +86,7 @@ public class BigFruitFly : MonsterBase
         GameEvents.RaiseMonsterSpawned(child.gameObject);
     }
 
-    // 대왕초파리 사망 시 초파리 5마리로 분열
+    // 대왕초파리 사망 시 초파리 5마리로 분열 
     protected override void Die()
     {
         if (IsDead)
