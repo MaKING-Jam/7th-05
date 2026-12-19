@@ -20,6 +20,7 @@ public class DebugHUD : MonoBehaviour
         if (Input.GetKeyDown(toggleKey)) show = !show;
         if (Input.GetKeyDown(killAllKey) && WaveManager.Instance != null) WaveManager.Instance.DebugKillAll();
         if (Input.GetKeyDown(skipWaveKey) && GameManager.Instance != null) GameManager.Instance.DebugSkipWave();
+        if (Input.GetKeyDown(KeyCode.R) && GameManager.Instance != null && GameManager.Instance.State == GameState.Result) GameManager.Instance.RestartGame();
     }
 
     void OnGUI()
@@ -66,8 +67,8 @@ public class DebugHUD : MonoBehaviour
                 break;
             case GameState.Result:
                 var r = gm.LastResult;
-                sb.AppendLine($"게임 오버  최종 점수 {r.score}  클리어 웨이브 {r.wavesCleared}  엔딩: {r.endingTitle}");
-                sb.AppendLine("Enter: 메인으로");
+                sb.AppendLine($"게임 오버  최종 점수 {r.score}  도달 웨이브 {r.waveReached}  처치 {r.totalKills}");
+                sb.AppendLine("Enter: 메인으로  R: 다시하기");
                 break;
         }
 
