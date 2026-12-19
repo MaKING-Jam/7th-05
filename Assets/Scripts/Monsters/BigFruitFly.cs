@@ -20,7 +20,7 @@ public class BigFruitFly : MonsterBase
 
         base.Awake();
 
-        transform.localScale *= 3f;
+        transform.localScale = Vector3.one * 3f;
 
         SpawnInitialFlies();
     }
