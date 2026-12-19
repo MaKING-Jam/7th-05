@@ -18,6 +18,7 @@ public class BombEffect : FieldEffect
         timeLeft -= Time.deltaTime;
         if (timeLeft > 0f) return;
         ClapUtility.DamageInRadius(transform.position, radius, damage, DamageSource.Bomb);
+        SfxManager.Play("bomb_explode");
         Destroy(gameObject);
     }
 

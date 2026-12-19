@@ -138,6 +138,7 @@ def item_use():
 
 def save(name, x):
     x = np.asarray(x, dtype=np.float64)
+    x = np.concatenate([x, np.zeros(max(0, int(SR * 0.07) - len(x)))])  # Unity WebGL(AAC)은 2049샘플 미만 클립을 못 읽음
     fade = min(len(x), int(SR * 0.01))
     x[-fade:] *= np.linspace(1, 0, fade)  # 끝 '틱' 방지
     x = x / (np.max(np.abs(x)) + 1e-9) * 0.89  # 정규화 (클리핑 방지, -1dB)
@@ -150,10 +151,172 @@ def save(name, x):
     return len(x) / SR
 
 
+def noise(sec, lo=None, hi=None, attack=0.002, decay=0.1):
+    n = int(SR * sec)
+    x = rng.standard_normal(n)
+    if hi: x = lowpass(x, hi)
+    if lo: x = highpass(x, lo)
+    return x * env(n, attack, decay)
+
+
+def mix(*parts):
+    n = max(len(p) for p in parts)
+    out = np.zeros(n)
+    for p in parts:
+        out[:len(p)] += p
+    return out
+
+
+def clap_bright():
+    return highpass(clap(), 1500)
+
+
+def clap_tight():
+    return noise(0.1, 900, 7000, 0.0005, 0.012)
+
+
+def kill_squish():
+    return mix(tone((500, 180), 0.12, 0.05) * 0.8, noise(0.12, 300, 2500, 0.001, 0.03) * 0.6)
+
+
+def kill_zap():
+    return tone((1500, 300), 0.09, 0.04, square)
+
+
+def clap_fail_whiff():
+    # 헛손질 '휙'
+    n = int(SR * 0.25)
+    x = rng.standard_normal(n) * np.sin(np.linspace(0, np.pi, n)) ** 2
+    return lowpass(highpass(x, 400), 2500)
+
+
+def multi_kill(k):
+    # 마리 수만큼 '뽁'이 빠르게 올라감 + 마지막 반짝
+    base = [523, 659, 784, 1047, 1319]
+    parts = [tone((f, f * 1.5), 0.06, 0.03) for f in base[:k]]
+    return np.concatenate([seq(*parts, gap=0.01), tone((base[k - 1] * 2, base[k - 1] * 2), 0.25, 0.12) * 0.5])
+
+
+def combo_break():
+    return seq(tone((700, 500), 0.1, 0.06, square), tone((450, 250), 0.2, 0.1, square), gap=0.02) * 0.6
+
+
+def boom(sec=0.6, cutoff=600):
+    return mix(noise(sec, None, cutoff, 0.002, sec / 4) * 1.2, tone((120, 40), sec, sec / 3))
+
+
+def giant_clap():
+    return mix(clap() * 1.2, boom(0.5, 800) * 0.8)
+
+
+def laser():
+    # '뾰오옹' 레이저: 톱니파 하강 + 떨림
+    n = int(SR * 0.45)
+    f = np.linspace(2200, 300, n) * (1 + 0.05 * np.sin(2 * np.pi * 40 * t(0.45)))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    saw = 2 * (phase / (2 * np.pi) % 1) - 1
+    return saw * env(n, 0.005, 0.2) * 0.7
+
+
+def dash():
+    # 질주 '슈우웅'
+    n = int(SR * 0.5)
+    x = rng.standard_normal(n) * np.sin(np.linspace(0, np.pi, n)) ** 2
+    return mix(lowpass(highpass(x, 800), 4000), tone((300, 900), 0.5, 0.3) * 0.3)
+
+
+def caffeine():
+    # 빠르게 올라가는 아르페지오
+    notes = [523, 659, 784, 1047, 1319, 1568, 2093]
+    return seq(*[tone((f, f), 0.05, 0.04, square) for f in notes]) * 0.5
+
+
+def trap_catch():
+    # 빨려 들어가는 '쑤욱'
+    return mix(tone((200, 800), 0.4, 0.3), noise(0.4, 300, 1500, 0.2, 0.3) * 0.4)
+
+
+def web_stick():
+    # 끈적 '뿌직'
+    n = int(SR * 0.35)
+    wob = np.sin(2 * np.pi * 18 * t(0.35))
+    return tone((300, 200), 0.35, 0.2) * (0.6 + 0.4 * wob) + noise(0.35, 200, 1200, 0.005, 0.08) * 0.4
+
+
+def monster_spawn():
+    return tone((600, 900), 0.06, 0.03) * 0.5
+
+
+def boss_appear():
+    # 낮고 무거운 '두둥'
+    return np.concatenate([boom(0.35, 300), boom(0.8, 300) + tone((90, 70), 0.8, 0.5, square) * 0.5])
+
+
+def boss_kill():
+    return np.concatenate([boom(0.7, 1200), wave_clear() * 0.7])
+
+
+def timer_tick():
+    return tone((1000, 1000), 0.04, 0.015)
+
+
+def timer_last3():
+    return tone((1500, 1500), 0.12, 0.08, square) * 0.7
+
+
+def upgrade_cards_open():
+    # 반짝이는 하프 '뜨르릉'
+    notes = [784, 988, 1175, 1568, 1976]
+    return seq(*[tone((f, f), 0.15, 0.12) for f in notes], gap=-0.0) * 0.6
+
+
+def stat_max():
+    # 최대 강화 '빠밤 빠바밤!'
+    a = [tone((f, f), 0.1, 0.08, square) for f in (523, 659, 784)]
+    return np.concatenate([seq(*a, gap=0.02), tone((1047, 1047), 0.5, 0.3, square) + tone((1319, 1319), 0.5, 0.3, square) * 0.5]) * 0.5
+
+
+def game_start():
+    return seq(*[tone((f, f), 0.12, 0.1, square) for f in (392, 523, 659)], tone((784, 784), 0.4, 0.25, square), gap=0.03) * 0.55
+
+
+def restart():
+    return seq(tone((523, 523), 0.08, 0.05, square), tone((784, 784), 0.15, 0.1, square), gap=0.02) * 0.55
+
+
+def stun():
+    # 어질어질 '삐요삐요'
+    return seq(*[tone((f, f * 0.8), 0.12, 0.1) for f in (1400, 1000, 1400, 1000)])
+
+
+def fly_breed():
+    # 작게 '뿅' + 윙
+    buzz = np.sin(2 * np.pi * 220 * t(0.2)) * np.sign(np.sin(2 * np.pi * 30 * t(0.2))) * env(int(SR * 0.2), 0.01, 0.1)
+    return seq(tone((800, 1600), 0.06, 0.03), buzz * 0.4)
+
+
+def cockroach_flee():
+    # 다다닥 도망
+    clicks = [noise(0.02, 2000, None, 0.0005, 0.004) for _ in range(8)]
+    return seq(*clicks, gap=0.035)
+
+
 SOUNDS = {
     "clap": clap, "clap_fail": clap_fail, "kill": kill, "beetle_shell": beetle_shell,
     "button": button, "upgrade_pick": upgrade_pick, "combo_up": combo_up,
     "wave_start": wave_start, "wave_clear": wave_clear, "game_over": game_over, "item_use": item_use,
+    # 변형 (같은 이름_v2/_v3 중 무작위 재생)
+    "clap_v2": clap_bright, "clap_v3": clap_tight, "kill_v2": kill_squish, "kill_v3": kill_zap,
+    "clap_fail_v2": clap_fail_whiff,
+    # 기획안 외 추가
+    "multi_kill_2": lambda: multi_kill(2), "multi_kill_3": lambda: multi_kill(3),
+    "multi_kill_4": lambda: multi_kill(4), "multi_kill_5": lambda: multi_kill(5),
+    "combo_break": combo_break, "giant_clap": giant_clap, "laser": laser, "dash": dash,
+    "caffeine": caffeine, "explosion": lambda: boom(0.45, 900), "bomb_explode": lambda: boom(0.8, 700),
+    "trap_catch": trap_catch, "web_stick": web_stick, "monster_spawn": monster_spawn,
+    "boss_appear": boss_appear, "boss_kill": boss_kill, "timer_tick": timer_tick, "timer_last3": timer_last3,
+    "upgrade_cards_open": upgrade_cards_open, "stat_max": stat_max, "game_start": game_start,
+    "restart": restart, "stun": stun, "fly_breed": fly_breed, "cockroach_flee": cockroach_flee,
 }
 
 if __name__ == "__main__":

@@ -100,21 +100,25 @@ public class MaxLevelEffects : MonoBehaviour
         {
             instance.giantTimer = GiantHandTime;
             Flash.Circle(pos, GiantRadius, new Color(1f, 0.85f, 0.2f), 0.3f);
+            SfxManager.Play("giant_clap");
             Debug.Log("[최대 강화] 초특급레전드 왕손: 거대 박수");
         }
         if (EnergyDrinkMaxed)
         {
             instance.caffeineTimer = CaffeineTime;
+            SfxManager.Play("caffeine");
             Debug.Log("[최대 강화] 카페인 99999%: 3초간 박수 쿨타임 0.15초");
         }
         if (CoupleRingMaxed)
         {
             hits += CrossLaser(pos);
+            SfxManager.Play("laser");
             Debug.Log($"[최대 강화] 천하무적우정합체 초강력빔: 맞힌 수 {hits}");
         }
         if (SneakersMaxed)
         {
             instance.dashTimer = DashTime;
+            SfxManager.Play("dash");
             Debug.Log("[최대 강화] 슈퍼울트라와다다 질주: 3초");
         }
         return hits;
@@ -130,6 +134,7 @@ public class MaxLevelEffects : MonoBehaviour
             hits += ClapUtility.DamageInRadius(kills[i], ExplosionRadius, 1, DamageSource.Clap);
             Flash.Circle(kills[i], ExplosionRadius, new Color(1f, 0.45f, 0.1f), 0.25f);
         }
+        if (kills.Count > 0) SfxManager.Play("explosion");
         if (kills.Count > 0) Debug.Log($"[최대 강화] 초필살 핵주먹: 폭발 {Mathf.Min(kills.Count, MaxExplosions)}번, 맞힌 수 {hits}");
         return hits;
     }
