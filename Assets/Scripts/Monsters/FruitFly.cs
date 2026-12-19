@@ -1,0 +1,67 @@
+using UnityEngine;
+
+public class FruitFly : MonsterBase
+{
+    [Header("Breeding Settings")]
+    [SerializeField] private float breedingInterval = 10f;
+    [SerializeField] private float offspringScale = 0.6f;
+
+    private float breedingTimer = 0f;
+    private bool canBreed = true;
+
+    protected override void Awake()
+    {
+        maxHealth = 1;
+        moveSpeed = 1.5f;
+        scoreValue = 100;
+        directionChangeInterval = 1f;
+
+        base.Awake();
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+
+        if (!canBreed)
+            return;
+
+        breedingTimer += Time.deltaTime;
+
+        if (breedingTimer >= breedingInterval)
+        {
+            breedingTimer = 0f;
+            Breed();
+        }
+    }
+
+    private void Breed()
+    {
+        Vector3 spawnPosition = transform.position
+            + (Vector3)(Random.insideUnitCircle * 0.3f);
+
+        GameObject child = Instantiate(
+            gameObject,
+            spawnPosition,
+            transform.rotation
+        );
+
+        FruitFly childFly = child.GetComponent<FruitFly>();
+
+        if (childFly != null)
+        {
+            childFly.InitializeOffspring(
+                transform.localScale * offspringScale
+            );
+        }
+    }
+
+    private void InitializeOffspring(Vector3 childScale)
+    {
+        canBreed = false;
+        breedingTimer = 0f;
+        scoreValue = 0;
+
+        transform.localScale = childScale;
+    }
+}
