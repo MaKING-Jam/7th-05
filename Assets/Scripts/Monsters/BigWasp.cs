@@ -17,7 +17,7 @@ public class BigWasp : MonsterBase
     [SerializeField] private int initialWaspCount = 3;
     [SerializeField] private Wasp waspPrefab;
 
-    private enum AttackState
+    private enum AttackState 
     {
         Normal,
         Warning,

@@ -85,7 +85,7 @@ public class BigFruitFly : MonsterBase
         GameEvents.RaiseMonsterSpawned(child.gameObject);
     }
 
-    // 대왕초파리 사망 시 초파리 5마리로 분열
+    // 대왕초파리 사망 시 초파리 5마리로 분열 
     protected override void Die()
     {
         if (IsDead)
