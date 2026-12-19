@@ -53,6 +53,7 @@ public class WaveManager : MonoBehaviour
     readonly List<GameObject> alive = new List<GameObject>();
     Coroutine delayedRoutine;
     int lastReported = -1;
+    int bossHpBonus; // 특수 웨이브 재등장 시 대왕 몬스터 체력 추가
 
     void Awake()
     {
@@ -84,6 +85,7 @@ public class WaveManager : MonoBehaviour
         var comp = waveSet.Get(index);
         CurrentIndex = index;
         IsSpecialWave = comp.isSpecial;
+        bossHpBonus = comp.bossHpBonus;
         TimeLimit = comp.timeLimit + PlayerStats.BonusTime;
         TimeRemaining = TimeLimit;
         TotalThisWave = comp.Total;
@@ -173,6 +175,11 @@ public class WaveManager : MonoBehaviour
             return;
         }
         var go = Instantiate(prefab, RandomPoint(), Quaternion.identity, monsterParent);
+        if (bossHpBonus > 0 && (type == MonsterType.GiantFruitFly || type == MonsterType.GiantWasp))
+        {
+            var mb = go.GetComponent<MonsterBase>();
+            if (mb != null) mb.SetMaxHealth(mb.MaxHealth + bossHpBonus);
+        }
         alive.Add(go);
         GameEvents.RaiseMonsterSpawned(go);
     }

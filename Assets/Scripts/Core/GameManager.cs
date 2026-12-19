@@ -51,8 +51,23 @@ public class GameManager : MonoBehaviour
     public int WavesCleared { get; private set; }
     public int TotalKills { get; private set; }
     public GameResult LastResult { get; private set; }
+    /// 연속 타격 수 (기획: 박수로 몬스터를 맞힐 때마다 +1, 박수 실패 시 0, 시간 제한 없음)
+    public int Combo { get; private set; }
+    public float ComboMultiplier => ComboMultiplierFor(Combo);
 
     Coroutine pending;
+    int clapKillScore; // 박수 처리 중 모은 처치 점수 (ClapResolved 때 콤보 배율 적용)
+
+    /// 콤보 1 → 1.0, 2 → 1.2 … 6 이상 → 2.0
+    public static float ComboMultiplierFor(int combo) => Mathf.Min(2f, 1f + 0.2f * Mathf.Max(0, combo - 1));
+
+    /// 동시 처치 보너스 (기획 표: 2마리 +200, 3마리 +400, 4마리 +600, 5마리 이상 +1000. 6마리 이상도 1000)
+    public static int MultiKillBonusFor(int kills)
+    {
+        if (kills < 2) return 0;
+        if (kills >= 5) return 1000;
+        return 200 * (kills - 1);
+    }
 
     void Awake()
     {
@@ -71,6 +86,7 @@ public class GameManager : MonoBehaviour
         GameEvents.WaveFailed += HandleWaveFailed;
         GameEvents.UpgradeChosen += HandleUpgradeChosen;
         GameEvents.Clapped += HandleClapped;
+        GameEvents.ClapResolved += HandleClapResolved;
     }
 
     void OnDisable()
@@ -80,6 +96,7 @@ public class GameManager : MonoBehaviour
         GameEvents.WaveFailed -= HandleWaveFailed;
         GameEvents.UpgradeChosen -= HandleUpgradeChosen;
         GameEvents.Clapped -= HandleClapped;
+        GameEvents.ClapResolved -= HandleClapResolved;
     }
 
     void Start()
@@ -105,6 +122,8 @@ public class GameManager : MonoBehaviour
         CurrentWave = 0;
         WavesCleared = 0;
         TotalKills = 0;
+        clapKillScore = 0;
+        SetCombo(0);
         if (playerStats != null) playerStats.ResetAll();
         if (upgradeManager != null) upgradeManager.ResetRun();
         if (itemInventory != null) itemInventory.ResetAll();
@@ -158,7 +177,28 @@ public class GameManager : MonoBehaviour
     {
         if (State != GameState.InGame) return;
         TotalKills++;
-        AddKillScore(score);
+        // 박수로 처치 → 모았다가 콤보 배율 적용. 폭탄 등 박수 밖 처치 → 배율 없이 바로
+        if (ClapUtility.IsResolving) clapKillScore += score;
+        else AddKillScore(score);
+    }
+
+    /// 박수 한 번 처리 끝: 콤보 갱신 → (처치 점수 합 + 동시 처치 보너스) × 콤보 배율 (기획 12/19 점수 공식)
+    void HandleClapResolved(int hits, int kills)
+    {
+        int killScore = clapKillScore;
+        clapKillScore = 0;
+        if (State != GameState.InGame) return;
+
+        SetCombo(hits > 0 ? Combo + 1 : 0);
+        int sum = killScore + MultiKillBonusFor(kills);
+        if (sum > 0) AddScore(Mathf.RoundToInt(sum * PlayerStats.ScoreMultiplier * ComboMultiplier));
+    }
+
+    void SetCombo(int combo)
+    {
+        if (combo == Combo) return;
+        Combo = combo;
+        GameEvents.RaiseComboChanged(Combo, ComboMultiplier);
     }
 
     void HandleWaveCleared(int wave)

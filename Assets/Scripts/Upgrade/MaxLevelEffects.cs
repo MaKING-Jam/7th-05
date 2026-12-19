@@ -2,11 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 능력치 강화 최대 단계(3단계) 특수 효과. 기획(노션 12/19): 박수 공격 3회마다 발동.
+/// 능력치 강화 최대 단계 특수 효과. 기획(노션 12/19 수정본).
+/// 박수 공격 3회마다 발동:
 ///   왕장갑   [초특급레전드 왕손]       : 손 크기 일시 2배 + 반경 180px 거대 박수 (공격력 2)
-///   에너지드링크 [카페인 99999%]      : 두 손 잔상이 남고 0.3초 뒤 같은 위치에 추가 공격 (공격력 1)
+///   에너지드링크 [카페인 99999%]      : 3초간 박수 쿨타임 0.15초 (PlayerStats.ClapCooldown 이 읽음)
 ///   커플링   [천하무적우정합체 초강력빔] : 두 손 중점 기준 십자 레이저 (방향당 400px, 피해 1)
 ///   운동화   [슈퍼울트라와다다 질주]    : 3초간 질주 (이동 속도 +50%, 말벌 스턴 무시)
+/// 항상 발동 (2단계):
+///   파워 장갑 [초필살 핵주먹]          : 박수로 처치된 몬스터가 폭발 (반경 100px, 피해 1). 폭발 처치도 폭발, 박수당 최대 3번
 /// "박수 공격" = 타이밍·거리 조건을 통과한 박수 (몬스터 타격 여부 무관), 인게임에서만 셈.
 /// 씬에 안 놓아도 자동 생성됨. 디버그: 인게임에서 M 키 → 능력치 아이템 전부 최대 단계.
 /// </summary>
@@ -17,11 +20,14 @@ public class MaxLevelEffects : MonoBehaviour
     public const int GiantDamage = 2;
     public const float GiantHandScale = 2f;
     public const float GiantHandTime = 0.5f;     // "일시적으로" (기획 미정, 임시값)
-    public const float EchoDelay = 0.3f;
+    public const float CaffeineTime = 3f;
+    public const float CaffeineCooldown = 0.15f;
     public const float LaserLength = 4f;         // 방향당 400px
     public const float LaserWidth = 0.6f;        // 두께 (기획 미정, 임시 60px)
     public const float DashTime = 3f;
     public const float DashSpeedMul = 1.5f;
+    public const float ExplosionRadius = 1f;     // 100px
+    public const int MaxExplosions = 3;
 
     static MaxLevelEffects instance;
 
@@ -32,14 +38,16 @@ public class MaxLevelEffects : MonoBehaviour
     public static float SpeedMultiplier => IsDashing ? DashSpeedMul : 1f;
     /// 질주 중이면 말벌 스턴 무시
     public static bool IsDashing => instance != null && instance.dashTimer > 0f;
+    /// 카페인 99999% 발동 중 (박수 쿨타임 0.15초)
+    public static bool CaffeineActive => instance != null && instance.caffeineTimer > 0f;
 
     public static bool BigGloveMaxed => PlayerStats.IsMaxed(StatType.ClapRange);
     public static bool EnergyDrinkMaxed => PlayerStats.IsMaxed(StatType.ClapCooldown);
     public static bool CoupleRingMaxed => PlayerStats.IsMaxed(StatType.TimingWindow);
     public static bool SneakersMaxed => PlayerStats.IsMaxed(StatType.HandSpeed);
+    public static bool PowerGloveMaxed => PlayerStats.IsMaxed(StatType.ClapDamage);
 
-    float giantTimer, dashTimer;
-    readonly List<(float time, Vector2 pos)> echoes = new List<(float, Vector2)>();
+    float giantTimer, dashTimer, caffeineTimer;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoCreate()
@@ -71,7 +79,7 @@ public class MaxLevelEffects : MonoBehaviour
         if (instance == null) return;
         instance.giantTimer = 0f;
         instance.dashTimer = 0f;
-        instance.echoes.Clear();
+        instance.caffeineTimer = 0f;
     }
 
     /// ClapUtility.Clap 이 성공한 박수마다 호출. 이번이 3회째(특수 효과 발동)면 true
@@ -83,10 +91,11 @@ public class MaxLevelEffects : MonoBehaviour
         return AttackCount % Every == 0;
     }
 
-    /// 3회째 박수의 기본 판정 직후 호출 (왕장갑 거대 박수는 ClapUtility 에서 처리)
-    public static void TriggerAfterClap(Vector2 pos)
+    /// 3회째 박수의 기본 판정 직후 호출 (왕장갑 거대 박수는 ClapUtility 에서 처리). 레이저로 맞힌 수 반환
+    public static int TriggerAfterClap(Vector2 pos)
     {
-        if (instance == null) return;
+        if (instance == null) return 0;
+        int hits = 0;
         if (BigGloveMaxed)
         {
             instance.giantTimer = GiantHandTime;
@@ -95,12 +104,12 @@ public class MaxLevelEffects : MonoBehaviour
         }
         if (EnergyDrinkMaxed)
         {
-            instance.echoes.Add((Time.time + EchoDelay, pos));
-            SpawnHandGhosts(EchoDelay, 0.25f); // 두 손 잔상: 0.3초 뒤 추가 공격 때 퍼지며 사라짐
+            instance.caffeineTimer = CaffeineTime;
+            Debug.Log("[최대 강화] 카페인 99999%: 3초간 박수 쿨타임 0.15초");
         }
         if (CoupleRingMaxed)
         {
-            int hits = CrossLaser(pos);
+            hits += CrossLaser(pos);
             Debug.Log($"[최대 강화] 천하무적우정합체 초강력빔: 맞힌 수 {hits}");
         }
         if (SneakersMaxed)
@@ -108,61 +117,24 @@ public class MaxLevelEffects : MonoBehaviour
             instance.dashTimer = DashTime;
             Debug.Log("[최대 강화] 슈퍼울트라와다다 질주: 3초");
         }
+        return hits;
+    }
+
+    /// 파워 장갑 최대 [초필살 핵주먹]: kills = 이번 박수로 처치된 몬스터 위치.
+    /// 폭발로 처치된 몬스터는 ClapUtility 가 kills 뒤에 계속 추가하므로 연쇄됨. 박수당 최대 3번. 맞힌 수 반환
+    public static int ChainExplosions(List<Vector2> kills)
+    {
+        int hits = 0;
+        for (int i = 0; i < kills.Count && i < MaxExplosions; i++)
+        {
+            hits += ClapUtility.DamageInRadius(kills[i], ExplosionRadius, 1, DamageSource.Clap);
+            Flash.Circle(kills[i], ExplosionRadius, new Color(1f, 0.45f, 0.1f), 0.25f);
+        }
+        if (kills.Count > 0) Debug.Log($"[최대 강화] 초필살 핵주먹: 폭발 {Mathf.Min(kills.Count, MaxExplosions)}번, 맞힌 수 {hits}");
+        return hits;
     }
 
     static readonly Collider2D[] buffer = new Collider2D[64];
-
-    /// 지금 손 모양 그대로 반투명 잔상을 남김 (hold 초 유지 → fade 초 동안 커지며 사라짐)
-    static void SpawnHandGhosts(float hold, float fade)
-    {
-        foreach (var hand in FindObjectsOfType<PlayerController>())
-        {
-            foreach (var src in hand.GetComponentsInChildren<SpriteRenderer>())
-            {
-                if (!src.enabled || src.sprite == null) continue;
-                var go = new GameObject("HandGhost");
-                go.transform.SetPositionAndRotation(src.transform.position, src.transform.rotation);
-                go.transform.localScale = src.transform.lossyScale;
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = src.sprite;
-                sr.flipX = src.flipX;
-                sr.flipY = src.flipY;
-                sr.sortingLayerID = src.sortingLayerID;
-                sr.sortingOrder = src.sortingOrder - 1;
-                sr.color = new Color(0.6f, 0.9f, 1f, 0.55f);
-                go.AddComponent<HandGhost>().Init(hold, fade);
-            }
-        }
-    }
-
-    class HandGhost : MonoBehaviour
-    {
-        SpriteRenderer sr;
-        Color c0;
-        Vector3 s0;
-        float t, hold, fade;
-
-        public void Init(float hold, float fade)
-        {
-            this.hold = hold;
-            this.fade = Mathf.Max(0.01f, fade);
-            sr = GetComponent<SpriteRenderer>();
-            c0 = sr.color;
-            s0 = transform.localScale;
-        }
-
-        void Update()
-        {
-            t += Time.deltaTime;
-            if (t < hold) return;
-            float k = (t - hold) / fade;
-            if (k >= 1f) { Destroy(gameObject); return; }
-            transform.localScale = s0 * (1f + 0.2f * k);
-            var c = c0;
-            c.a = c0.a * (1f - k);
-            sr.color = c;
-        }
-    }
 
     static int CrossLaser(Vector2 pos)
     {
@@ -176,6 +148,7 @@ public class MaxLevelEffects : MonoBehaviour
             {
                 var t = buffer[i].GetComponentInParent<IDamageable>();
                 if (t == null || !done.Add(t)) continue;
+                if (t is MonsterBase mb && mb.IsDead) continue;
                 t.TakeDamage(1, DamageSource.Clap);
             }
         }
@@ -188,16 +161,7 @@ public class MaxLevelEffects : MonoBehaviour
     {
         if (giantTimer > 0f) giantTimer -= Time.deltaTime;
         if (dashTimer > 0f) dashTimer -= Time.deltaTime;
-
-        for (int i = echoes.Count - 1; i >= 0; i--)
-        {
-            if (Time.time < echoes[i].time) continue;
-            var p = echoes[i].pos;
-            echoes.RemoveAt(i);
-            int hits = ClapUtility.DamageInRadius(p, PlayerStats.ClapRange, 1, DamageSource.Clap);
-            Flash.Circle(p, PlayerStats.ClapRange, new Color(0.3f, 0.9f, 1f), 0.2f);
-            Debug.Log($"[최대 강화] 카페인 99999%: 추가 공격 맞힌 수 {hits}");
-        }
+        if (caffeineTimer > 0f) caffeineTimer -= Time.deltaTime;
 
         if (Input.GetKeyDown(KeyCode.M) && UpgradeManager.Instance != null
             && GameManager.Instance != null && GameManager.Instance.State == GameState.InGame)
