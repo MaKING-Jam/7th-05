@@ -62,6 +62,14 @@ public class SfxManager : MonoBehaviour
         instance.source.PlayOneShot(clips[i], volume);
     }
 
+    // 효과음 세트와 무관하게 프리팹에 지정된 클립을 재생한다.
+    public static void PlayClip(AudioClip clip)
+    {
+        if (!instance || !clip) return;
+        instance.source.pitch = 1f;
+        instance.source.PlayOneShot(clip);
+    }
+
     AudioClip[] Clips(string name)
     {
         string key = Set + "/" + name;
