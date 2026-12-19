@@ -121,10 +121,10 @@ public sealed class MaxEffectPopup : MonoBehaviour
             description.text = upgrade.maxEffectDescription;
             if (upgrade.maxEffectSound) sound.PlayOneShot(upgrade.maxEffectSound);
 
-            float start = Time.unscaledTime;
-            while (Time.unscaledTime - start < Duration)
+            float start = Time.time;
+            while (Time.time - start < Duration)
             {
-                group.alpha = 1f - (Time.unscaledTime - start) / Duration;
+                group.alpha = 1f - (Time.time - start) / Duration;
                 yield return null;
             }
         }

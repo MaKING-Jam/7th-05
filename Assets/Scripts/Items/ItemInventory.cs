@@ -107,6 +107,7 @@ public class ItemInventory : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.Paused) return;
         if (!debugKeys || !IsInGame()) return;
         Vector2 p = HandRegistry.Midpoint(PlayCenter());
         if (Input.GetKeyDown(KeyCode.T)) Spawn(ConsumableType.Trap, p);

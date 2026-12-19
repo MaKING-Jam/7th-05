@@ -137,6 +137,7 @@ public class WaveManager : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.Paused) return;
         if (!IsRunning) return;
 
         TimeRemaining -= Time.deltaTime;

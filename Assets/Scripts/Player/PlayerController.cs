@@ -70,6 +70,7 @@ public class PlayerController : MonoBehaviour, IHand
 
     private void Update()
     {
+        if (GameManager.Paused) return;
         if (IsStunned)
         {
             stunTimer -= Time.deltaTime;

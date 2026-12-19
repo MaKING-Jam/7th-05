@@ -2687,6 +2687,7 @@ GameObject:
   - component: {fileID: 945158024}
   - component: {fileID: 945158023}
   - component: {fileID: 945158022}
+  - component: {fileID: 945158030}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -2694,6 +2695,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &945158030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 945158021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61e777b94d734692858a952d340db011, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  panel: {fileID: 21300000, guid: f14bd342e783e76408bcfcd584ed1df4, type: 3}
+  redButton: {fileID: 21300000, guid: fcff41412bbd2bc4fbabac001475031e, type: 3}
+  creamButton: {fileID: 21300000, guid: 7ba48b50068b2544682e344ed6f8ab70, type: 3}
+  mosquito: {fileID: 21300000, guid: 9f03968d6b5784c41902a3180847c998, type: 3}
+  font: {fileID: 12800000, guid: 9e55245485e07ee4db123fc298761fd0, type: 3}
 --- !u!114 &945158022
 MonoBehaviour:
   m_ObjectHideFlags: 0
