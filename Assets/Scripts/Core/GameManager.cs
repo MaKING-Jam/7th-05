@@ -7,23 +7,13 @@ public enum GameState
     Main,        // 타이틀
     InGame,      // 웨이브 진행 중
     ItemSelect,  // 웨이브 클리어 후 강화 아이템 선택 (시간 제한 없음)
-    Result,      // 게임 오버 → 점수별 엔딩
-}
-
-[Serializable]
-public class EndingTier
-{
-    public string title = "엔딩";
-    [Tooltip("이 점수 이상이면 이 엔딩")]
-    public int minScore;
-    public Sprite image;
-    [TextArea(2, 4)] public string description;
+    Result,      // 게임 오버 → 결과 화면 (점수, 도달 웨이브)
 }
 
 /// <summary>
 /// 게임 전체 흐름 (기획서 기준, 웨이브 무한):
 ///   Main → InGame → (전멸) ItemSelect → InGame(다음 웨이브) → ...
-///   시간 초과 시 몬스터가 남아 있으면 → Result (점수별 엔딩)
+///   시간 초과 시 몬스터가 남아 있으면 → Result (점수·도달 웨이브 표시, 엔딩 없음. 다시하기 RestartGame / 메인 ReturnToMain)
 /// UI 버튼에는 StartGame(), ReturnToMain(), RestartGame() 연결.
 /// </summary>
 [DefaultExecutionOrder(-100)]
@@ -43,14 +33,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] GameObject itemSelectRoot;
     [SerializeField] GameObject resultRoot;
 
-    [Header("엔딩 (점수 낮은 순으로)")]
-    [SerializeField] EndingTier[] endings =
-    {
-        new EndingTier { title = "엔딩 1", minScore = 0 },
-        new EndingTier { title = "엔딩 2", minScore = 3000 },
-        new EndingTier { title = "엔딩 3", minScore = 8000 },
-    };
-
     [Header("흐름")]
     [Tooltip("웨이브 클리어 후 아이템 선택 화면까지 대기 시간")]
     [SerializeField] float clearDelay = 1.0f;
@@ -69,7 +51,6 @@ public class GameManager : MonoBehaviour
     public int WavesCleared { get; private set; }
     public int TotalKills { get; private set; }
     public GameResult LastResult { get; private set; }
-    public EndingTier[] Endings => endings;
 
     Coroutine pending;
 
@@ -166,16 +147,6 @@ public class GameManager : MonoBehaviour
         NextWave();
     }
 
-    public int GetEndingIndex(int score)
-    {
-        int idx = -1;
-        if (endings == null) return idx;
-        for (int i = 0; i < endings.Length; i++)
-            if (endings[i] != null && score >= endings[i].minScore && (idx < 0 || endings[i].minScore >= endings[idx].minScore))
-                idx = i;
-        return idx;
-    }
-
     // ───────── 이벤트 처리 ─────────
 
     void HandleClapped(Vector2 pos, bool success)
@@ -230,14 +201,12 @@ public class GameManager : MonoBehaviour
     void EndGame()
     {
         waveManager.StopWave(true);
-        int ending = GetEndingIndex(Score);
         LastResult = new GameResult
         {
             score = Score,
             wavesCleared = WavesCleared,
             totalKills = TotalKills,
-            endingIndex = ending,
-            endingTitle = ending >= 0 ? endings[ending].title : "",
+            waveReached = CurrentWave + 1,
         };
         SetState(GameState.Result);
         GameEvents.RaiseGameOver(LastResult);
