@@ -2072,6 +2072,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4a6c366786d633a47b58b1eec2fbc0ee, type: 2}
   - {fileID: 11400000, guid: 6fe10781ddac70c46a1f5d9bb54f0c6a, type: 2}
   offerCount: 3
+  selectTimeLimit: 30
   cards:
   - {fileID: 1654597782}
   - {fileID: 1028169882}
