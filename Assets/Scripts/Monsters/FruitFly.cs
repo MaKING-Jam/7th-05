@@ -55,6 +55,8 @@ public class FruitFly : MonsterBase
                 transform.localScale * offspringScale
             );
         }
+
+        GameEvents.RaiseMonsterSpawned(child); // 웨이브 남은 몬스터에 포함 (기획: 번식 초파리도 클리어 대상)
     }
 
     private void InitializeOffspring(Vector3 childScale)

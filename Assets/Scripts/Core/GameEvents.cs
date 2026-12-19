@@ -62,13 +62,12 @@ public static class GameEvents
     public static void RaiseGameOver(GameResult result) => GameOver?.Invoke(result);
 }
 
-/// 게임 종료 시 결과 (리더보드/엔딩 UI 에서 사용)
+/// 게임 종료 시 결과 (결과 화면/리더보드에서 사용)
 [Serializable]
 public struct GameResult
 {
     public int score;
     public int wavesCleared;   // 클리어한 웨이브 수
     public int totalKills;
-    public int endingIndex;    // GameManager.endings 배열 인덱스 (-1 = 엔딩 미설정)
-    public string endingTitle;
+    public int waveReached;    // 게임 오버된 웨이브 번호 (1부터)
 }
