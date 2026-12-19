@@ -33,7 +33,7 @@ public class ClapController : MonoBehaviour
     [SerializeField] private KeyCode soloTestClapKey = KeyCode.Space;
 
     [Header("Attack Settings")]
-    [SerializeField] private float attackRadius = 0.9f;
+    [SerializeField] private float attackRadius = 0.7f;
     [SerializeField] private int attackDamage = 1;
 
     private void Awake()

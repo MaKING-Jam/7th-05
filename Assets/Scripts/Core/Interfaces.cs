@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 단위 메모: 100 PPU 기준 → 기획서 px ÷ 100 = 유닛 (500px/s = 5, 반경 90px = 0.9)
+// 단위 메모: 100 PPU 기준 → 기획서 px ÷ 100 = 유닛 (500px/s = 5, 반경 70px = 0.7)
 
 public enum DamageSource
 {
