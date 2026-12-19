@@ -6,6 +6,7 @@ public sealed class WaveHUD : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private TMP_Text waveText;
+    [SerializeField] private TMP_Text scoreText;
 
     private int displayedSeconds = -1;
 
@@ -14,9 +15,11 @@ public sealed class WaveHUD : MonoBehaviour
         GameEvents.StateChanged += OnStateChanged;
         GameEvents.WaveStarted += ShowWave;
         GameEvents.TimerChanged += ShowTime;
+        GameEvents.ScoreChanged += ShowScore;
 
         var game = GameManager.Instance;
-        panel.SetActive(game != null && game.State == GameState.InGame);
+        SetVisible(game != null && game.State == GameState.InGame);
+        ShowScore(game != null ? game.Score : 0);
         var wave = WaveManager.Instance;
         if (wave != null && wave.CurrentIndex >= 0)
         {
@@ -30,12 +33,24 @@ public sealed class WaveHUD : MonoBehaviour
         GameEvents.StateChanged -= OnStateChanged;
         GameEvents.WaveStarted -= ShowWave;
         GameEvents.TimerChanged -= ShowTime;
-        panel.SetActive(false);
+        GameEvents.ScoreChanged -= ShowScore;
+        SetVisible(false);
     }
 
     private void OnStateChanged(GameState previous, GameState current)
     {
-        panel.SetActive(current == GameState.InGame);
+        SetVisible(current == GameState.InGame);
+    }
+
+    private void SetVisible(bool visible)
+    {
+        panel.SetActive(visible);
+        scoreText.gameObject.SetActive(visible);
+    }
+
+    private void ShowScore(int score)
+    {
+        scoreText.text = $"Score {score:N0}";
     }
 
     private void ShowWave(int index)
