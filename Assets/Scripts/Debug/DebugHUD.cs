@@ -3,13 +3,14 @@ using UnityEngine;
 
 /// <summary>
 /// 임시 HUD (OnGUI). 진짜 UI 가 생기면 꺼도 됨.
-/// F2: 남은 몬스터 전부 처치 (웨이브 클리어 테스트)
+/// F2: 남은 몬스터 전부 처치 (웨이브 클리어 테스트), F3: 다음 웨이브로 건너뛰기
 /// </summary>
 public class DebugHUD : MonoBehaviour
 {
     [SerializeField] bool show = true;
     [SerializeField] KeyCode killAllKey = KeyCode.F2;
     [SerializeField] KeyCode toggleKey = KeyCode.F1;
+    [SerializeField] KeyCode skipWaveKey = KeyCode.F3;
 
     GUIStyle style;
     readonly StringBuilder sb = new StringBuilder();
@@ -18,6 +19,7 @@ public class DebugHUD : MonoBehaviour
     {
         if (Input.GetKeyDown(toggleKey)) show = !show;
         if (Input.GetKeyDown(killAllKey) && WaveManager.Instance != null) WaveManager.Instance.DebugKillAll();
+        if (Input.GetKeyDown(skipWaveKey) && GameManager.Instance != null) GameManager.Instance.DebugSkipWave();
     }
 
     void OnGUI()
@@ -39,12 +41,12 @@ public class DebugHUD : MonoBehaviour
         if (wm != null)
         {
             int t = Mathf.CeilToInt(wm.TimeRemaining);
-            sb.AppendLine($"웨이브 {gm.CurrentWave + 1}  남은 시간 {t / 60}:{t % 60:00}  몬스터 {wm.RemainingCount}/{wm.TotalThisWave}");
+            sb.AppendLine($"웨이브 {gm.CurrentWave + 1}{(wm.IsSpecialWave ? " (특수)" : "")}  남은 시간 {t / 60}:{t % 60:00}  몬스터 {wm.RemainingCount}/{wm.TotalThisWave}");
         }
-        sb.AppendLine($"쿨타임 {PlayerStats.ClapCooldown:0.00}s (남음 {ClapCooldown.Remaining:0.0})  반경 {PlayerStats.ClapRange:0.00}  손거리 {PlayerStats.MaxHandDistance:0.0}  타이밍 {PlayerStats.TimingWindow:0.00}s  점수x{PlayerStats.ScoreMultiplier:0.00}");
+        sb.AppendLine($"쿨타임 {PlayerStats.ClapCooldown:0.00}s (남음 {ClapCooldown.Remaining:0.0})  반경 {PlayerStats.ClapRange:0.00}  손거리 {PlayerStats.MaxHandDistance:0.0}  타이밍 {PlayerStats.TimingWindow:0.00}s  속도 {PlayerStats.HandSpeed:0.0}  손크기 x{PlayerStats.HandScale:0.00}");
         var inv = ItemInventory.Instance;
         if (inv != null)
-            sb.AppendLine($"[1]트랩 {inv.GetCount(ConsumableType.Trap)}  [2]거미줄 {inv.GetCount(ConsumableType.Web)}  [3]폭탄 {inv.GetCount(ConsumableType.Bomb)}");
+            sb.AppendLine($"다음 박수 때 생성: 트랩 {inv.GetCount(ConsumableType.Trap)}  거미줄 {inv.GetCount(ConsumableType.Web)}  폭탄 {inv.GetCount(ConsumableType.Bomb)}  [T/Y/U 디버그 생성]");
 
         switch (gm.State)
         {
@@ -56,7 +58,9 @@ public class DebugHUD : MonoBehaviour
                     for (int i = 0; i < um.CurrentOffers.Count; i++)
                     {
                         var u = um.CurrentOffers[i];
-                        sb.AppendLine($"[{i + 1}] {u.displayName} ({um.GetStacks(u)}/{u.maxStacks}) - {u.description}");
+                        sb.AppendLine(u.kind == UpgradeKind.Stat
+                            ? $"[{i + 1}] {u.displayName} ({um.GetStacks(u)}/{u.maxStacks}) - {u.description}"
+                            : $"[{i + 1}] {u.displayName} - {u.description}");
                     }
                 sb.AppendLine("카드 위에서 박수 또는 1/2/3 키");
                 break;

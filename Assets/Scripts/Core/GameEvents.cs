@@ -37,9 +37,9 @@ public static class GameEvents
     // ── 강화 아이템 ───────────────────────────
     public static event Action<IReadOnlyList<UpgradeData>> UpgradesOffered;
     public static event Action<UpgradeData> UpgradeChosen;
-    /// 사용형 아이템(트랩/거미줄/폭탄) 개수 변경 (종류, 남은 개수)
+    /// 오브젝트 생성형 아이템(트랩/거미줄/폭탄) 단계 변경 (종류, 단계)
     public static event Action<ConsumableType, int> ItemCountChanged;
-    /// 사용형 아이템 사용 (종류, 위치)
+    /// 오브젝트 생성형 아이템이 맵에 생성됨 (종류, 위치) — 박수 성공 시 확률로 자동 생성
     public static event Action<ConsumableType, Vector2> ItemUsed;
 
     // ── 결과 ──────────────────────────────────

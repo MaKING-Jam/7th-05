@@ -143,7 +143,7 @@ public class GameManager : MonoBehaviour
         SetState(GameState.Main);
     }
 
-    /// 몬스터 기본 점수 × 트로피 배율
+    /// 몬스터 기본 점수 × 점수 배율 (지금 기획엔 배율 아이템 없음 → 1)
     public void AddKillScore(int baseAmount)
     {
         if (baseAmount <= 0) return;
@@ -155,6 +155,15 @@ public class GameManager : MonoBehaviour
     {
         Score += amount;
         GameEvents.RaiseScoreChanged(Score);
+    }
+
+    /// 디버그: 아이템 선택 없이 다음 웨이브로 (특수 웨이브 확인용)
+    public void DebugSkipWave()
+    {
+        if (State != GameState.InGame && State != GameState.ItemSelect) return;
+        CancelPending();
+        if (upgradeManager != null) upgradeManager.CancelOffer();
+        NextWave();
     }
 
     public int GetEndingIndex(int score)

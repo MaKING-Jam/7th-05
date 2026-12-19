@@ -432,6 +432,7 @@ MonoBehaviour:
   show: 1
   killAllKey: 283
   toggleKey: 282
+  skipWaveKey: 284
 --- !u!114 &945158024
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -444,9 +445,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: def64bfa821c39542a94c0fa0a00c94b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  trapKey: 49
-  webKey: 50
-  bombKey: 51
+  baseChance: 0.25
+  chancePerExtra: 0.1
+  maxChance: 0.6
+  maxActivePerType: 1
+  requireHit: 1
   trapRadius: 3
   trapPullSpeed: 1.5
   trapDuration: 5
@@ -458,6 +461,7 @@ MonoBehaviour:
   bombDelay: 2
   bombDamage: 1
   bombVisualPrefab: {fileID: 0}
+  debugKeys: 1
 --- !u!114 &945158025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -473,12 +477,12 @@ MonoBehaviour:
   playerStats: {fileID: 945158027}
   itemInventory: {fileID: 945158024}
   pool:
+  - {fileID: 11400000, guid: 0a67959bcc4316a449a2a21355eb55ec, type: 2}
   - {fileID: 11400000, guid: 52acffc264548d44483121d3abcfc155, type: 2}
   - {fileID: 11400000, guid: 443228f25b1953848b3270346a173c1a, type: 2}
   - {fileID: 11400000, guid: 9946f6a8d46dea7498cb55aa3da70118, type: 2}
-  - {fileID: 11400000, guid: da3809cf58881b941a3d1a32926531bc, type: 2}
+  - {fileID: 11400000, guid: dc657f2901c376e4d8e80b5f605a5672, type: 2}
   - {fileID: 11400000, guid: 4a6c366786d633a47b58b1eec2fbc0ee, type: 2}
-  - {fileID: 11400000, guid: f35a74fd3133ec54996d1858c9560cdb, type: 2}
   - {fileID: 11400000, guid: 6fe10781ddac70c46a1f5d9bb54f0c6a, type: 2}
   offerCount: 3
   cards:
@@ -509,6 +513,8 @@ MonoBehaviour:
     prefab: {fileID: 2159460981790307737, guid: 6fdd8a3ec625b1244be760a5553209a7, type: 3}
   - type: 3
     prefab: {fileID: 1187555269589065941, guid: 90a1995c46f212244b92c9250f37f43c, type: 3}
+  - type: 4
+    prefab: {fileID: 3295888027533264064, guid: 0b3d4589a06a0df4d9ad23b3d80992e2, type: 3}
   defaultMonsterPrefab: {fileID: 7575891626307603139, guid: 6d3360bc01de40649ab5fddeacb43f41, type: 3}
   playArea: {fileID: 588624124}
   fallbackPlayRect:
@@ -537,6 +543,7 @@ MonoBehaviour:
   baseScoreMultiplier: 1
   baseBonusTime: 0
   baseMaxHandDistance: 1.6
+  baseHandScale: 1
   minClapCooldown: 0.1
 --- !u!114 &945158028
 MonoBehaviour:

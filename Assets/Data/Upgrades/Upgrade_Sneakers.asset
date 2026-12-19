@@ -10,16 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 49fa570c26b31de4d9b2be6fd309bfe0, type: 3}
-  m_Name: Upgrade_Trophy
+  m_Name: Upgrade_Sneakers
   m_EditorClassIdentifier: 
-  displayName: "\uD2B8\uB85C\uD53C"
-  description: "\uBAAC\uC2A4\uD130 \uCC98\uCE58 \uC810\uC218 +20%"
+  displayName: "\uC6B4\uB3D9\uD654"
+  description: "\uC190 \uC774\uB3D9 \uC18D\uB3C4 +50px/s"
   icon: {fileID: 0}
   kind: 0
-  stat: 4
+  stat: 3
   modifier: 0
-  value: 0.2
+  value: 0.5
+  extraEffects: []
   consumable: 0
   charges: 1
-  maxStacks: 5
+  maxStacks: 3
   weight: 1

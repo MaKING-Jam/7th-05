@@ -13,14 +13,15 @@ MonoBehaviour:
   m_Name: Upgrade_Trap
   m_EditorClassIdentifier: 
   displayName: "\uD2B8\uB7A9"
-  description: "5\uCD08\uAC04 \uC8FC\uBCC0 \uBAAC\uC2A4\uD130\uB97C \uB04C\uC5B4\uB2F9\uAE40
-    (1\uBC88 \uD0A4)"
+  description: "\uB2E4\uC74C \uC6E8\uC774\uBE0C \uCCAB \uBC15\uC218 \uB54C \uC0DD\uC131.
+    5\uCD08\uAC04 \uC8FC\uBCC0 \uBAAC\uC2A4\uD130\uB97C \uB04C\uC5B4\uB2F9\uAE40"
   icon: {fileID: 0}
   kind: 1
   stat: 0
   modifier: 0
   value: 0.1
+  extraEffects: []
   consumable: 0
   charges: 1
-  maxStacks: 99
+  maxStacks: 999
   weight: 1

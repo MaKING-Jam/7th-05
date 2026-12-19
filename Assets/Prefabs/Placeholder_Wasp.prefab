@@ -134,7 +134,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 3
-  maxHp: 2
+  maxHp: 1
   moveSpeed: 2.4
   score: 300
   turnInterval: 1

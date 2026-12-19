@@ -22,6 +22,6 @@ public class UpgradeCard : MonoBehaviour
         if (iconRenderer != null && data.icon != null) iconRenderer.sprite = data.icon;
         if (nameText != null) nameText.text = data.displayName;
         if (descriptionText != null) descriptionText.text = data.description;
-        if (stackText != null) stackText.text = $"{currentStacks}/{data.maxStacks}";
+        if (stackText != null) stackText.text = data.kind == UpgradeKind.Stat ? $"{currentStacks}/{data.maxStacks}" : "";
     }
 }

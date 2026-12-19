@@ -10,16 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 49fa570c26b31de4d9b2be6fd309bfe0, type: 3}
-  m_Name: Upgrade_HandDistance
+  m_Name: Upgrade_BigGlove
   m_EditorClassIdentifier: 
-  displayName: "(\uC774\uB984 \uBBF8\uC815)"
-  description: "\uBC15\uC218 \uAC00\uB2A5\uD55C \uB450 \uC190 \uCD5C\uB300 \uAC70\uB9AC
-    +40px"
+  displayName: "\uC655\uC7A5\uAC11"
+  description: "\uC190 \uD06C\uAE30, \uBC15\uC218 \uBC18\uACBD +15px, \uB450 \uC190
+    \uCD5C\uB300 \uAC70\uB9AC +40px"
   icon: {fileID: 0}
   kind: 0
-  stat: 6
+  stat: 1
   modifier: 0
-  value: 0.4
+  value: 0.15
+  extraEffects:
+  - stat: 6
+    modifier: 0
+    value: 0.4
+  - stat: 7
+    modifier: 0
+    value: 0.15
   consumable: 0
   charges: 1
   maxStacks: 3
