@@ -68,7 +68,7 @@ public class SfxManager : MonoBehaviour
     float loopStart;
 
     /// 반복 재생 시작 (이미 같은 소리가 나고 있으면 그대로). rise 초 동안 음이 점점 올라감
-    public static void StartLoop(string name, float volume = 0.6f, float rise = 1.2f)
+    public static void StartLoop(string name, float volume = 0.6f, float rise = 1.5f)
     {
         if (instance == null) return;
         var s = instance.loopSource;
@@ -77,7 +77,7 @@ public class SfxManager : MonoBehaviour
         if (clips.Length == 0) return;
         s.clip = clips[0];
         s.volume = SfxVolume * volume;
-        s.pitch = 0.8f;
+        s.pitch = 1f;
         instance.loopName = name;
         instance.loopStart = Time.unscaledTime;
         instance.loopRise = rise;
@@ -95,9 +95,9 @@ public class SfxManager : MonoBehaviour
     void LateUpdate()
     {
         if (loopSource == null || !loopSource.isPlaying) return;
-        // 우오오옹: 0.8 → 1.25 로 음이 올라가며 기가 모이는 느낌
+        // 우오오옹: 1 → 1.6 으로 음이 올라가며 기가 모이는 느낌
         float t = loopRise > 0f ? Mathf.Clamp01((Time.unscaledTime - loopStart) / loopRise) : 1f;
-        loopSource.pitch = Mathf.Lerp(0.8f, 1.25f, t * (2f - t));
+        loopSource.pitch = Mathf.Lerp(1f, 1.6f, t * (2f - t));
     }
 
     // 효과음 세트와 무관하게 프리팹에 지정된 클립을 재생한다.
