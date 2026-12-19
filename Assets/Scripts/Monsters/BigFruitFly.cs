@@ -22,7 +22,6 @@ public class BigFruitFly : MonsterBase
 
         transform.localScale = Vector3.one * 3f;
 
-
         SpawnInitialFlies();
     }
 
@@ -33,6 +32,7 @@ public class BigFruitFly : MonsterBase
         if (IsDead || MonsterStatus.IsLocked(gameObject))
             return;
 
+        // 대왕초파리는 10초마다 계속 번식
         breedingTimer += Time.deltaTime;
 
         if (breedingTimer >= breedingInterval)
@@ -43,6 +43,7 @@ public class BigFruitFly : MonsterBase
     }
 
     // 보스 등장 시 일반 초파리 3마리 생성
+    // 생성된 초파리는 각각 한 번 번식 가능
     private void SpawnInitialFlies()
     {
         if (fruitFlyPrefab == null)
@@ -66,7 +67,8 @@ public class BigFruitFly : MonsterBase
         }
     }
 
-    // 10초마다 초파리 1마리 번식
+    // 10초마다 초파리 1마리 생성
+    // 생성된 초파리는 번식 불가, 점수 0점
     private void Breed()
     {
         if (fruitFlyPrefab == null)
@@ -86,7 +88,8 @@ public class BigFruitFly : MonsterBase
         GameEvents.RaiseMonsterSpawned(child.gameObject);
     }
 
-    // 대왕초파리 사망 시 초파리 5마리로 분열 
+    // 대왕초파리 사망 시 일반 초파리 5마리로 분열
+    // 생성된 초파리는 일반 초파리와 동일하게 동작
     protected override void Die()
     {
         if (IsDead)
@@ -105,7 +108,8 @@ public class BigFruitFly : MonsterBase
                     Quaternion.identity
                 );
 
-                child.InitializeSpecialOffspring(100);
+                // 별도 초기화하지 않음
+                // 일반 초파리와 동일하게 100점, 한 번 번식 가능
 
                 GameEvents.RaiseMonsterSpawned(child.gameObject);
             }

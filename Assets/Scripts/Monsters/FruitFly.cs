@@ -23,19 +23,21 @@ public class FruitFly : MonsterBase
     {
         base.Update();
 
-        // 죽은 초파리는 번식하지 않음
+        // 죽었거나 이미 번식한 초파리는 번식하지 않음
         if (IsDead || !canBreed)
             return;
 
         breedingTimer += Time.deltaTime;
 
+        // 생성 후 10초가 지나면 한 번만 번식
         if (breedingTimer >= breedingInterval)
         {
-            breedingTimer = 0f;
             Breed();
+            canBreed = false;
         }
     }
 
+    // 일반 초파리의 일회성 번식
     private void Breed()
     {
         Vector3 spawnPosition = transform.position
@@ -56,26 +58,26 @@ public class FruitFly : MonsterBase
             );
         }
 
-        GameEvents.RaiseMonsterSpawned(child); // 웨이브 남은 몬스터에 포함 (기획: 번식 초파리도 클리어 대상)
+        GameEvents.RaiseMonsterSpawned(child);
     }
 
+    // 일반 초파리가 낳은 새끼 초기화
     private void InitializeOffspring(Vector3 childScale)
     {
         canBreed = false;
         breedingTimer = 0f;
         scoreValue = 0;
+        GivesScore = false;
 
         transform.localScale = childScale;
     }
 
-    // 대왕초파리가 생성한 초파리 초기화
+    // 대왕초파리가 10초마다 생성하는 초파리 초기화
     public void InitializeSpecialOffspring(int points)
     {
         canBreed = false;
         breedingTimer = 0f;
         scoreValue = points;
-
-        // 대왕초파리의 새끼는 번식하지 않음
         GivesScore = points > 0;
     }
 }
