@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// 능력치 강화 최대 단계(3단계) 특수 효과. 기획(노션 12/19): 박수 공격 3회마다 발동.
 ///   왕장갑   [초특급레전드 왕손]       : 손 크기 일시 2배 + 반경 180px 거대 박수 (공격력 2)
-///   에너지드링크 [카페인 99999%]      : 0.3초 뒤 같은 위치에 추가 공격 (공격력 1)
+///   에너지드링크 [카페인 99999%]      : 두 손 잔상이 남고 0.3초 뒤 같은 위치에 추가 공격 (공격력 1)
 ///   커플링   [천하무적우정합체 초강력빔] : 두 손 중점 기준 십자 레이저 (방향당 400px, 피해 1)
 ///   운동화   [슈퍼울트라와다다 질주]    : 3초간 질주 (이동 속도 +50%, 말벌 스턴 무시)
 /// "박수 공격" = 타이밍·거리 조건을 통과한 박수 (몬스터 타격 여부 무관), 인게임에서만 셈.
@@ -96,6 +96,7 @@ public class MaxLevelEffects : MonoBehaviour
         if (EnergyDrinkMaxed)
         {
             instance.echoes.Add((Time.time + EchoDelay, pos));
+            SpawnHandGhosts(EchoDelay, 0.25f); // 두 손 잔상: 0.3초 뒤 추가 공격 때 퍼지며 사라짐
         }
         if (CoupleRingMaxed)
         {
@@ -110,6 +111,58 @@ public class MaxLevelEffects : MonoBehaviour
     }
 
     static readonly Collider2D[] buffer = new Collider2D[64];
+
+    /// 지금 손 모양 그대로 반투명 잔상을 남김 (hold 초 유지 → fade 초 동안 커지며 사라짐)
+    static void SpawnHandGhosts(float hold, float fade)
+    {
+        foreach (var hand in FindObjectsOfType<PlayerController>())
+        {
+            foreach (var src in hand.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (!src.enabled || src.sprite == null) continue;
+                var go = new GameObject("HandGhost");
+                go.transform.SetPositionAndRotation(src.transform.position, src.transform.rotation);
+                go.transform.localScale = src.transform.lossyScale;
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = src.sprite;
+                sr.flipX = src.flipX;
+                sr.flipY = src.flipY;
+                sr.sortingLayerID = src.sortingLayerID;
+                sr.sortingOrder = src.sortingOrder - 1;
+                sr.color = new Color(0.6f, 0.9f, 1f, 0.55f);
+                go.AddComponent<HandGhost>().Init(hold, fade);
+            }
+        }
+    }
+
+    class HandGhost : MonoBehaviour
+    {
+        SpriteRenderer sr;
+        Color c0;
+        Vector3 s0;
+        float t, hold, fade;
+
+        public void Init(float hold, float fade)
+        {
+            this.hold = hold;
+            this.fade = Mathf.Max(0.01f, fade);
+            sr = GetComponent<SpriteRenderer>();
+            c0 = sr.color;
+            s0 = transform.localScale;
+        }
+
+        void Update()
+        {
+            t += Time.deltaTime;
+            if (t < hold) return;
+            float k = (t - hold) / fade;
+            if (k >= 1f) { Destroy(gameObject); return; }
+            transform.localScale = s0 * (1f + 0.2f * k);
+            var c = c0;
+            c.a = c0.a * (1f - k);
+            sr.color = c;
+        }
+    }
 
     static int CrossLaser(Vector2 pos)
     {
