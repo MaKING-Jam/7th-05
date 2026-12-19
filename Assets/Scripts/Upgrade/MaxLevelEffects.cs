@@ -23,6 +23,7 @@ public class MaxLevelEffects : MonoBehaviour
     public const float CaffeineTime = 3f;
     public const float CaffeineCooldown = 0.15f;
     public const float LaserLength = 4f;         // 카메라 없을 때만 쓰는 반쪽 길이 (평소엔 화면 끝까지)
+    public const float LaserTime = 0.9f;         // 빔이 화면에 남는 시간 (예전 0.3초)
     public const float LaserWidth = 0.6f;        // 두께 (기획 미정, 임시 60px)
     public const float DashTime = 3f;
     public const float DashSpeedMul = 1.5f;
@@ -150,6 +151,17 @@ public class MaxLevelEffects : MonoBehaviour
         float halfW = cam != null && cam.orthographic ? cam.orthographicSize * cam.aspect * 2f : LaserLength;
         Vector2 horiz = new Vector2(halfW * 2f, LaserWidth);
         Vector2 vert = new Vector2(LaserWidth, halfH * 2f);
+        int hits = LaserHit(pos, horiz, vert, done);
+        Flash.Line(pos + Vector2.left * halfW, pos + Vector2.right * halfW, LaserWidth, new Color(1f, 0.3f, 0.6f), LaserTime);
+        Flash.Line(pos + Vector2.down * halfH, pos + Vector2.up * halfH, LaserWidth, new Color(1f, 0.3f, 0.6f), LaserTime);
+        // 빔이 남아 있는 동안 새로 들어온 몬스터도 한 번씩 맞음 (이미 맞은 몬스터는 다시 안 맞음)
+        if (instance != null) instance.StartCoroutine(LaserLinger(pos, horiz, vert, done));
+        return hits;
+    }
+
+    static int LaserHit(Vector2 pos, Vector2 horiz, Vector2 vert, HashSet<IDamageable> done)
+    {
+        int hits = 0;
         foreach (var size in new[] { horiz, vert })
         {
             int n = Physics2D.OverlapBoxNonAlloc(pos, size, 0f, buffer);
@@ -159,11 +171,19 @@ public class MaxLevelEffects : MonoBehaviour
                 if (t == null || !done.Add(t)) continue;
                 if (t is MonsterBase mb && mb.IsDead) continue;
                 t.TakeDamage(1, DamageSource.Clap);
+                hits++;
             }
         }
-        Flash.Line(pos + Vector2.left * halfW, pos + Vector2.right * halfW, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
-        Flash.Line(pos + Vector2.down * halfH, pos + Vector2.up * halfH, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
-        return done.Count;
+        return hits;
+    }
+
+    static System.Collections.IEnumerator LaserLinger(Vector2 pos, Vector2 horiz, Vector2 vert, HashSet<IDamageable> done)
+    {
+        for (float t = 0f; t < LaserTime; t += Time.deltaTime)
+        {
+            yield return null;
+            LaserHit(pos, horiz, vert, done);
+        }
     }
 
     void Update()
@@ -195,8 +215,22 @@ public class MaxLevelEffects : MonoBehaviour
             lr.startWidth = lr.endWidth = width;
             lr.sortingOrder = 50;
             lr.useWorldSpace = true;
-            Object.Destroy(go, life);
+            go.AddComponent<Fade>().Init(lr, life);
             return lr;
+        }
+
+        /// 수명의 마지막 40% 동안 서서히 투명해지고 사라짐
+        class Fade : MonoBehaviour
+        {
+            LineRenderer lr; float life, age; Color c0;
+            public void Init(LineRenderer r, float l) { lr = r; life = l; c0 = r.startColor; }
+            void Update()
+            {
+                age += Time.deltaTime;
+                if (age >= life) { Destroy(gameObject); return; }
+                var c = c0; c.a *= Mathf.Clamp01((life - age) / (life * 0.4f));
+                lr.startColor = lr.endColor = c;
+            }
         }
 
         public static void Circle(Vector2 center, float r, Color c, float life)
