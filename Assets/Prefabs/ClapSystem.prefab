@@ -98,7 +98,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   contactDuration: 0.08
-  contactPoint: {x: 0.85, y: 0.55}
+  contactPoint: {x: 0.98, y: 0.55}
+  clapSpriteScale: 1.2
   returnDuration: 0.2
   returnCurve:
     serializedVersion: 2

@@ -12,6 +12,7 @@ internal sealed class ClapAnimator
     private readonly Animator animator;
     private readonly SpriteRenderer visual;
     private readonly ShakeSettings shake;
+    private readonly bool usesLeftSprite;
     private readonly Sprite originalSprite;
     private readonly bool originalFlipX;
     private readonly Vector3 originalScale;
@@ -20,8 +21,9 @@ internal sealed class ClapAnimator
 
     public bool IsShaking { get; private set; }
 
-    public ClapAnimator(Animator animator, ShakeSettings shake)
+    public ClapAnimator(Animator animator, ShakeSettings shake, bool usesLeftSprite)
     {
+        this.usesLeftSprite = usesLeftSprite;
         this.animator = animator;
         this.shake = shake;
         visual = animator.GetComponent<SpriteRenderer>();
@@ -57,23 +59,28 @@ internal sealed class ClapAnimator
         visual.transform.localPosition = originalOffset;
     }
 
-    public void ShowClap(bool isLeft, Vector2 palmPosition, Vector2 contactPoint)
+    public void ShowClap(bool isLeft, Vector2 palmPosition, Vector2 contactPoint, float spriteScale)
     {
         StopShake();
-        animator.SetBool(Left, isLeft);
+        // 박수 클립은 플레이어의 소매 색을 유지하고, 위치에 따라 방향만 바꾼다.
+        animator.SetBool(Left, usesLeftSprite);
         animator.SetBool(Preparing, false);
         animator.SetBool(Clapping, true);
-        // 새 스프라이트와 반전 방향을 이번 프레임의 정렬 계산에 사용한다.
+        // 좌우 전용 이미지의 손바닥 접점은 서로 대칭이다.
         animator.Update(0f);
-        AlignClapSprite(palmPosition, contactPoint);
+        if (!usesLeftSprite) contactPoint.x = 1f - contactPoint.x;
+        AlignClapSprite(palmPosition, contactPoint, spriteScale, isLeft != usesLeftSprite);
     }
 
-    private void AlignClapSprite(Vector2 palmPosition, Vector2 contactPoint)
+    private void AlignClapSprite(Vector2 palmPosition, Vector2 contactPoint, float spriteScale, bool mirror)
     {
         Sprite sprite = visual.sprite;
         float originalHeight = originalSprite.rect.height / originalSprite.pixelsPerUnit;
         float clapHeight = sprite.rect.height / sprite.pixelsPerUnit;
-        visual.transform.localScale = originalScale * (originalHeight / clapHeight);
+        // 클립이 flipX를 제어하므로 Visual의 X축만 반전한다.
+        Vector3 scale = originalScale * (originalHeight / clapHeight * spriteScale);
+        if (mirror) scale.x = -scale.x;
+        visual.transform.localScale = scale;
 
         Vector2 offset = (Vector2.Scale(sprite.rect.size, contactPoint) - sprite.pivot) / sprite.pixelsPerUnit;
         if (visual.flipX) offset.x = -offset.x;
