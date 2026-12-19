@@ -10,10 +10,10 @@
 | --- | --- | --- |
 | 기획 | ChatGPT | 아이디어 구체화, 몬스터·아이템·웨이브 수치 정리 |
 | 프로그래밍 | GitHub Copilot, Codex, ChatGPT, Claude | 코드 작성 보조, 오류 분석, 코드 리뷰와 머지, 빌드 |
-| 사운드 | Claude | 효과음 코드 합성, 무료 효과음(Kenney, CC0) 선별과 연결 |
+| 사운드 | Claude | 효과음 코드 합성, 무료 효과음(Kenney CC0, Mixkit) 선별과 연결 |
 | 그래픽 | ChatGPT | 캐릭터, 배경, 로고 이미지 생성 |
 
 ## 참고
 
 - AI가 만든 결과물은 팀원이 직접 검토하고 수정한 뒤 게임에 반영했습니다.
-- 외부 효과음은 Kenney(kenney.nl)의 CC0 라이선스 에셋을 사용합니다.
+- 효과음은 Claude가 코드로 합성한 소리와 Kenney(kenney.nl, CC0), Mixkit(mixkit.co) 무료 효과음을 섞어 사용합니다.
