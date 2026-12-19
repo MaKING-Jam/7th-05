@@ -133,8 +133,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e36458fe6119ec349a0f12f9b25dbc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  type: 0
-  maxHp: 1
+  maxHealth: 1
   moveSpeed: 1.8
-  score: 100
-  turnInterval: 1.5
+  scoreValue: 100
+  movementArea: {fileID: 0}
+  directionChangeInterval: 1.5
+  edgePadding: 0.2
+  type: 0

@@ -277,7 +277,7 @@ public static class SescoSetup
         {
             // 이미 있으면 수치만 갱신
             var root = PrefabUtility.LoadPrefabContents(path);
-            var existing = root.GetComponent<MonsterBase>();
+            var existing = root.GetComponent<PlaceholderMonster>();
             if (existing != null) SetMonsterValues(existing, type, hp, speed, score, turn);
             PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
@@ -301,15 +301,81 @@ public static class SescoSetup
         Object.DestroyImmediate(go);
     }
 
-    static void SetMonsterValues(MonsterBase m, MonsterType type, int hp, float speed, int score, float turn)
+    static void SetMonsterValues(PlaceholderMonster m, MonsterType type, int hp, float speed, int score, float turn)
     {
         var so = new SerializedObject(m);
         so.FindProperty("type").intValue = (int)type;
-        so.FindProperty("maxHp").intValue = hp;
+        so.FindProperty("maxHealth").intValue = hp;
         so.FindProperty("moveSpeed").floatValue = speed;
-        so.FindProperty("score").intValue = score;
-        so.FindProperty("turnInterval").floatValue = turn;
+        so.FindProperty("scoreValue").intValue = score;
+        so.FindProperty("directionChangeInterval").floatValue = turn;
         so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // ───────── 팀원 작업 연결 ─────────
+
+    [MenuItem("Sesco/4. 팀원 손·박수·몬스터 연결")]
+    public static void ConnectTeamWork()
+    {
+        // 손 P1(왼손), P2(오른손) + 박수 판정(ClapSystem)
+        var p1 = PlacePrefab($"{PrefabDir}/P1.prefab", "P1", new Vector3(-1.5f, 0f, 0f));
+        var p2 = PlacePrefab($"{PrefabDir}/P2.prefab", "P2", new Vector3(1.5f, 0f, 0f));
+        var clap = PlacePrefab($"{PrefabDir}/ClapSystem.prefab", "ClapSystem", Vector3.zero);
+        if (p1 == null || p2 == null || clap == null)
+        {
+            Debug.LogError("[Sesco] P1/P2/ClapSystem 프리팹을 Assets/Prefabs 에서 찾지 못함");
+            return;
+        }
+
+        SetHandSide(p1, true);
+        SetHandSide(p2, false);
+
+        var cc = clap.GetComponent<ClapController>();
+        var so = new SerializedObject(cc);
+        so.FindProperty("p1").objectReferenceValue = p1.GetComponent<PlayerController>();
+        so.FindProperty("p2").objectReferenceValue = p2.GetComponent<PlayerController>();
+        so.ApplyModifiedProperties();
+
+        // 혜민 모기 프리팹을 웨이브에 연결 (나머지 종류는 임시 몬스터 유지)
+        var wm = Object.FindObjectOfType<WaveManager>();
+        var mosquito = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Monsters/Mosquito.prefab");
+        if (wm != null && mosquito != null)
+        {
+            var wso = new SerializedObject(wm);
+            var mp = wso.FindProperty("monsterPrefabs");
+            for (int i = 0; i < mp.arraySize; i++)
+            {
+                var e = mp.GetArrayElementAtIndex(i);
+                if (e.FindPropertyRelative("type").intValue == (int)MonsterType.Mosquito)
+                    e.FindPropertyRelative("prefab").objectReferenceValue = mosquito;
+            }
+            wso.ApplyModifiedProperties();
+        }
+
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        Debug.Log("[Sesco] 팀원 작업 연결 완료: P1/P2/ClapSystem 배치, 모기 = Prefabs/Monsters/Mosquito. Ctrl+S 로 저장하세요.");
+    }
+
+    static GameObject PlacePrefab(string path, string name, Vector3 pos)
+    {
+        var existing = GameObject.Find(name);
+        if (existing != null) return existing;
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null) return null;
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        go.name = name;
+        go.transform.position = pos;
+        Undo.RegisterCreatedObjectUndo(go, "Place " + name);
+        return go;
+    }
+
+    static void SetHandSide(GameObject hand, bool left)
+    {
+        var pc = hand.GetComponent<PlayerController>();
+        if (pc == null) return;
+        var so = new SerializedObject(pc);
+        so.FindProperty("isLeft").boolValue = left;
+        so.ApplyModifiedProperties();
     }
 
     static T LoadOrCreate<T>(string path) where T : ScriptableObject
