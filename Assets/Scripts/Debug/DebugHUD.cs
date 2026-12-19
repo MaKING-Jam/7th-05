@@ -13,7 +13,10 @@ public class DebugHUD : MonoBehaviour
     [SerializeField] KeyCode skipWaveKey = KeyCode.F3;
 
     GUIStyle style;
+    ItemSelectView itemSelectView;
     readonly StringBuilder sb = new StringBuilder();
+
+    void Awake() => itemSelectView = FindFirstObjectByType<ItemSelectView>(FindObjectsInactive.Include);
 
     void Update()
     {
@@ -30,6 +33,7 @@ public class DebugHUD : MonoBehaviour
         var wm = WaveManager.Instance;
         var um = UpgradeManager.Instance;
         if (gm == null) return;
+        if (gm.State == GameState.ItemSelect && itemSelectView && itemSelectView.isActiveAndEnabled) return;
 
         if (style == null)
         {

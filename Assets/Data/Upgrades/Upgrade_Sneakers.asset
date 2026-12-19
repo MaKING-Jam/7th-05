@@ -16,7 +16,8 @@ MonoBehaviour:
   description: "\uC190 \uC774\uB3D9 \uC18D\uB3C4 +50px/s\n\uCD5C\uB300: 3\uBC88\uC9F8
     \uBC15\uC218\uB9C8\uB2E4 3\uCD08\uAC04 \uC9C8\uC8FC(\uC18D\uB3C4 +50%, \uC2A4\uD134
     \uBB34\uC2DC)"
-  icon: {fileID: 0}
+  cardSummary: "손 이동 속도 ↑"
+  icon: {fileID: 21300000, guid: d548a197b5d14c04fb988cc46821495b, type: 3}
   kind: 0
   stat: 3
   modifier: 0

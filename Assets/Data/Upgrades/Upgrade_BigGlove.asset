@@ -16,7 +16,8 @@ MonoBehaviour:
   description: "\uC190 \uD06C\uAE30, \uBC15\uC218 \uBC18\uACBD +15px, \uB450 \uC190
     \uCD5C\uB300 \uAC70\uB9AC +40px\n\uCD5C\uB300: 3\uBC88\uC9F8 \uBC15\uC218\uB9C8\uB2E4
     \uAC70\uB300 \uBC15\uC218(\uBC18\uACBD 180px, \uD53C\uD574 2)"
-  icon: {fileID: 0}
+  cardSummary: "손 크기, 박수 범위 ↑"
+  icon: {fileID: 21300000, guid: 78dff13f6e2a9704cbe505497dc317c0, type: 3}
   kind: 0
   stat: 1
   modifier: 0

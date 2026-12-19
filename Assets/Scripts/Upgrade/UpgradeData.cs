@@ -24,6 +24,8 @@ public class UpgradeData : ScriptableObject
 {
     public string displayName = "새 강화";
     [TextArea(2, 4)] public string description;
+    [Tooltip("선택 카드에 표시할 한 줄 요약")]
+    public string cardSummary;
     public Sprite icon;
 
     public UpgradeKind kind = UpgradeKind.Stat;
