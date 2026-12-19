@@ -50,10 +50,8 @@ public class PlayerController : MonoBehaviour, IHand
 
     public void Stun(float seconds)
     {
-        if (seconds <= 0f || MaxLevelEffects.IsDashing || IsImmune) return;
-        bool alreadyStunned = IsStunned;
-        stunTimer = Mathf.Max(stunTimer, seconds);
-        if (alreadyStunned) return;
+        if (seconds <= 0f || MaxLevelEffects.IsDashing || IsImmune || IsStunned) return; // [김유나] 기절 중 추가 피격은 무시 (연장 안 됨)
+        stunTimer = seconds;
 
         SfxManager.PlayClip(stunSound);
         if (!stunEffectPrefab) return;
