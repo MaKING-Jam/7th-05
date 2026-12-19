@@ -99,6 +99,9 @@ public static class ClapUtility
 {
     static readonly Collider2D[] buffer = new Collider2D[64];
 
+    /// 마지막 Clap() 이 몬스터를 1마리 이상 맞혔는지 (GameEvents.Clapped 구독자가 읽음)
+    public static bool LastClapHit { get; private set; }
+
     /// 두 손 거리 ≤ 최대 거리 && 입력 시간차 ≤ 허용 시간
     public static bool CanClap(Vector2 left, Vector2 right, float leftPressTime, float rightPressTime)
     {
@@ -110,6 +113,7 @@ public static class ClapUtility
     public static int Clap(Vector2 position, bool success = true)
     {
         int hits = success ? DamageInRadius(position, PlayerStats.ClapRange, 1, DamageSource.Clap) : 0;
+        LastClapHit = hits > 0;
         GameEvents.RaiseClapped(position, success);
         return hits;
     }

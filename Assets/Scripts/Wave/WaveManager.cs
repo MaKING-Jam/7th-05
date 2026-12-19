@@ -5,7 +5,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 /// <summary>
-/// 웨이브 진행: 몬스터 스폰(60% 즉시, 10초 뒤 나머지), 제한 시간, 클리어/실패 판정.
+/// 웨이브 진행: 몬스터 스폰(60% 즉시, 10초 뒤 나머지 / 특수 웨이브는 전부 즉시), 제한 시간, 클리어/실패 판정.
 /// GameManager 가 StartWave(n) 호출 → 결과는 GameEvents.WaveCleared / WaveFailed.
 /// 몬스터는 죽을 때 GameEvents.RaiseMonsterKilled 호출 (Destroy 만 돼도 카운트에서는 빠짐).
 /// </summary>
@@ -35,6 +35,8 @@ public class WaveManager : MonoBehaviour
 
     public bool IsRunning { get; private set; }
     public int CurrentIndex { get; private set; } = -1;
+    /// 지금 웨이브가 특수 웨이브(초파리 떼 / 말벌 떼)인지 — UI 표시용
+    public bool IsSpecialWave { get; private set; }
     public float TimeLimit { get; private set; }
     public float TimeRemaining { get; private set; }
     public int TotalThisWave { get; private set; }
@@ -77,6 +79,7 @@ public class WaveManager : MonoBehaviour
 
         var comp = waveSet.Get(index);
         CurrentIndex = index;
+        IsSpecialWave = comp.isSpecial;
         TimeLimit = comp.timeLimit + PlayerStats.BonusTime;
         TimeRemaining = TimeLimit;
         TotalThisWave = comp.Total;
@@ -84,7 +87,7 @@ public class WaveManager : MonoBehaviour
         lastReported = -1;
         IsRunning = true;
 
-        // 이번 웨이브 몬스터 목록을 섞어서 앞 60% 즉시, 나머지는 10초 뒤
+        // 이번 웨이브 몬스터 목록을 섞어서 앞 60% 즉시, 나머지는 10초 뒤 (특수 웨이브는 전부 즉시)
         var list = new List<MonsterType>();
         for (int t = 0; t < comp.counts.Length; t++)
             for (int i = 0; i < comp.counts[t]; i++) list.Add((MonsterType)t);

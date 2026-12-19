@@ -12,10 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98a0e3cb64d36ef48953b4c61b4597e1, type: 3}
   m_Name: Wave_04
   m_EditorClassIdentifier: 
+  isSpecial: 1
   timeLimit: 60
-  mosquito: 6
-  fruitFly: 3
-  beetle: 1
+  mosquito: 0
+  fruitFly: 8
+  beetle: 0
+  cockroach: 0
   wasp: 0
-  initialRatio: 0.6
+  initialRatio: 1
   delayedSpawnTime: 10

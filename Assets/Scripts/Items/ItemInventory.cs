@@ -2,19 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 오브젝트 생성형 아이템(트랩/거미줄/폭탄) 보유 개수 + 사용.
-/// 기획: 1=트랩, 2=거미줄, 3=폭탄 (P1, P2 같은 키). 남은 개수는 다음 웨이브에도 유지.
-/// 사용 위치: 두 손의 중점 (손이 없으면 플레이 영역 중앙).
-/// UI 는 GameEvents.ItemCountChanged 구독 또는 ItemInventory.Instance.GetCount(type).
+/// 오브젝트 생성형 아이템(트랩/거미줄/폭탄). 기획(노션 12/19 수정본):
+///   획득한 아이템은 다음 웨이브에서 처음으로 박수 공격이 발동할 때 자동으로 사용됨 (몬스터 타격 여부 상관 없음).
+///   사용 키와 강화 단계 없음. 오브젝트는 그 박수의 두 손 중점에 생성.
+/// UI 는 GameEvents.ItemCountChanged(종류, 대기 개수) 구독 또는 ItemInventory.Instance.GetCount(type).
+/// 생성 알림은 GameEvents.ItemUsed(종류, 위치).
 /// </summary>
 public class ItemInventory : MonoBehaviour
 {
     public static ItemInventory Instance { get; private set; }
-
-    [Header("키")]
-    [SerializeField] KeyCode trapKey = KeyCode.Alpha1;
-    [SerializeField] KeyCode webKey = KeyCode.Alpha2;
-    [SerializeField] KeyCode bombKey = KeyCode.Alpha3;
 
     [Header("트랩 (300px, 150px/s, 5초)")]
     [SerializeField] float trapRadius = 3f;
@@ -33,7 +29,11 @@ public class ItemInventory : MonoBehaviour
     [SerializeField] int bombDamage = 1;
     [SerializeField] GameObject bombVisualPrefab;
 
-    readonly Dictionary<ConsumableType, int> counts = new Dictionary<ConsumableType, int>();
+    [Header("디버그")]
+    [Tooltip("인게임에서 T/Y/U 키로 트랩/거미줄/폭탄을 손 중점에 바로 생성")]
+    [SerializeField] bool debugKeys = true;
+
+    readonly List<ConsumableType> pending = new List<ConsumableType>();
     int stateChangedFrame = -1;
 
     void Awake()
@@ -42,62 +42,86 @@ public class ItemInventory : MonoBehaviour
         Instance = this;
     }
 
-    void OnEnable() => GameEvents.StateChanged += HandleStateChanged;
-    void OnDisable() => GameEvents.StateChanged -= HandleStateChanged;
+    void OnEnable()
+    {
+        GameEvents.Clapped += HandleClapped;
+        GameEvents.StateChanged += HandleStateChanged;
+    }
 
+    void OnDisable()
+    {
+        GameEvents.Clapped -= HandleClapped;
+        GameEvents.StateChanged -= HandleStateChanged;
+    }
+
+    // 카드를 고른 박수가 같은 프레임에 아이템 사용으로 이어지지 않게
     void HandleStateChanged(GameState prev, GameState next) => stateChangedFrame = Time.frameCount;
 
-    public int GetCount(ConsumableType type) => counts.TryGetValue(type, out var n) ? n : 0;
+    /// 다음 박수 때 나갈 아이템 개수 (종류별)
+    public int GetCount(ConsumableType type)
+    {
+        int n = 0;
+        foreach (var t in pending) if (t == type) n++;
+        return n;
+    }
+
+    public IReadOnlyList<ConsumableType> Pending => pending;
 
     public void ResetAll()
     {
-        counts.Clear();
+        pending.Clear();
         foreach (ConsumableType t in System.Enum.GetValues(typeof(ConsumableType)))
             GameEvents.RaiseItemCountChanged(t, 0);
     }
 
     public void Add(ConsumableType type, int amount)
     {
-        counts[type] = GetCount(type) + amount;
-        GameEvents.RaiseItemCountChanged(type, counts[type]);
+        for (int i = 0; i < amount; i++) pending.Add(type);
+        GameEvents.RaiseItemCountChanged(type, GetCount(type));
+    }
+
+    // 박수 공격이 발동하면 (success = 거리/타이밍 조건 통과) 몬스터를 맞혔는지와 상관없이 대기 아이템 전부 생성
+    void HandleClapped(Vector2 pos, bool success)
+    {
+        if (!success || !IsInGame() || pending.Count == 0) return;
+        if (Time.frameCount == stateChangedFrame) return;
+        var items = pending.ToArray();
+        pending.Clear();
+        foreach (var t in items)
+        {
+            Spawn(t, pos);
+            GameEvents.RaiseItemCountChanged(t, 0);
+        }
     }
 
     void Update()
     {
-        var gm = GameManager.Instance;
-        if (gm == null || gm.State != GameState.InGame) return;
-        if (Time.frameCount == stateChangedFrame) return; // 아이템 선택 키가 같은 프레임에 사용으로 이어지지 않게
-
-        if (Input.GetKeyDown(trapKey)) TryUse(ConsumableType.Trap);
-        if (Input.GetKeyDown(webKey)) TryUse(ConsumableType.Web);
-        if (Input.GetKeyDown(bombKey)) TryUse(ConsumableType.Bomb);
+        if (!debugKeys || !IsInGame()) return;
+        Vector2 p = HandRegistry.Midpoint(PlayCenter());
+        if (Input.GetKeyDown(KeyCode.T)) Spawn(ConsumableType.Trap, p);
+        if (Input.GetKeyDown(KeyCode.Y)) Spawn(ConsumableType.Web, p);
+        if (Input.GetKeyDown(KeyCode.U)) Spawn(ConsumableType.Bomb, p);
     }
 
-    public bool TryUse(ConsumableType type)
+    /// 아이템 오브젝트 생성
+    public void Spawn(ConsumableType type, Vector2 position)
     {
-        return TryUse(type, HandRegistry.Midpoint(PlayCenter()));
-    }
-
-    public bool TryUse(ConsumableType type, Vector2 position)
-    {
-        if (GetCount(type) <= 0) return false;
-        counts[type]--;
-        GameEvents.RaiseItemCountChanged(type, counts[type]);
-
         switch (type)
         {
             case ConsumableType.Trap:
-                Create<TrapEffect>("Trap", position, trapVisualPrefab, trapRadius).Init(trapRadius, trapPullSpeed, trapDuration);
+                var trap = Create<TrapEffect>("Trap", position, trapVisualPrefab, trapRadius);
+                trap.Init(trapRadius, trapPullSpeed, trapDuration);
                 break;
             case ConsumableType.Web:
-                Create<WebEffect>("Web", position, webVisualPrefab, webRadius).Init(webRadius, webDuration);
+                var web = Create<WebEffect>("Web", position, webVisualPrefab, webRadius);
+                web.Init(webRadius, webDuration);
                 break;
             case ConsumableType.Bomb:
-                Create<BombEffect>("Bomb", position, bombVisualPrefab, bombRadius).Init(bombRadius, bombDelay, bombDamage);
+                var bomb = Create<BombEffect>("Bomb", position, bombVisualPrefab, bombRadius);
+                bomb.Init(bombRadius, bombDelay, bombDamage);
                 break;
         }
         GameEvents.RaiseItemUsed(type, position);
-        return true;
     }
 
     T Create<T>(string name, Vector2 pos, GameObject visualPrefab, float radius) where T : FieldEffect
@@ -109,6 +133,8 @@ public class ItemInventory : MonoBehaviour
         if (visualPrefab == null) fx.DrawCircle(radius);
         return fx;
     }
+
+    static bool IsInGame() => GameManager.Instance != null && GameManager.Instance.State == GameState.InGame;
 
     static Vector2 PlayCenter() => WaveManager.Instance != null ? WaveManager.Instance.PlayRect.center : Vector2.zero;
 }

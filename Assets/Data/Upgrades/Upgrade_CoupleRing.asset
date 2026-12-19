@@ -19,6 +19,7 @@ MonoBehaviour:
   stat: 2
   modifier: 0
   value: 0.05
+  extraEffects: []
   consumable: 0
   charges: 1
   maxStacks: 3
