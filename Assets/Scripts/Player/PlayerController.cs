@@ -15,6 +15,11 @@ public class PlayerController : MonoBehaviour, IHand
     [Header("References")]
     [SerializeField] private Transform palmPoint;
     [SerializeField] private Animator animator;
+
+    [Header("Stun")]
+    [SerializeField] private AudioClip stunSound;
+    [SerializeField] private ParticleSystem stunEffectPrefab;
+    private ParticleSystem stunEffect;
     public Animator Animator => animator;
     public bool IsMovementLocked { get; private set; }
     public Vector2 PalmPointPosition => palmPoint != null ? (Vector2)palmPoint.position : (Vector2)transform.position;
@@ -34,17 +39,42 @@ public class PlayerController : MonoBehaviour, IHand
     }
 
     private void OnEnable() => HandRegistry.Register(this);
-    private void OnDisable() => HandRegistry.Unregister(this);
+    private void OnDisable()
+    {
+        HandRegistry.Unregister(this);
+        EndStun();
+    }
 
     public void Stun(float seconds)
     {
-        if (MaxLevelEffects.IsDashing) return; // 운동화 최대 강화: 질주 중 스턴 무시
+        if (seconds <= 0f || MaxLevelEffects.IsDashing) return;
+        bool alreadyStunned = IsStunned;
         stunTimer = Mathf.Max(stunTimer, seconds);
+        if (alreadyStunned) return;
+
+        SfxManager.PlayClip(stunSound);
+        if (!stunEffectPrefab) return;
+        stunEffect = Instantiate(stunEffectPrefab, palmPoint ? palmPoint : transform, false);
+        stunEffect.transform.localPosition = Vector3.zero;
+        foreach (var particles in stunEffect.GetComponentsInChildren<ParticleSystemRenderer>(true))
+            particles.sortingOrder += 5;
+        stunEffect.Play(true);
+    }
+
+    private void EndStun()
+    {
+        stunTimer = 0f;
+        if (stunEffect) Destroy(stunEffect.gameObject);
+        stunEffect = null;
     }
 
     private void Update()
     {
-        if (stunTimer > 0f) stunTimer -= Time.deltaTime;
+        if (IsStunned)
+        {
+            stunTimer -= Time.deltaTime;
+            if (!IsStunned) EndStun();
+        }
         transform.localScale = baseScale * PlayerStats.HandScale * MaxLevelEffects.HandScaleMultiplier;
         if (IsStunned || IsMovementLocked) return;
         Move();
