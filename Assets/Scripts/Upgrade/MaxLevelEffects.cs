@@ -6,7 +6,7 @@ using UnityEngine;
 /// 박수 공격 3회마다 발동:
 ///   왕장갑   [초특급레전드 왕손]       : 손 크기 일시 2배 + 반경 180px 거대 박수 (공격력 2)
 ///   에너지드링크 [카페인 99999%]      : 3초간 박수 쿨타임 0.15초 (PlayerStats.ClapCooldown 이 읽음)
-///   커플링   [천하무적우정합체 초강력빔] : 두 손 중점 기준 십자 레이저 (방향당 400px, 피해 1)
+///   커플링   [천하무적우정합체 초강력빔] : 두 손 중점 기준 십자 레이저 (화면 끝까지, 피해 1)
 ///   운동화   [슈퍼울트라와다다 질주]    : 3초간 질주 (이동 속도 +50%, 말벌 스턴 무시)
 /// 항상 발동 (2단계):
 ///   파워 장갑 [초필살 핵주먹]          : 박수로 처치된 몬스터가 폭발 (반경 100px, 피해 1). 폭발 처치도 폭발, 박수당 최대 3번
@@ -22,7 +22,7 @@ public class MaxLevelEffects : MonoBehaviour
     public const float GiantHandTime = 0.5f;     // "일시적으로" (기획 미정, 임시값)
     public const float CaffeineTime = 3f;
     public const float CaffeineCooldown = 0.15f;
-    public const float LaserLength = 4f;         // 방향당 400px
+    public const float LaserLength = 4f;         // 카메라 없을 때만 쓰는 반쪽 길이 (평소엔 화면 끝까지)
     public const float LaserWidth = 0.6f;        // 두께 (기획 미정, 임시 60px)
     public const float DashTime = 3f;
     public const float DashSpeedMul = 1.5f;
@@ -139,8 +139,12 @@ public class MaxLevelEffects : MonoBehaviour
     static int CrossLaser(Vector2 pos)
     {
         var done = new HashSet<IDamageable>();
-        Vector2 horiz = new Vector2(LaserLength * 2f, LaserWidth);
-        Vector2 vert = new Vector2(LaserWidth, LaserLength * 2f);
+        // 화면 끝까지: 중점이 어디든 화면을 덮도록 화면 가로/세로 전체 길이를 반쪽 길이로 씀
+        var cam = Camera.main;
+        float halfH = cam != null && cam.orthographic ? cam.orthographicSize * 2f : LaserLength;
+        float halfW = cam != null && cam.orthographic ? cam.orthographicSize * cam.aspect * 2f : LaserLength;
+        Vector2 horiz = new Vector2(halfW * 2f, LaserWidth);
+        Vector2 vert = new Vector2(LaserWidth, halfH * 2f);
         foreach (var size in new[] { horiz, vert })
         {
             int n = Physics2D.OverlapBoxNonAlloc(pos, size, 0f, buffer);
@@ -152,8 +156,8 @@ public class MaxLevelEffects : MonoBehaviour
                 t.TakeDamage(1, DamageSource.Clap);
             }
         }
-        Flash.Line(pos + Vector2.left * LaserLength, pos + Vector2.right * LaserLength, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
-        Flash.Line(pos + Vector2.down * LaserLength, pos + Vector2.up * LaserLength, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
+        Flash.Line(pos + Vector2.left * halfW, pos + Vector2.right * halfW, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
+        Flash.Line(pos + Vector2.down * halfH, pos + Vector2.up * halfH, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
         return done.Count;
     }
 
