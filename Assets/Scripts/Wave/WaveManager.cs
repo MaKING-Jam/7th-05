@@ -202,10 +202,20 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    /// 화면 위 가운데 타이머 UI 자리 (1920x1080, 100PPU 월드 좌표). 몬스터·손이 못 들어감 (2차 플테: 타이머를 가림)
+    public static readonly Rect NoEntryArea = new Rect(-1.8f, 3.4f, 3.6f, 2.2f);
+
+    /// NoEntryArea 안이면 아래 가장자리로 밀어냄
+    public static Vector2 PushOutOfNoEntry(Vector2 p)
+    {
+        if (NoEntryArea.Contains(p)) p.y = NoEntryArea.yMin;
+        return p;
+    }
+
     public Vector2 RandomPoint()
     {
         var r = PlayRect;
-        return new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax));
+        return PushOutOfNoEntry(new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)));
     }
 
     void HandleMonsterKilled(GameObject monster, int score)

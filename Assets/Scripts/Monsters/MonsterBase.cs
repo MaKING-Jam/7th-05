@@ -168,6 +168,14 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
             hitY = true;
         }
 
+        // [김유나] 타이머 UI 자리는 못 들어감 → 아래로 튕김
+        if (WaveManager.NoEntryArea.Contains(position))
+        {
+            position.y = WaveManager.NoEntryArea.yMin;
+            moveDirection.y = -Mathf.Abs(moveDirection.y);
+            hitY = true;
+        }
+
         transform.position = position;
 
         if (hitX || hitY)
