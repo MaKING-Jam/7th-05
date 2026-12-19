@@ -68,7 +68,7 @@ public static class SescoSetup
         MakeStat("Upgrade_BigGlove", "왕장갑", "손 크기, 박수 반경 +15px, 두 손 최대 거리 +40px\n최대: 3번째 박수마다 거대 박수(반경 180px, 피해 2)", StatType.ClapRange, 0.15f, 3,
             new StatEffect(StatType.MaxHandDistance, 0.4f), new StatEffect(StatType.HandScale, 0.15f));
         MakeStat("Upgrade_EnergyDrink", "에너지 드링크", "박수 쿨타임 -0.15초\n최대: 3번째 박수마다 3초간 쿨타임 0.15초", StatType.ClapCooldown, -0.15f, 3);
-        MakeStat("Upgrade_CoupleRing", "커플링", "동시 입력 허용 시간 +0.05초\n최대: 3번째 박수마다 십자 레이저", StatType.TimingWindow, 0.05f, 3);
+        MakeStat("Upgrade_CoupleRing", "우정 팔찌", "동시 입력 허용 시간 +0.05초\n최대: 3번째 박수마다 십자 레이저", StatType.TimingWindow, 0.05f, 3);
         MakeStat("Upgrade_Sneakers", "운동화", "손 이동 속도 +50px/s\n최대: 3번째 박수마다 3초간 질주(속도 +50%, 스턴 무시)", StatType.HandSpeed, 0.5f, 3);
         MakeStat("Upgrade_PowerGlove", "파워 장갑", "박수 공격력 +1\n최대: 처치한 몬스터가 폭발(반경 100px, 피해 1, 박수당 최대 3번)", StatType.ClapDamage, 1f, 2);
         // 오브젝트 생성형 (다음 웨이브 첫 박수 때 자동 생성)
