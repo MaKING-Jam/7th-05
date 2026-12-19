@@ -24,6 +24,7 @@ public class ClapController : MonoBehaviour
     private PlayerInput firstInput;
     private float firstInputTime;
     private float cooldownTimer;
+    private bool failedClap;
 
     [Header("Attack Settings")]
     [SerializeField] private float attackRadius = 2f;
@@ -53,7 +54,9 @@ public class ClapController : MonoBehaviour
 
     private void LateUpdate()
     {
-        clapAnimation.UpdatePrepare(IsWithinClapDistance());
+        // 실패한 박수의 쿨타임 동안에는 가까이 있어도 준비 자세로 돌아가지 않는다.
+        bool holdIdle = currentState == ClapState.Cooldown && failedClap;
+        clapAnimation.UpdatePrepare(!holdIdle && IsWithinClapDistance());
     }
 
     private void Update()
@@ -74,7 +77,7 @@ public class ClapController : MonoBehaviour
         //박수 입력 시간 초과 판정
         if (Time.time - firstInputTime <= clapTimeWindow) return;
         Debug.Log("박수 실패: 입력 시간 초과");
-        StartCooldown();
+        StartCooldown(failed: true);
     }
     private void UpdateCooldownState()
     {
@@ -111,7 +114,7 @@ public class ClapController : MonoBehaviour
                 break;
 
             case ClapState.Cooldown:
-                StartCooldown();
+                StartCooldown(failed: true);
                 Debug.Log("박수 실패: 쿨타임 중");
                 break;
         }
@@ -126,8 +129,9 @@ public class ClapController : MonoBehaviour
         Debug.Log($"{currentState}: {player.gameObject.name} 박수 입력");
     }
 
-    private void StartCooldown()
+    private void StartCooldown(bool failed)
     {
+        failedClap = failed;
         currentState = ClapState.Cooldown;
         firstInput = null; //박수 입력 초기화
         cooldownTimer = cooldownDuration;
@@ -140,12 +144,12 @@ public class ClapController : MonoBehaviour
         if (!IsWithinClapDistance()) //박수 입력 거리 판정
         {
             Debug.Log("박수 실패: 입력 거리 초과");
-            StartCooldown();
+            StartCooldown(failed: true);
             return; 
         }
 
         Clap();
-        StartCooldown();
+        StartCooldown(failed: false);
     }
 
     private void Clap()
