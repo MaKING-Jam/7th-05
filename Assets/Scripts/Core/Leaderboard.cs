@@ -10,7 +10,10 @@ using UnityEngine.Networking;
 /// 씬에 따로 둘 것 없음: 게임 오버(GameEvents.GameOver) 때 자동으로 점수 저장 → 랭킹 조회 → Updated 발생.
 ///
 /// UI(혜민) 사용법:
-///   이름 입력 화면:  Leaderboard.PlayerName = inputField.text;   (빈칸이면 "익명", 최대 12자)
+///   이름 입력 화면:  Leaderboard.PlayerName = inputField.text;   (영문·숫자·_ - 만, 최대 12자, 빈칸이면 "Guest")
+///                   입력칸에서 다른 글자를 아예 못 치게: inputField.characterLimit = Leaderboard.MaxNameLength;
+///                     inputField.onValidateInput = (text, index, c) => Leaderboard.IsNameChar(c) ? c : '\0';
+///                   (WebGL 은 한글 입력이 안 돼서 이름은 영어로만 받기로 함)
 ///   랭킹 화면:      Leaderboard.Updated += list => { ... };      (OnEnable/OnDisable 에서 구독/해제)
 ///                   list 는 점수 높은 순 상위 TopCount 명. 표시 데이터는 Leaderboard.Top / MyRank / IsOnline 로도 읽을 수 있음
 ///   게임 오버 아닌 때(메인 화면 등) 랭킹 보기: Leaderboard.Fetch();  → 끝나면 Updated
@@ -27,6 +30,7 @@ public static class Leaderboard
 
     public const int TopCount = 10;
     public const int MaxNameLength = 12;
+    public const string DefaultName = "Guest";
 
     /// 랭킹이 새로 들어옴 (점수 높은 순). 게임 오버 직후엔 방금 점수가 반영된 목록
     public static event Action<IReadOnlyList<Entry>> Updated;
@@ -47,15 +51,25 @@ public static class Leaderboard
 
     public static string PlayerName
     {
-        get => PlayerPrefs.GetString(NameKey, "익명");
+        get => CleanName(PlayerPrefs.GetString(NameKey, DefaultName));
         set { PlayerPrefs.SetString(NameKey, CleanName(value)); PlayerPrefs.Save(); }
     }
 
+    /// 이름에 쓸 수 있는 글자: 영문, 숫자, _ -
+    public static bool IsNameChar(char c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+
+    /// 허용 안 되는 글자를 빼고 최대 12자로 자름 (빈 문자열 그대로 둠: 입력칸 표시용)
+    public static string FilterName(string name)
+    {
+        var s = new string((name ?? "").Where(IsNameChar).ToArray());
+        return s.Length > MaxNameLength ? s.Substring(0, MaxNameLength) : s;
+    }
+
+    /// 저장용 이름: FilterName 후 비었으면 "Guest"
     public static string CleanName(string name)
     {
-        name = (name ?? "").Trim();
-        if (name.Length == 0) return "익명";
-        return name.Length > MaxNameLength ? name.Substring(0, MaxNameLength) : name;
+        string s = FilterName(name);
+        return s.Length == 0 ? DefaultName : s;
     }
 
     static bool HasServer => !string.IsNullOrEmpty(LeaderboardConfig.Url) && !string.IsNullOrEmpty(LeaderboardConfig.PublicKey);

@@ -21,7 +21,7 @@ public class TempRankingGUI : MonoBehaviour
         go.AddComponent<TempRankingGUI>();
     }
 
-    void Start() => nameInput = Leaderboard.PlayerName == "익명" ? "" : Leaderboard.PlayerName;
+    void Start() => nameInput = Leaderboard.PlayerName == Leaderboard.DefaultName ? "" : Leaderboard.PlayerName;
 
     void OnGUI()
     {
@@ -33,28 +33,29 @@ public class TempRankingGUI : MonoBehaviour
         if (gm.State == GameState.Main)
         {
             var r = new Rect(Screen.width / 2f - 180, 20, 360, 90);
-            GUI.Box(r, "이름 (임시 입력창)", box);
+            GUI.Box(r, "Name (A-Z, 0-9, _ -)", box);
             GUI.SetNextControlName("tempName");
             string next = GUI.TextField(new Rect(r.x + 20, r.y + 40, 320, 36), nameInput ?? "", Leaderboard.MaxNameLength,
                 new GUIStyle(GUI.skin.textField) { fontSize = 20 });
+            next = Leaderboard.FilterName(next);
             if (next != nameInput) { nameInput = next; Leaderboard.PlayerName = next; }
         }
         else if (gm.State == GameState.Result)
         {
             var top = Leaderboard.Top;
             var r = new Rect(Screen.width / 2f - 220, 20, 440, 70 + 28 * Mathf.Max(1, top.Count));
-            GUI.Box(r, Leaderboard.IsOnline ? "랭킹 (온라인)" : "랭킹 (이 기기)", box);
+            GUI.Box(r, Leaderboard.IsOnline ? "Ranking (online)" : "Ranking (this device)", box);
             float y = r.y + 40;
-            if (Leaderboard.IsBusy) GUI.Label(new Rect(r.x + 20, y, 400, 28), "불러오는 중...", label);
+            if (Leaderboard.IsBusy) GUI.Label(new Rect(r.x + 20, y, 400, 28), "Loading...", label);
             else
                 for (int i = 0; i < top.Count; i++, y += 28)
                 {
                     var e = top[i];
                     bool me = i + 1 == Leaderboard.MyRank && e.score == Leaderboard.MyEntry.score && e.name == Leaderboard.MyEntry.name;
-                    GUI.Label(new Rect(r.x + 20, y, 400, 28), $"{(me ? "▶ " : "")}{i + 1}. {e.name}   {e.score}점   웨이브 {e.wave}", label);
+                    GUI.Label(new Rect(r.x + 20, y, 400, 28), $"{(me ? "▶ " : "")}{i + 1}. {e.name}   {e.score} pts   wave {e.wave}", label);
                 }
             if (!Leaderboard.IsBusy && Leaderboard.MyRank > 0)
-                GUI.Label(new Rect(r.x + 20, r.yMax + 4, 400, 28), $"내 점수 {Leaderboard.MyEntry.score}점 · {Leaderboard.MyRank}위", label);
+                GUI.Label(new Rect(r.x + 20, r.yMax + 4, 400, 28), $"My score {Leaderboard.MyEntry.score}  ·  rank #{Leaderboard.MyRank}", label);
         }
     }
 }
