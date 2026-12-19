@@ -19,5 +19,7 @@ MonoBehaviour:
   beetle: 0
   cockroach: 0
   wasp: 0
+  giantFruitFly: 0
+  giantWasp: 0
   initialRatio: 0.6
   delayedSpawnTime: 10

@@ -22,9 +22,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 63bd72db51fba4f44b5b5b42a288027e, type: 2}
   - {fileID: 11400000, guid: acbc547a8b5d9ee4293a343a25606ba8, type: 2}
   extraPerWave: 2
-  addOrder: 0000000001000000020000000400000003000000
+  addOrder: 0000000001000000020000000300000004000000
   specialEvery: 4
-  fruitFlySwarmStart: 8
+  fruitFlySwarmStart: 3
   fruitFlySwarmStep: 4
-  waspSwarmStart: 6
+  waspSwarmStart: 3
   waspSwarmStep: 3
+  bossHpStep: 1

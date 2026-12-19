@@ -6,9 +6,9 @@ using UnityEngine;
 /// 기획 (노션 12/19 수정본):
 ///  - 목록(1~8웨이브)은 표 그대로. 4, 8, 12, 16… 웨이브는 특수 웨이브.
 ///  - 목록 이후 일반 웨이브: 직전 일반 웨이브 + extraPerWave 마리,
-///    addOrder 순서(모기 → 초파리 → 딱정벌레 → 바퀴벌레 → 말벌)로 돌아가며 추가.
-///  - 목록 이후 특수 웨이브: 초파리 떼 / 말벌 떼가 번갈아 등장.
-///    초파리 떼 최초 8, 재등장마다 +4. 말벌 떼 최초 6, 재등장마다 +3.
+///    addOrder 순서(모기 → 초파리 → 딱정벌레 → 말벌 → 바퀴벌레)로 돌아가며 추가.
+///  - 목록 이후 특수 웨이브: 대왕 초파리 웨이브 / 대왕 말벌 웨이브가 번갈아 등장.
+///    대왕 1 + 일반 3 (초파리 / 말벌). 재등장마다 일반 +4 (초파리) / +3 (말벌), 보스 체력 +bossHpStep.
 ///  - 특수 웨이브는 시간차 등장 없음, 일반 웨이브 증가량에 영향 없음.
 /// </summary>
 [CreateAssetMenu(menuName = "Sesco/Wave Set", fileName = "WaveSet")]
@@ -20,20 +20,25 @@ public class WaveSet : ScriptableObject
     [Min(0)] public int extraPerWave = 2;
     public MonsterType[] addOrder =
     {
-        MonsterType.Mosquito, MonsterType.FruitFly, MonsterType.Beetle, MonsterType.Cockroach, MonsterType.Wasp,
+        MonsterType.Mosquito, MonsterType.FruitFly, MonsterType.Beetle, MonsterType.Wasp, MonsterType.Cockroach,
     };
 
-    [Header("특수 웨이브")]
+    [Header("특수 웨이브 (대왕 1마리 + 일반 몬스터)")]
     [Tooltip("몇 번째 웨이브마다 특수 웨이브인지 (기획: 일반 3개 클리어 후 → 4)")]
     [Min(2)] public int specialEvery = 4;
-    public int fruitFlySwarmStart = 8;
+    [Tooltip("대왕 초파리와 함께 나오는 일반 초파리 수 (최초 / 재등장마다 증가)")]
+    public int fruitFlySwarmStart = 3;
     public int fruitFlySwarmStep = 4;
-    public int waspSwarmStart = 6;
+    [Tooltip("대왕 말벌과 함께 나오는 일반 말벌 수 (최초 / 재등장마다 증가)")]
+    public int waspSwarmStart = 3;
     public int waspSwarmStep = 3;
+    [Tooltip("재등장마다 보스 체력 증가량 (기획: 증가한다고만 되어 있음 → 임시 1)")]
+    public int bossHpStep = 1;
 
     public struct Composition
     {
         public int[] counts;           // MonsterType 순서
+        public int bossHpBonus;        // 보스(대왕) 체력 추가량
         public bool isSpecial;
         public float timeLimit;
         public float initialRatio;
@@ -63,10 +68,20 @@ public class WaveSet : ScriptableObject
 
         if (IsSpecial(index))
         {
-            // 특수 웨이브 k번째 (1부터): 홀수 = 초파리 떼, 짝수 = 말벌 떼
+            // 특수 웨이브 k번째 (1부터): 홀수 = 대왕 초파리, 짝수 = 대왕 말벌. n = 그 보스의 n번째 등장
             int k = (index + 1) / specialEvery;
-            if (k % 2 == 1) comp.counts[(int)MonsterType.FruitFly] = fruitFlySwarmStart + fruitFlySwarmStep * ((k + 1) / 2 - 1);
-            else comp.counts[(int)MonsterType.Wasp] = waspSwarmStart + waspSwarmStep * (k / 2 - 1);
+            int n = k % 2 == 1 ? (k + 1) / 2 : k / 2;
+            if (k % 2 == 1)
+            {
+                comp.counts[(int)MonsterType.GiantFruitFly] = 1;
+                comp.counts[(int)MonsterType.FruitFly] = fruitFlySwarmStart + fruitFlySwarmStep * (n - 1);
+            }
+            else
+            {
+                comp.counts[(int)MonsterType.GiantWasp] = 1;
+                comp.counts[(int)MonsterType.Wasp] = waspSwarmStart + waspSwarmStep * (n - 1);
+            }
+            comp.bossHpBonus = bossHpStep * (n - 1);
             comp.isSpecial = true;
             comp.initialRatio = 1f;
             return comp;

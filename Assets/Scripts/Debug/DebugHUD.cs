@@ -38,7 +38,7 @@ public class DebugHUD : MonoBehaviour
         }
 
         sb.Clear();
-        sb.AppendLine($"[{gm.State}]  점수 {gm.Score}  처치 {gm.TotalKills}");
+        sb.AppendLine($"[{gm.State}]  점수 {gm.Score}  처치 {gm.TotalKills}  콤보 {gm.Combo} x{gm.ComboMultiplier:0.0}");
         if (wm != null)
         {
             int t = Mathf.CeilToInt(wm.TimeRemaining);

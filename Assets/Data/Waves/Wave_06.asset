@@ -16,8 +16,10 @@ MonoBehaviour:
   timeLimit: 60
   mosquito: 5
   fruitFly: 3
-  beetle: 2
+  beetle: 1
   cockroach: 1
-  wasp: 1
+  wasp: 3
+  giantFruitFly: 0
+  giantWasp: 0
   initialRatio: 0.6
   delayedSpawnTime: 10
