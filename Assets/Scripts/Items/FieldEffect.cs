@@ -37,7 +37,9 @@ public abstract class FieldEffect : MonoBehaviour
         lr.loop = true;
         lr.positionCount = segments;
         lr.startWidth = lr.endWidth = 0.05f;
-        lr.material = new Material(Shader.Find("Sprites/Default"));
+        var shader = Shader.Find("Sprites/Default");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+        if (shader != null) lr.material = new Material(shader);
         lr.startColor = lr.endColor = CircleColor;
         lr.sortingOrder = 1;
         for (int i = 0; i < segments; i++)
