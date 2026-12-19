@@ -21,6 +21,11 @@ public sealed class ClapAnimation : MonoBehaviour
     [Tooltip("반전 전 박수 이미지에서 손이 닿는 위치. 왼쪽 아래 (0,0), 오른쪽 위 (1,1)")]
     [SerializeField] private Vector2 contactPoint = new Vector2(0.85f, 0.55f);
 
+    [Header("Contact VFX")]
+    [SerializeField] private ParticleSystem contactEffect;
+    [SerializeField, Min(0.01f)] private float effectSpeed = 3f;
+    [SerializeField] private int effectSortingOrder = 1;
+
     [Header("Return")]
     [SerializeField, Min(0.01f)] private float returnDuration = 0.2f;
     [SerializeField] private AnimationCurve returnCurve = new AnimationCurve(
@@ -64,10 +69,34 @@ public sealed class ClapAnimation : MonoBehaviour
     private IEnumerator ClapRoutine(Vector2 center, Action<Vector2> onContact)
     {
         yield return MoveHands(clapDuration, clapCurve, false);
+        PlayContactEffect(center);
         onContact?.Invoke(center);
         if (contactDuration > 0f) yield return new WaitForSeconds(contactDuration);
         yield return MoveHands(returnDuration, returnCurve, true);
         Restore();
+    }
+
+    private void PlayContactEffect(Vector2 center)
+    {
+        if (!contactEffect) return;
+
+        // 원본의 반복 설정을 유지하고, 복제한 빛과 광선, 별만 한 주기 재생한다.
+        var effect = Instantiate(contactEffect, center, contactEffect.transform.rotation);
+        effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        foreach (var particles in effect.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = particles.main;
+            main.loop = false;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            main.simulationSpeed *= effectSpeed;
+            if (particles.TryGetComponent<ParticleSystemRenderer>(out var renderer))
+                renderer.sortingOrder += effectSortingOrder;
+        }
+
+        // 지속 방출의 첫 입자를 기다리지 않고 접촉 프레임에 빛을 표시한다.
+        effect.Play(true);
+        effect.Emit(1);
+        // 프리팹의 CFXR_Effect가 자식 입자까지 소멸한 뒤 인스턴스를 제거한다.
     }
 
     private IEnumerator MoveHands(float duration, AnimationCurve curve, bool returning)

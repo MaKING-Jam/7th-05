@@ -68,6 +68,9 @@ MonoBehaviour:
   transitionDuration: 0.1
   shakeAmplitude: 0.025
   shakeFrequency: 12
+  contactEffect: {fileID: 9186446616439801708, guid: d01f303e02fe09645af2c817605837f2, type: 3}
+  effectSpeed: 3
+  effectSortingOrder: 1
   clapDuration: 0.1
   clapCurve:
     serializedVersion: 2
