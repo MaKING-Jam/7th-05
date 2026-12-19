@@ -56,9 +56,11 @@ public static class SescoFont
         foreach (var t in Object.FindObjectsOfType<TMP_Text>(true))
         {
             if (t.font == null || t.font == fa || !(t.font.name.StartsWith("LiberationSans") || t.font == fallback)) continue; // 강화 카드(노토)도 피그마대로 카페24
+            var oldMat = t.fontSharedMaterial;
+            bool customMat = oldMat != null && oldMat != t.font.material;
             Undo.RecordObject(t, "Korean font");
             t.font = fa;
-            t.fontSharedMaterial = fa.material;
+            t.fontSharedMaterial = customMat ? Cafe24Copy(oldMat, fa) : fa.material;
             EditorUtility.SetDirty(t);
             changed++;
         }
@@ -66,5 +68,22 @@ public static class SescoFont
         EditorSceneManager.SaveOpenScenes();
         AssetDatabase.SaveAssets();
         Debug.Log($"[Sesco] 카페24 써라운드 폰트 세팅 끝: 기본 폰트 교체, 씬 글자 {changed}개 변경");
+    }
+
+    // 팀원이 만든 글자 머티리얼(외곽선 등)은 색·외곽선을 살려서 카페24 아틀라스용 복사본으로
+    static Material Cafe24Copy(Material src, TMP_FontAsset fa)
+    {
+        string path = "Assets/Fonts/Cafe24 " + src.name.Replace(" (Instance)", "") + ".mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat != null) return mat;
+        mat = new Material(src);
+        mat.SetTexture(ShaderUtilities.ID_MainTex, fa.atlasTexture);
+        mat.SetFloat(ShaderUtilities.ID_TextureWidth, fa.atlasWidth);
+        mat.SetFloat(ShaderUtilities.ID_TextureHeight, fa.atlasHeight);
+        mat.SetFloat(ShaderUtilities.ID_GradientScale, fa.atlasPadding + 1);
+        // 카페24는 이미 굵어서 노토용 굵게(FaceDilate)를 그대로 쓰면 뭉개짐
+        mat.SetFloat(ShaderUtilities.ID_FaceDilate, Mathf.Min(mat.GetFloat(ShaderUtilities.ID_FaceDilate), 0.1f));
+        AssetDatabase.CreateAsset(mat, path);
+        return mat;
     }
 }

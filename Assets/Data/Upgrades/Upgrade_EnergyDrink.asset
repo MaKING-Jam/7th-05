@@ -15,7 +15,8 @@ MonoBehaviour:
   displayName: "\uC5D0\uB108\uC9C0 \uB4DC\uB9C1\uD06C"
   description: "\uBC15\uC218 \uCFE8\uD0C0\uC784 -0.15\uCD08\n\uCD5C\uB300: 3\uBC88\uC9F8
     \uBC15\uC218\uB9C8\uB2E4 3\uCD08\uAC04 \uCFE8\uD0C0\uC784 0.15\uCD08"
-  icon: {fileID: 0}
+  cardSummary: "박수 공격 쿨타임 ↓"
+  icon: {fileID: 21300000, guid: 7652cf9e96328894184d414a40bc562a, type: 3}
   kind: 0
   stat: 0
   modifier: 0
