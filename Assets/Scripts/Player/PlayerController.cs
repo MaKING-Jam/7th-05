@@ -36,12 +36,16 @@ public class PlayerController : MonoBehaviour, IHand
     private void OnEnable() => HandRegistry.Register(this);
     private void OnDisable() => HandRegistry.Unregister(this);
 
-    public void Stun(float seconds) => stunTimer = Mathf.Max(stunTimer, seconds);
+    public void Stun(float seconds)
+    {
+        if (MaxLevelEffects.IsDashing) return; // 운동화 최대 강화: 질주 중 스턴 무시
+        stunTimer = Mathf.Max(stunTimer, seconds);
+    }
 
     private void Update()
     {
         if (stunTimer > 0f) stunTimer -= Time.deltaTime;
-        transform.localScale = baseScale * PlayerStats.HandScale;
+        transform.localScale = baseScale * PlayerStats.HandScale * MaxLevelEffects.HandScaleMultiplier;
         if (IsStunned || IsMovementLocked) return;
         Move();
     }
@@ -50,7 +54,7 @@ public class PlayerController : MonoBehaviour, IHand
 
     private void Move()
     {
-        float speed = PlayerStats.Instance != null ? PlayerStats.HandSpeed : moveSpeed;
+        float speed = (PlayerStats.Instance != null ? PlayerStats.HandSpeed : moveSpeed) * MaxLevelEffects.SpeedMultiplier;
         Vector2 move = input.MoveInput * speed * Time.deltaTime;
         transform.Translate(move.x, move.y, 0);
 

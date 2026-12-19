@@ -101,6 +101,20 @@ public class UpgradeManager : MonoBehaviour
         return true;
     }
 
+    /// 디버그: 능력치 강화형 아이템을 전부 최대 단계로 (MaxLevelEffects 의 M 키)
+    public void DebugMaxAllStats()
+    {
+        foreach (var u in pool)
+        {
+            if (u == null || u.kind != UpgradeKind.Stat) continue;
+            while (GetStacks(u) < u.maxStacks)
+            {
+                stacks[u] = GetStacks(u) + 1;
+                if (playerStats != null) playerStats.AddUpgrade(u);
+            }
+        }
+    }
+
     /// index 번째 제시 아이템 선택 (UI 버튼에서 호출 가능)
     public void Choose(int index)
     {

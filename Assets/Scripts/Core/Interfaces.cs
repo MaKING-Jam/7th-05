@@ -112,7 +112,17 @@ public static class ClapUtility
     /// 박수 실행. success=true 면 반경 내 모든 몬스터에 1 피해. 맞힌 수 반환
     public static int Clap(Vector2 position, bool success = true)
     {
-        int hits = success ? DamageInRadius(position, PlayerStats.ClapRange, 1, DamageSource.Clap) : 0;
+        int hits = 0;
+        if (success)
+        {
+            // 최대 강화 특수 효과: 박수 공격 3회마다 (MaxLevelEffects)
+            bool special = MaxLevelEffects.RegisterAttack();
+            bool giant = special && MaxLevelEffects.BigGloveMaxed;
+            hits = DamageInRadius(position,
+                giant ? MaxLevelEffects.GiantRadius : PlayerStats.ClapRange,
+                giant ? MaxLevelEffects.GiantDamage : 1, DamageSource.Clap);
+            if (special) MaxLevelEffects.TriggerAfterClap(position);
+        }
         LastClapHit = hits > 0;
         GameEvents.RaiseClapped(position, success);
         return hits;

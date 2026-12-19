@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Upgrade_CoupleRing
   m_EditorClassIdentifier: 
   displayName: "\uCEE4\uD50C\uB9C1"
-  description: "\uB3D9\uC2DC \uC785\uB825 \uD5C8\uC6A9 \uC2DC\uAC04 +0.05\uCD08"
+  description: "\uB3D9\uC2DC \uC785\uB825 \uD5C8\uC6A9 \uC2DC\uAC04 +0.05\uCD08\n\uCD5C\uB300:
+    3\uBC88\uC9F8 \uBC15\uC218\uB9C8\uB2E4 \uC2ED\uC790 \uB808\uC774\uC800"
   icon: {fileID: 0}
   kind: 0
   stat: 2
