@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5332060064328516842}
   - component: {fileID: 9151866722634104228}
   - component: {fileID: 1863677460058219843}
+  - component: {fileID: 4096259379012602196}
   m_Layer: 0
   m_Name: FruitFly
   m_TagString: Bugs
@@ -105,3 +106,38 @@ MonoBehaviour:
   edgePadding: 0.2
   breedingInterval: 10
   offspringScale: 0.6
+--- !u!58 &4096259379012602196
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 880043338241604125}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 0.1416203}
+  serializedVersion: 2
+  m_Radius: 1.8323058
