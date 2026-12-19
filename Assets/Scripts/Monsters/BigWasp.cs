@@ -18,6 +18,7 @@ public class BigWasp : MonsterBase
     [SerializeField] private Wasp waspPrefab;
 
     private enum AttackState 
+
     {
         Normal,
         Warning,
@@ -57,6 +58,7 @@ public class BigWasp : MonsterBase
 
         // 일반 말벌보다 3배 크게 설정
         transform.localScale = Vector3.one * 3f;
+
         SpawnInitialWasps();
     }
 

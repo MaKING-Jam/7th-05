@@ -22,6 +22,7 @@ public class BigFruitFly : MonsterBase
 
         transform.localScale = Vector3.one * 3f;
 
+
         SpawnInitialFlies();
     }
 

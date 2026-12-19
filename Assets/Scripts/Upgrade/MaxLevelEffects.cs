@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,7 +7,7 @@ using UnityEngine;
 /// 박수 공격 3회마다 발동:
 ///   왕장갑   [초특급레전드 왕손]       : 손 크기 일시 2배 + 반경 180px 거대 박수 (공격력 2)
 ///   에너지드링크 [카페인 99999%]      : 3초간 박수 쿨타임 0.15초 (PlayerStats.ClapCooldown 이 읽음)
-///   커플링   [천하무적우정합체 초강력빔] : 두 손 중점 기준 십자 레이저 (화면 끝까지, 피해 1)
+///   커플링   [천하무적우정합체 초강력빔] : 두 손 중점에서 화면 끝까지 십자 레이저 (피해 1)
 ///   운동화   [슈퍼울트라와다다 질주]    : 3초간 질주 (이동 속도 +50%, 말벌 스턴 무시)
 /// 항상 발동 (2단계):
 ///   파워 장갑 [초필살 핵주먹]          : 박수로 처치된 몬스터가 폭발 (반경 100px, 피해 1). 폭발 처치도 폭발, 박수당 최대 3번
@@ -22,6 +23,9 @@ public class MaxLevelEffects : MonoBehaviour
     public const float GiantHandTime = 0.5f;     // "일시적으로" (기획 미정, 임시값)
     public const float CaffeineTime = 3f;
     public const float CaffeineCooldown = 0.15f;
+    const float LaserTravelTime = 0.14f;
+    const float LaserHoldTime = 0.08f;
+    const float LaserFadeTime = 0.2f;
     public const float LaserLength = 4f;         // 카메라 없을 때만 쓰는 반쪽 길이 (평소엔 화면 끝까지)
     public const float LaserWidth = 0.6f;        // 두께 (기획 미정, 임시 60px)
     public const float DashTime = 3f;
@@ -134,8 +138,6 @@ public class MaxLevelEffects : MonoBehaviour
         return hits;
     }
 
-    static readonly Collider2D[] buffer = new Collider2D[64];
-
     static int CrossLaser(Vector2 pos)
     {
         var done = new HashSet<IDamageable>();
@@ -147,15 +149,21 @@ public class MaxLevelEffects : MonoBehaviour
         Vector2 vert = new Vector2(LaserWidth, halfH * 2f);
         foreach (var size in new[] { horiz, vert })
         {
-            int n = Physics2D.OverlapBoxNonAlloc(pos, size, 0f, buffer);
-            for (int i = 0; i < n; i++)
+            Vector2 size = Vector2.Max(b - a, Vector2.one * LaserWidth);
+            var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+            filter.SetLayerMask(Physics2D.DefaultRaycastLayers);
+            Physics2D.OverlapBox((a + b) * .5f, size, 0f, filter, colliders);
+            foreach (var collider in colliders)
             {
-                var t = buffer[i].GetComponentInParent<IDamageable>();
-                if (t == null || !done.Add(t)) continue;
-                if (t is MonsterBase mb && mb.IsDead) continue;
-                t.TakeDamage(1, DamageSource.Clap);
+                var target = collider.GetComponentInParent<IDamageable>();
+                if (target == null || target is MonsterBase mb && mb.IsDead) continue;
+                if (targets.Add(target)) target.TakeDamage(1, DamageSource.Clap);
             }
+            instance.StartCoroutine(Flash.Beam(pos, a, b));
         }
+        Fire(new Vector2(bounds.xMin, pos.y), new Vector2(bounds.xMax, pos.y));
+        Fire(new Vector2(pos.x, bounds.yMin), new Vector2(pos.x, bounds.yMax));
+        return targets.Count;
         Flash.Line(pos + Vector2.left * halfW, pos + Vector2.right * halfW, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
         Flash.Line(pos + Vector2.down * halfH, pos + Vector2.up * halfH, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
         return done.Count;
@@ -185,12 +193,12 @@ public class MaxLevelEffects : MonoBehaviour
         {
             var go = new GameObject("MaxFx");
             var lr = go.AddComponent<LineRenderer>();
-            lr.material = Mat;
+            lr.sharedMaterial = Mat;
             lr.startColor = lr.endColor = c;
             lr.startWidth = lr.endWidth = width;
             lr.sortingOrder = 50;
             lr.useWorldSpace = true;
-            Object.Destroy(go, life);
+            if (life > 0f) Object.Destroy(go, life);
             return lr;
         }
 
@@ -207,12 +215,34 @@ public class MaxLevelEffects : MonoBehaviour
             }
         }
 
-        public static void Line(Vector2 a, Vector2 b, float width, Color c, float life)
+        public static IEnumerator Beam(Vector2 origin, Vector2 a, Vector2 b)
         {
-            var lr = Make(c, width, life);
-            lr.positionCount = 2;
-            lr.SetPosition(0, a);
-            lr.SetPosition(1, b);
+            var glow = Make(new Color(1f, .1f, .45f, .32f), LaserWidth * 1.6f, 0f);
+            var body = Make(new Color(1f, .25f, .58f), LaserWidth, 0f);
+            var core = Make(Color.white, LaserWidth * .38f, 0f);
+            var layers = new[] { glow, body, core };
+            body.transform.SetParent(glow.transform);
+            core.transform.SetParent(glow.transform);
+            body.sortingOrder = glow.sortingOrder + 1;
+            core.sortingOrder = glow.sortingOrder + 2;
+            const float fadeStart = LaserTravelTime + LaserHoldTime;
+            const float lifetime = fadeStart + LaserFadeTime;
+            for (float elapsed = 0f; elapsed < lifetime && glow; elapsed += Time.deltaTime)
+            {
+                float reach = Mathf.Clamp01(elapsed / LaserTravelTime);
+                float opacity = 1f - Mathf.InverseLerp(fadeStart, lifetime, elapsed);
+                foreach (var line in layers)
+                {
+                    line.SetPosition(0, Vector2.Lerp(origin, a, reach));
+                    line.SetPosition(1, Vector2.Lerp(origin, b, reach));
+                    line.widthMultiplier = opacity;
+                    Color color = line.startColor;
+                    color.a = line == glow ? .32f * opacity : opacity;
+                    line.startColor = line.endColor = color;
+                }
+                yield return null;
+            }
+            if (glow) Object.Destroy(glow.gameObject);
         }
     }
 }
