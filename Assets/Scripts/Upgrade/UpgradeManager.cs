@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// 웨이브 클리어 후 강화 아이템 3개 제시 → 박수(또는 1/2/3 키, UI 버튼)로 선택
-/// → 능력치형은 PlayerStats, 오브젝트 생성형은 ItemInventory 에 적용. 선택 시간 제한 없음.
+/// → 능력치형은 PlayerStats, 오브젝트 생성형은 ItemInventory 에 적용. 30초 안에 안 고르면 무작위로 고름.
 /// 기획 규칙: 직전에 고른 아이템은 다음 선택지에 꼭 나옴(최대 단계면 제외), 나머지는 무작위,
 ///           최대 단계 아이템은 제외, 한 선택지 안에 중복 없음.
 /// - 월드 카드 방식: cards 배열에 UpgradeCard 3개 연결. 손을 카드 위에 두고 박수 치면 선택.
@@ -18,6 +18,8 @@ public class UpgradeManager : MonoBehaviour
     [Tooltip("등장 가능한 강화 아이템 전체")]
     [SerializeField] List<UpgradeData> pool = new List<UpgradeData>();
     [SerializeField, Min(1)] int offerCount = 3;
+    [Tooltip("이 시간 안에 안 고르면 무작위로 하나 고름 (초, 0 = 제한 없음)")]
+    [SerializeField, Min(0f)] float selectTimeLimit = 30f;
 
     [Header("월드 카드 (선택 사항)")]
     [SerializeField] UpgradeCard[] cards;
@@ -35,6 +37,8 @@ public class UpgradeManager : MonoBehaviour
 
     public IReadOnlyList<UpgradeData> CurrentOffers => offers;
     public bool IsOffering => offers.Count > 0;
+    /// 고르기 남은 시간 (초). 제한 없거나 고르는 중이 아니면 0
+    public float SelectTimeLeft { get; private set; }
 
     void Awake()
     {
@@ -96,6 +100,7 @@ public class UpgradeManager : MonoBehaviour
         if (offers.Count == 0) return false;
         Shuffle(offers); // 확정 아이템이 항상 첫 칸에 오지 않게
 
+        SelectTimeLeft = selectTimeLimit;
         ShowCards();
         GameEvents.RaiseUpgradesOffered(offers);
         return true;
@@ -134,13 +139,23 @@ public class UpgradeManager : MonoBehaviour
         }
 
         offers.Clear();
+        SelectTimeLeft = 0f;
         HideCards();
         GameEvents.RaiseUpgradeChosen(chosen);
     }
 
     void Update()
     {
-        if (!numberKeysPick || !IsOffering) return;
+        if (!IsOffering) return;
+        if (SelectTimeLeft > 0f)
+        {
+            int before = Mathf.CeilToInt(SelectTimeLeft);
+            SelectTimeLeft -= Time.unscaledDeltaTime;
+            int now = Mathf.CeilToInt(SelectTimeLeft);
+            if (now != before && now >= 1 && now <= 5) SfxManager.Play("timer_tick");
+            if (SelectTimeLeft <= 0f) { Choose(Random.Range(0, offers.Count)); return; } // 시간 초과: 무작위로 고름
+        }
+        if (!numberKeysPick) return;
         for (int i = 0; i < offers.Count && i < 9; i++)
         {
             if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i))
