@@ -17,21 +17,10 @@ public class SfxManager : MonoBehaviour
     readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
     readonly Dictionary<string, AudioClip[]> cache = new Dictionary<string, AudioClip[]>();
 
-    /// 효과음 세트. Pick = 아래 Choice 표대로 소리마다 다른 폴더, Synth/Kenney = 전부 그 폴더. F4 로 바꿔 듣기 (디버그)
+    /// 효과음 세트 = Resources/Sfx/ 아래 폴더. Pick = 유나가 고른 소리만 모은 폴더 (2026-12-19, 합성/Kenney/Mixkit 섞음, 파일 없는 소리는 안 씀). F4 로 전부 합성/전부 Kenney 와 비교 (디버그)
     public static string Set = "Pick";
     static readonly string[] Sets = { "Pick", "Synth", "Kenney" };
-
-    /// 소리별로 쓸 폴더 (Resources/Sfx/{폴더}). None = 안 씀. 표에 없는 소리는 Synth.
-    /// 2026-12-19 유나 선택 (바탕화면 효과음 고르기 페이지)
-    static readonly Dictionary<string, string> Choice = new Dictionary<string, string>
-    {
-        { "explosion", "Kenney" }, { "monster_spawn", "Kenney" }, { "boss_appear", "Kenney" }, { "stun", "Kenney" },
-        { "upgrade_pick", "None" }, { "combo_up", "None" }, { "wave_start", "None" }, { "game_over", "None" },
-        { "combo_break", "None" }, { "giant_clap", "None" }, { "web_stick", "None" }, { "game_start", "None" },
-        { "restart", "None" }, { "fly_breed", "None" },
-    };
-
-    static string FolderFor(string name) => Set != "Pick" ? Set : Choice.TryGetValue(name, out var f) ? f : "Synth";
+    readonly Dictionary<string, int> lastIndex = new Dictionary<string, int>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
@@ -52,16 +41,18 @@ public class SfxManager : MonoBehaviour
         if (instance.lastPlayed.TryGetValue(name, out var last) && now - last < minInterval) return;
         instance.lastPlayed[name] = now;
         instance.source.pitch = Random.Range(0.95f, 1.05f);
-        instance.source.PlayOneShot(clips[Random.Range(0, clips.Length)], volume);
+        // 2개 이상이면 바로 전과 다른 걸로
+        int i = Random.Range(0, clips.Length);
+        if (clips.Length > 1 && instance.lastIndex.TryGetValue(name, out var prev) && i == prev) i = (i + 1 + Random.Range(0, clips.Length - 1)) % clips.Length;
+        instance.lastIndex[name] = i;
+        instance.source.PlayOneShot(clips[i], volume);
     }
 
     AudioClip[] Clips(string name)
     {
-        string folder = FolderFor(name);
-        string key = folder + "/" + name;
+        string key = Set + "/" + name;
         if (cache.TryGetValue(key, out var found)) return found;
         var list = new List<AudioClip>();
-        if (folder == "None") return cache[key] = list.ToArray();
         var main = Resources.Load<AudioClip>("Sfx/" + key);
         if (main != null) list.Add(main);
         for (int v = 2; ; v++)
@@ -88,7 +79,7 @@ public class SfxManager : MonoBehaviour
         Play("clap");
     }
 
-    static void LogSet() => Debug.Log(Set == "Pick" ? "[Sfx] 효과음 세트: 고른 대로 (소리마다 합성/Kenney/안 씀)" : $"[Sfx] 효과음 세트: 전부 {Set} ({Resources.LoadAll<AudioClip>("Sfx/" + Set).Length}개)");
+    static void LogSet() => Debug.Log(Set == "Pick" ? $"[Sfx] 효과음 세트: 고른 대로 ({Resources.LoadAll<AudioClip>("Sfx/Pick").Length}개)" : $"[Sfx] 효과음 세트: 전부 {Set} ({Resources.LoadAll<AudioClip>("Sfx/" + Set).Length}개)");
 
     void OnEnable()
     {
