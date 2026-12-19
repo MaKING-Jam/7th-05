@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Upgrade_EnergyDrink
   m_EditorClassIdentifier: 
   displayName: "\uC5D0\uB108\uC9C0 \uB4DC\uB9C1\uD06C"
-  description: "\uBC15\uC218 \uCFE8\uD0C0\uC784 -0.15\uCD08"
+  description: "\uBC15\uC218 \uCFE8\uD0C0\uC784 -0.15\uCD08\n\uCD5C\uB300: 3\uBC88\uC9F8
+    \uBC15\uC218\uB9C8\uB2E4 0.3\uCD08 \uB4A4 \uCD94\uAC00 \uACF5\uACA9"
   icon: {fileID: 0}
   kind: 0
   stat: 0

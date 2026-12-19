@@ -74,6 +74,21 @@ public class PlayerStats : MonoBehaviour
     public static IReadOnlyList<UpgradeData> AppliedUpgrades =>
         Instance != null ? Instance.applied : (IReadOnlyList<UpgradeData>)System.Array.Empty<UpgradeData>();
 
+    /// 이 능력치가 주 효과인 강화 아이템이 최대 단계까지 강화됐는지 (최대 강화 특수 효과용)
+    public static bool IsMaxed(StatType primary)
+    {
+        if (Instance == null) return false;
+        UpgradeData data = null;
+        int count = 0;
+        foreach (var u in Instance.applied)
+        {
+            if (u == null || u.kind != UpgradeKind.Stat || u.stat != primary) continue;
+            data = u;
+            count++;
+        }
+        return data != null && count >= data.maxStacks;
+    }
+
     static float Get(StatType type, float fallback)
     {
         if (Instance == null) return fallback;

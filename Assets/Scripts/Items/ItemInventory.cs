@@ -12,21 +12,31 @@ public class ItemInventory : MonoBehaviour
 {
     public static ItemInventory Instance { get; private set; }
 
-    [Header("트랩 (300px, 150px/s, 5초)")]
-    [SerializeField] float trapRadius = 3f;
-    [SerializeField] float trapPullSpeed = 1.5f;
-    [SerializeField] float trapDuration = 5f;
+    // 기획(노션 12/19) 값. 필드 이름을 px 단위로 바꿔서 씬에 저장된 예전 값은 무시됨
+    [Header("트랩 (450px, 150px/s, 8초)")]
+    [SerializeField] float trapRadiusPx = 450f;
+    [SerializeField] float trapPullSpeedPx = 150f;
+    [SerializeField] float trapDurationSec = 8f;
     [SerializeField] GameObject trapVisualPrefab;
 
-    [Header("거미줄 (150px, 5초)")]
-    [SerializeField] float webRadius = 1.5f;
-    [SerializeField] float webDuration = 5f;
+    [Header("거미줄 (300px, 8초)")]
+    [SerializeField] float webRadiusPx = 300f;
+    [SerializeField] float webDurationSec = 8f;
     [SerializeField] GameObject webVisualPrefab;
 
-    [Header("폭탄 (200px, 2초 후 폭발, 피해 1)")]
-    [SerializeField] float bombRadius = 2f;
-    [SerializeField] float bombDelay = 2f;
-    [SerializeField] int bombDamage = 1;
+    [Header("폭탄 (350px, 2초 후 폭발, 피해 2)")]
+    [SerializeField] float bombRadiusPx = 350f;
+    [SerializeField] float bombDelaySec = 2f;
+    [SerializeField] int bombDamage2 = 2;
+
+    float trapRadius => trapRadiusPx / 100f;
+    float trapPullSpeed => trapPullSpeedPx / 100f;
+    float trapDuration => trapDurationSec;
+    float webRadius => webRadiusPx / 100f;
+    float webDuration => webDurationSec;
+    float bombRadius => bombRadiusPx / 100f;
+    float bombDelay => bombDelaySec;
+    int bombDamage => bombDamage2;
     [SerializeField] GameObject bombVisualPrefab;
 
     [Header("디버그")]
