@@ -23,7 +23,8 @@ public class FruitFly : MonsterBase
     {
         base.Update();
 
-        if (!canBreed)
+        // 죽은 초파리는 번식하지 않음
+        if (IsDead || !canBreed)
             return;
 
         breedingTimer += Time.deltaTime;
