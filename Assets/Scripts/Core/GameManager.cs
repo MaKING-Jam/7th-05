@@ -57,6 +57,7 @@ public class GameManager : MonoBehaviour
 
     Coroutine pending;
     int clapKillScore; // 박수 처리 중 모은 처치 점수 (ClapResolved 때 콤보 배율 적용)
+    Vector2 clapKillPositionSum;
 
     /// 콤보 1 → 1.0, 2 → 1.2 … 6 이상 → 2.0
     public static float ComboMultiplierFor(int combo) => Mathf.Min(2f, 1f + 0.2f * Mathf.Max(0, combo - 1));
@@ -123,6 +124,7 @@ public class GameManager : MonoBehaviour
         WavesCleared = 0;
         TotalKills = 0;
         clapKillScore = 0;
+        clapKillPositionSum = Vector2.zero;
         SetCombo(0);
         if (playerStats != null) playerStats.ResetAll();
         if (upgradeManager != null) upgradeManager.ResetRun();
@@ -178,20 +180,37 @@ public class GameManager : MonoBehaviour
         if (State != GameState.InGame) return;
         TotalKills++;
         // 박수로 처치 → 모았다가 콤보 배율 적용. 폭탄 등 박수 밖 처치 → 배율 없이 바로
-        if (ClapUtility.IsResolving) clapKillScore += score;
-        else AddKillScore(score);
+        if (ClapUtility.IsResolving)
+        {
+            clapKillScore += score;
+            if (monster != null) clapKillPositionSum += (Vector2)monster.transform.position;
+            return;
+        }
+
+        int previousScore = Score;
+        AddKillScore(score);
+        if (monster != null && Score > previousScore)
+            GameEvents.RaiseKillScoreAwarded(monster.transform.position, Score - previousScore);
     }
 
     /// 박수 한 번 처리 끝: 콤보 갱신 → (처치 점수 합 + 동시 처치 보너스) × 콤보 배율 (기획 12/19 점수 공식)
     void HandleClapResolved(int hits, int kills)
     {
         int killScore = clapKillScore;
+        Vector2 positionSum = clapKillPositionSum;
         clapKillScore = 0;
+        clapKillPositionSum = Vector2.zero;
         if (State != GameState.InGame) return;
 
         SetCombo(hits > 0 ? Combo + 1 : 0);
         int sum = killScore + MultiKillBonusFor(kills);
-        if (sum > 0) AddScore(Mathf.RoundToInt(sum * PlayerStats.ScoreMultiplier * ComboMultiplier));
+        if (sum <= 0) return;
+
+        int awarded = Mathf.RoundToInt(sum * PlayerStats.ScoreMultiplier * ComboMultiplier);
+        AddScore(awarded);
+        // 보너스와 반올림을 포함한 한 번의 박수 점수를 처치 지점들의 중심에 표시한다.
+        if (kills > 0 && awarded > 0)
+            GameEvents.RaiseKillScoreAwarded(positionSum / kills, awarded);
     }
 
     void SetCombo(int combo)

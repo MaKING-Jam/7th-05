@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class WaveHUD : MonoBehaviour
 {
@@ -7,8 +8,16 @@ public sealed class WaveHUD : MonoBehaviour
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private TMP_Text waveText;
     [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private Image timeWarning;
+    [SerializeField, Min(1)] private int warningSeconds = 10;
+    [SerializeField, Range(0f, 1f)] private float maxWarningAlpha = 0.35f;
 
     private int displayedSeconds = -1;
+
+    private void Awake()
+    {
+        gameObject.AddComponent<MaxEffectPopup>();
+    }
 
     private void OnEnable()
     {
@@ -46,6 +55,8 @@ public sealed class WaveHUD : MonoBehaviour
     {
         panel.SetActive(visible);
         scoreText.gameObject.SetActive(visible);
+        if (timeWarning) timeWarning.enabled = false;
+        displayedSeconds = -1;
     }
 
     private void ShowScore(int score)
@@ -66,5 +77,15 @@ public sealed class WaveHUD : MonoBehaviour
 
         displayedSeconds = seconds;
         timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
+
+        if (!timeWarning) return;
+        timeWarning.enabled = panel.activeSelf && seconds <= warningSeconds;
+        if (!timeWarning.enabled) return;
+
+        // 10초부터 한 단계씩 올리고 마지막 1초 동안 최대 농도를 유지한다.
+        int step = warningSeconds - Mathf.Max(1, seconds) + 1;
+        Color tint = timeWarning.color;
+        tint.a = maxWarningAlpha * step / warningSeconds;
+        timeWarning.color = tint;
     }
 }

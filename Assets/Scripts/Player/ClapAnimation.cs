@@ -9,6 +9,8 @@ internal sealed class ShakeSettings
     [Min(0)] public float amplitude = 0.025f;
     [Tooltip("초당 떨림 횟수 (Hz)")]
     [Min(0)] public float frequency = 12f;
+    [Tooltip("두 손이 떨리는 동안 두 PalmPoint의 중점에서 재생하는 이펙트")]
+    public ParticleSystem chargeEffect;
 }
 
 public sealed class ClapAnimation : MonoBehaviour
@@ -21,7 +23,8 @@ public sealed class ClapAnimation : MonoBehaviour
         new Keyframe(0, 0, 0, 0), new Keyframe(1, 1, 2, 2));
     [SerializeField, Min(0)] private float contactDuration = 0.08f;
     [Tooltip("반전 전 박수 이미지에서 손이 닿는 위치. 왼쪽 아래 (0,0), 오른쪽 위 (1,1)")]
-    [SerializeField] private Vector2 contactPoint = new Vector2(0.85f, 0.55f);
+    [SerializeField] private Vector2 contactPoint = new Vector2(0.98f, 0.55f);
+    [SerializeField, Min(0.01f)] private float clapSpriteScale = 1.2f;
 
     [Header("Contact VFX")]
     [SerializeField] private ParticleSystem contactEffect;
@@ -43,19 +46,19 @@ public sealed class ClapAnimation : MonoBehaviour
         public ClapAnimator Pose { get; }
         public Vector2 Palm => player.PalmPointPosition;
 
-        public HandMotion(PlayerController player, ShakeSettings shake)
+        public HandMotion(PlayerController player, ShakeSettings shake, bool usesLeftSprite)
         {
             this.player = player;
-            Pose = new ClapAnimator(player.Animator, shake);
+            Pose = new ClapAnimator(player.Animator, shake, usesLeftSprite);
         }
 
-        public void Begin(Vector2 center, bool isLeft, Vector2 contactPoint)
+        public void Begin(Vector2 center, bool isLeft, Vector2 contactPoint, float spriteScale)
         {
             wasLocked = player.IsMovementLocked;
             player.SetMovementLocked(true);
             start = player.transform.position;
             target = start + (Vector3)(center - Palm);
-            Pose.ShowClap(isLeft, Palm, contactPoint);
+            Pose.ShowClap(isLeft, Palm, contactPoint, spriteScale);
         }
 
         public void Move(float progress)
@@ -77,13 +80,14 @@ public sealed class ClapAnimation : MonoBehaviour
 
     private HandMotion first;
     private HandMotion second;
+    private ParticleSystem chargeEffect;
     private bool firstIsLeft = true;
     public bool IsClapping { get; private set; }
 
     public void Initialize(PlayerController p1, PlayerController p2)
     {
-        first = new HandMotion(p1, shakeSettings);
-        second = new HandMotion(p2, shakeSettings);
+        first = new HandMotion(p1, shakeSettings, usesLeftSprite: true);
+        second = new HandMotion(p2, shakeSettings, usesLeftSprite: false);
     }
 
     private void UpdateSides()
@@ -92,12 +96,30 @@ public sealed class ClapAnimation : MonoBehaviour
         if (!Mathf.Approximately(difference, 0f)) firstIsLeft = difference < 0f;
     }
 
-    public void UpdatePrepare(bool nearby)
+    public void UpdatePrepare(bool nearby, Vector2 center)
     {
         if (IsClapping || !isActiveAndEnabled) return;
         UpdateSides();
         first.Pose.UpdatePose(nearby, firstIsLeft);
         second.Pose.UpdatePose(nearby, !firstIsLeft);
+
+        if (!first.Pose.IsShaking || !second.Pose.IsShaking || !shakeSettings.chargeEffect)
+        {
+            StopCharge();
+            return;
+        }
+
+        if (!chargeEffect)
+            chargeEffect = Instantiate(shakeSettings.chargeEffect, transform, false);
+
+        chargeEffect.transform.position = center;
+        if (!chargeEffect.isPlaying) chargeEffect.Play(true);
+    }
+
+    private void StopCharge()
+    {
+        if (chargeEffect && !chargeEffect.isStopped)
+            chargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 
     public void PlayClap(Vector2 center, Action<Vector2> onContact)
@@ -105,8 +127,9 @@ public sealed class ClapAnimation : MonoBehaviour
         if (IsClapping || !isActiveAndEnabled) return;
         UpdateSides();
         IsClapping = true;
-        first.Begin(center, firstIsLeft, contactPoint);
-        second.Begin(center, !firstIsLeft, contactPoint);
+        StopCharge();
+        first.Begin(center, firstIsLeft, contactPoint, clapSpriteScale);
+        second.Begin(center, !firstIsLeft, contactPoint, clapSpriteScale);
         StartCoroutine(ClapRoutine(center, onContact));
     }
 
@@ -166,6 +189,7 @@ public sealed class ClapAnimation : MonoBehaviour
 
     public void Cancel()
     {
+        StopCharge();
         StopAllCoroutines();
         Restore();
     }

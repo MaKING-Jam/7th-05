@@ -68,6 +68,7 @@ MonoBehaviour:
   shakeSettings:
     amplitude: 0.025
     frequency: 12
+    chargeEffect: {fileID: 181424103774486280, guid: 5401bef5a59a3d4488316251ea09a30d, type: 3}
   contactEffect: {fileID: 9186446616439801708, guid: d01f303e02fe09645af2c817605837f2, type: 3}
   effectSpeed: 3
   effectSortingOrder: 1
@@ -97,7 +98,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   contactDuration: 0.08
-  contactPoint: {x: 0.85, y: 0.55}
+  contactPoint: {x: 0.98, y: 0.55}
+  clapSpriteScale: 1.2
   returnDuration: 0.2
   returnCurve:
     serializedVersion: 2

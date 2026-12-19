@@ -121,11 +121,16 @@ public class PlayerStats : MonoBehaviour
         Recalculate();
     }
 
+    public static event System.Action<UpgradeData> MaxEffectUnlocked;
+
     public void AddUpgrade(UpgradeData upgrade)
     {
         if (upgrade == null) return;
+        bool canUnlock = upgrade.kind == UpgradeKind.Stat && !IsMaxed(upgrade.stat);
         applied.Add(upgrade);
         Recalculate();
+        if (canUnlock && IsMaxed(upgrade.stat))
+            MaxEffectUnlocked?.Invoke(upgrade);
     }
 
     float BaseOf(StatType t)

@@ -27,6 +27,10 @@ public class WaveManager : MonoBehaviour
     [Tooltip("종류별 프리팹이 없을 때 쓰는 몬스터")]
     [SerializeField] GameObject defaultMonsterPrefab;
 
+    [Header("처치 이펙트")]
+    [SerializeField] ParticleSystem monsterDeathEffect;
+    [SerializeField] int deathEffectSortingOrder = 2;
+
     [Header("플레이 영역 (몬스터 스폰/이동 범위)")]
     [Tooltip("이 BoxCollider2D 범위 (Is Trigger). 비우면 아래 Rect 사용")]
     [SerializeField] BoxCollider2D playArea;
@@ -204,7 +208,15 @@ public class WaveManager : MonoBehaviour
         return new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax));
     }
 
-    void HandleMonsterKilled(GameObject monster, int score) => alive.Remove(monster);
+    void HandleMonsterKilled(GameObject monster, int score)
+    {
+        if (!alive.Remove(monster) || !monster || !monsterDeathEffect) return;
+
+        // 몬스터가 파괴된 뒤에도 처치 위치에서 이펙트가 끝까지 재생되도록 분리한다.
+        var effect = Instantiate(monsterDeathEffect, monster.transform.position, monsterDeathEffect.transform.rotation);
+        if (effect.TryGetComponent<ParticleSystemRenderer>(out var renderer))
+            renderer.sortingOrder = deathEffectSortingOrder;
+    }
 
     // 초파리 번식 등 몬스터가 직접 만든 몬스터도 클리어 조건에 포함
     void HandleExternalSpawn(GameObject monster)
