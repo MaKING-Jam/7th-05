@@ -30,6 +30,9 @@ public class Cockroach : MonsterBase
     {
         base.Update();
 
+        // 죽은 바퀴벌레는 추가 행동을 하지 않음
+        if (IsDead) return;
+
         if (isEscaping)
         {
             escapeTimer += Time.deltaTime;
@@ -65,10 +68,11 @@ public class Cockroach : MonsterBase
 
     private void CheckHands()
     {
-        // 웨이브에서 생성된 프리팹은 씬의 손을 참조할 수 없어서 HandRegistry로 찾음
+        // 가장 가까운 손 탐색
         IHand hand = HandRegistry.Nearest(transform.position);
 
-        if (hand != null && Vector2.Distance(transform.position, hand.Position) <= detectionRadius)
+        if (hand != null &&
+            Vector2.Distance(transform.position, hand.Position) <= detectionRadius)
         {
             StartEscape(hand.Position);
         }

@@ -23,8 +23,7 @@ public class Beetle : MonsterBase
     {
         base.Update();
 
-        if (!isShellBroken)
-            return;
+        if (IsDead || !isShellBroken) return;
 
         speedBoostTimer += Time.deltaTime;
 
@@ -38,14 +37,13 @@ public class Beetle : MonsterBase
 
     public override void TakeDamage(int damage)
     {
-        if (CurrentHealth <= 0)
-            return;
+        if (IsDead) return;
 
         bool isFirstHit = CurrentHealth == 2;
 
         base.TakeDamage(damage);
 
-        if (isFirstHit && CurrentHealth > 0)
+        if (isFirstHit && !IsDead)
         {
             BreakShell();
         }
