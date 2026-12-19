@@ -10,6 +10,7 @@ public sealed class MaxEffectPopup : MonoBehaviour
     const float HoldTime = 2.6f;  // 또렷하게 보이는 시간
     const float FadeTime = 0.5f;
     const float PopTime = 0.25f;  // 처음에 크게 튀어나오는 시간
+    const bool Rainbow = false;   // true = 글자마다 무지개색이 흘러감 / false = 노랑→주황 그라데이션
     readonly Queue<UpgradeData> pending = new();
     CanvasGroup group;
     TextMeshProUGUI title;
@@ -76,8 +77,12 @@ public sealed class MaxEffectPopup : MonoBehaviour
         var font = card ? card.GetComponentInChildren<TMP_Text>(true)?.font : null;
         title = CreateText("Title", font, 200f, .24f, .76f);
         title.fontStyle = FontStyles.Bold;
-        // 무지개색 (글자마다 색이 흘러감, ApplyRainbow) + 굵은 테두리
-        title.color = Color.white;
+        // 노랑 → 주황 그라데이션 (Rainbow 면 ApplyRainbow) + 굵은 테두리
+        title.color = Color.white; // 그라데이션은 color 에 곱해짐
+        title.enableVertexGradient = !Rainbow;
+        title.colorGradient = new VertexGradient(
+            new Color(1f, .97f, .35f), new Color(1f, .97f, .35f),
+            new Color(1f, .45f, .1f), new Color(1f, .3f, .35f));
         title.outlineWidth = .25f;
         title.outlineColor = new Color32(60, 10, 0, 255);
         description = CreateText("Description", font, 64f, .02f, .24f);
@@ -149,7 +154,7 @@ public sealed class MaxEffectPopup : MonoBehaviour
                 // 튀어나오기 (1.6배 → 1배) + 살짝 숨쉬기
                 float pop = t < PopTime ? Mathf.Lerp(1.6f, 1f, 1f - (1f - t / PopTime) * (1f - t / PopTime)) : 1f + Mathf.Sin(t * 8f) * .03f;
                 title.rectTransform.localScale = Vector3.one * pop;
-                ApplyRainbow(t);
+                if (Rainbow) ApplyRainbow(t);
                 yield return null;
             }
             title.rectTransform.localScale = Vector3.one;
