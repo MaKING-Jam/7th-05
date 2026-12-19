@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 단위 메모: 100 PPU 기준 → 기획서 px ÷ 100 = 유닛 (500px/s = 5, 반경 90px = 0.9)
+// 단위 메모: 100 PPU 기준 → 기획서 px ÷ 100 = 유닛 (500px/s = 5, 반경 70px = 0.7)
 
 public enum DamageSource
 {
@@ -75,7 +75,7 @@ public static class ClapCooldown
 
     public static bool IsReady => Time.time >= readyTime;
     public static float Remaining => Mathf.Max(0f, readyTime - Time.time);
-    public static float Normalized => PlayerStats.ClapCooldown <= 0f ? 0f : Remaining / PlayerStats.ClapCooldown;
+    public static float Normalized => PlayerStats.ClapCooldown <= 0f ? 0f : Mathf.Clamp01(Remaining / PlayerStats.ClapCooldown);
 
     /// 키 입력 시 호출. 쿨타임 중이면 쿨타임을 처음부터 다시 시작하고 false 반환
     public static bool OnClapKeyPressed()
@@ -99,6 +99,21 @@ public static class ClapUtility
 {
     static readonly Collider2D[] buffer = new Collider2D[64];
 
+    /// 마지막 Clap() 이 몬스터를 1마리 이상 맞혔는지 (GameEvents.Clapped 구독자가 읽음)
+    public static bool LastClapHit { get; private set; }
+
+    /// 박수 한 번의 피해(기본 + 최대 강화 효과 + 핵주먹 폭발)를 처리하는 중이면 true.
+    /// GameManager 는 이 동안의 처치 점수를 모았다가 ClapResolved 때 콤보 배율로 지급함
+    public static bool IsResolving { get; private set; }
+    static readonly System.Collections.Generic.List<Vector2> killPositions = new System.Collections.Generic.List<Vector2>();
+    static int resolvingKills;
+
+    static void OnKilledWhileResolving(GameObject monster, int score)
+    {
+        resolvingKills++;
+        if (monster != null) killPositions.Add(monster.transform.position);
+    }
+
     /// 두 손 거리 ≤ 최대 거리 && 입력 시간차 ≤ 허용 시간
     public static bool CanClap(Vector2 left, Vector2 right, float leftPressTime, float rightPressTime)
     {
@@ -106,10 +121,39 @@ public static class ClapUtility
             && Mathf.Abs(leftPressTime - rightPressTime) <= PlayerStats.TimingWindow;
     }
 
-    /// 박수 실행. success=true 면 반경 내 모든 몬스터에 1 피해. 맞힌 수 반환
+    /// 박수 실행. success=true 면 반경 내 모든 몬스터에 PlayerStats.ClapDamage 피해. 맞힌 수 반환.
+    /// success=false (거리/타이밍 초과, 한 명만 입력, 쿨타임 중 입력) 는 피해 없이 실패 이벤트만 → 콤보 초기화
     public static int Clap(Vector2 position, bool success = true)
     {
-        int hits = success ? DamageInRadius(position, PlayerStats.ClapRange, 1, DamageSource.Clap) : 0;
+        int hits = 0;
+        if (success)
+        {
+            IsResolving = true;
+            resolvingKills = 0;
+            killPositions.Clear();
+            GameEvents.MonsterKilled += OnKilledWhileResolving;
+            try
+            {
+                // 최대 강화 특수 효과: 박수 공격 3회마다 (MaxLevelEffects)
+                bool special = MaxLevelEffects.RegisterAttack();
+                bool giant = special && MaxLevelEffects.BigGloveMaxed;
+                int damage = PlayerStats.ClapDamage;
+                hits = DamageInRadius(position,
+                    giant ? MaxLevelEffects.GiantRadius : PlayerStats.ClapRange,
+                    giant ? Mathf.Max(MaxLevelEffects.GiantDamage, damage) : damage, DamageSource.Clap);
+                if (special) hits += MaxLevelEffects.TriggerAfterClap(position);
+                // 파워 장갑 최대: 이번 박수로 처치된 몬스터가 폭발 (폭발 처치도 연쇄, 박수당 최대 3번)
+                if (MaxLevelEffects.PowerGloveMaxed) hits += MaxLevelEffects.ChainExplosions(killPositions);
+            }
+            finally
+            {
+                GameEvents.MonsterKilled -= OnKilledWhileResolving;
+                IsResolving = false;
+            }
+        }
+        LastClapHit = hits > 0;
+        // Clapped 보다 먼저: 메인/아이템 선택 화면 박수로 상태가 바뀌기 전에 콤보 처리
+        GameEvents.RaiseClapResolved(hits, success ? resolvingKills : 0);
         GameEvents.RaiseClapped(position, success);
         return hits;
     }
@@ -124,6 +168,7 @@ public static class ClapUtility
         {
             var target = buffer[i].GetComponentInParent<IDamageable>();
             if (target == null || !done.Add(target)) continue;
+            if (target is MonsterBase mb && mb.IsDead) continue; // 이번 프레임에 죽어 Destroy 대기 중
             target.TakeDamage(amount, source);
             hits++;
         }

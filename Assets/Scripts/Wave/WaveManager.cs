@@ -5,7 +5,7 @@ using UnityEngine;
 using Random = UnityEngine.Random;
 
 /// <summary>
-/// 웨이브 진행: 몬스터 스폰(60% 즉시, 10초 뒤 나머지), 제한 시간, 클리어/실패 판정.
+/// 웨이브 진행: 몬스터 스폰(60% 즉시, 10초 뒤 나머지 / 특수 웨이브는 전부 즉시), 제한 시간, 클리어/실패 판정.
 /// GameManager 가 StartWave(n) 호출 → 결과는 GameEvents.WaveCleared / WaveFailed.
 /// 몬스터는 죽을 때 GameEvents.RaiseMonsterKilled 호출 (Destroy 만 돼도 카운트에서는 빠짐).
 /// </summary>
@@ -27,6 +27,10 @@ public class WaveManager : MonoBehaviour
     [Tooltip("종류별 프리팹이 없을 때 쓰는 몬스터")]
     [SerializeField] GameObject defaultMonsterPrefab;
 
+    [Header("처치 이펙트")]
+    [SerializeField] ParticleSystem monsterDeathEffect;
+    [SerializeField] int deathEffectSortingOrder = 2;
+
     [Header("플레이 영역 (몬스터 스폰/이동 범위)")]
     [Tooltip("이 BoxCollider2D 범위 (Is Trigger). 비우면 아래 Rect 사용")]
     [SerializeField] BoxCollider2D playArea;
@@ -35,6 +39,8 @@ public class WaveManager : MonoBehaviour
 
     public bool IsRunning { get; private set; }
     public int CurrentIndex { get; private set; } = -1;
+    /// 지금 웨이브가 특수 웨이브(초파리 떼 / 말벌 떼)인지 — UI 표시용
+    public bool IsSpecialWave { get; private set; }
     public float TimeLimit { get; private set; }
     public float TimeRemaining { get; private set; }
     public int TotalThisWave { get; private set; }
@@ -47,6 +53,7 @@ public class WaveManager : MonoBehaviour
     readonly List<GameObject> alive = new List<GameObject>();
     Coroutine delayedRoutine;
     int lastReported = -1;
+    int bossHpBonus; // 특수 웨이브 재등장 시 대왕 몬스터 체력 추가
 
     void Awake()
     {
@@ -77,6 +84,8 @@ public class WaveManager : MonoBehaviour
 
         var comp = waveSet.Get(index);
         CurrentIndex = index;
+        IsSpecialWave = comp.isSpecial;
+        bossHpBonus = comp.bossHpBonus;
         TimeLimit = comp.timeLimit + PlayerStats.BonusTime;
         TimeRemaining = TimeLimit;
         TotalThisWave = comp.Total;
@@ -84,7 +93,7 @@ public class WaveManager : MonoBehaviour
         lastReported = -1;
         IsRunning = true;
 
-        // 이번 웨이브 몬스터 목록을 섞어서 앞 60% 즉시, 나머지는 10초 뒤
+        // 이번 웨이브 몬스터 목록을 섞어서 앞 60% 즉시, 나머지는 10초 뒤 (특수 웨이브는 전부 즉시)
         var list = new List<MonsterType>();
         for (int t = 0; t < comp.counts.Length; t++)
             for (int i = 0; i < comp.counts[t]; i++) list.Add((MonsterType)t);
@@ -144,7 +153,7 @@ public class WaveManager : MonoBehaviour
         else if (TimeRemaining <= 0f)
         {
             TimeRemaining = 0f;
-            StopWave(false); // 남은 몬스터는 결과 화면 갈 때 정리됨
+            StopWave(false); // 남은 벌레는 실패 연출로 결과 화면까지 남김 → 재시작/메인 갈 때 StartWave·StopWave(true)로 정리
             GameEvents.RaiseWaveFailed(CurrentIndex);
         }
     }
@@ -166,6 +175,11 @@ public class WaveManager : MonoBehaviour
             return;
         }
         var go = Instantiate(prefab, RandomPoint(), Quaternion.identity, monsterParent);
+        if (bossHpBonus > 0 && (type == MonsterType.GiantFruitFly || type == MonsterType.GiantWasp))
+        {
+            var mb = go.GetComponent<MonsterBase>();
+            if (mb != null) mb.SetMaxHealth(mb.MaxHealth + bossHpBonus);
+        }
         alive.Add(go);
         GameEvents.RaiseMonsterSpawned(go);
     }
@@ -188,18 +202,38 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    /// 화면 위 가운데 타이머 UI 자리 (1920x1080, 100PPU 월드 좌표). 몬스터·손이 못 들어감 (2차 플테: 타이머를 가림)
+    public static readonly Rect NoEntryArea = new Rect(-2.1f, 2.7f, 4.2f, 2.9f); // 중심 기준이라 스프라이트 반 크기만큼 여유
+
+    /// NoEntryArea 안이면 아래 가장자리로 밀어냄
+    public static Vector2 PushOutOfNoEntry(Vector2 p)
+    {
+        if (NoEntryArea.Contains(p)) p.y = NoEntryArea.yMin;
+        return p;
+    }
+
     public Vector2 RandomPoint()
     {
         var r = PlayRect;
-        return new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax));
+        return PushOutOfNoEntry(new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)));
     }
 
-    void HandleMonsterKilled(GameObject monster, int score) => alive.Remove(monster);
+    void HandleMonsterKilled(GameObject monster, int score)
+    {
+        if (!alive.Remove(monster) || !monster || !monsterDeathEffect) return;
+
+        // 몬스터가 파괴된 뒤에도 처치 위치에서 이펙트가 끝까지 재생되도록 분리한다.
+        var effect = Instantiate(monsterDeathEffect, monster.transform.position, monsterDeathEffect.transform.rotation);
+        if (effect.TryGetComponent<ParticleSystemRenderer>(out var renderer))
+            renderer.sortingOrder = deathEffectSortingOrder;
+    }
 
     // 초파리 번식 등 몬스터가 직접 만든 몬스터도 클리어 조건에 포함
     void HandleExternalSpawn(GameObject monster)
     {
-        if (!IsRunning || monster == null || alive.Contains(monster)) return;
+        if (monster == null || alive.Contains(monster)) return;
+        // 시간 초과 뒤(실패 연출·결과 화면)엔 번식을 막아 벌레 수가 계속 불어나지 않게 함
+        if (!IsRunning) { Destroy(monster); return; }
         alive.Add(monster);
         TotalThisWave++;
         SpawnedCount++;

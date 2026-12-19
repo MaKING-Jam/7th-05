@@ -7,23 +7,13 @@ public enum GameState
     Main,        // 타이틀
     InGame,      // 웨이브 진행 중
     ItemSelect,  // 웨이브 클리어 후 강화 아이템 선택 (시간 제한 없음)
-    Result,      // 게임 오버 → 점수별 엔딩
-}
-
-[Serializable]
-public class EndingTier
-{
-    public string title = "엔딩";
-    [Tooltip("이 점수 이상이면 이 엔딩")]
-    public int minScore;
-    public Sprite image;
-    [TextArea(2, 4)] public string description;
+    Result,      // 게임 오버 → 결과 화면 (점수, 도달 웨이브)
 }
 
 /// <summary>
 /// 게임 전체 흐름 (기획서 기준, 웨이브 무한):
 ///   Main → InGame → (전멸) ItemSelect → InGame(다음 웨이브) → ...
-///   시간 초과 시 몬스터가 남아 있으면 → Result (점수별 엔딩)
+///   시간 초과 시 몬스터가 남아 있으면 → Result (점수·도달 웨이브 표시, 엔딩 없음. 다시하기 RestartGame / 메인 ReturnToMain)
 /// UI 버튼에는 StartGame(), ReturnToMain(), RestartGame() 연결.
 /// </summary>
 [DefaultExecutionOrder(-100)]
@@ -43,14 +33,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] GameObject itemSelectRoot;
     [SerializeField] GameObject resultRoot;
 
-    [Header("엔딩 (점수 낮은 순으로)")]
-    [SerializeField] EndingTier[] endings =
-    {
-        new EndingTier { title = "엔딩 1", minScore = 0 },
-        new EndingTier { title = "엔딩 2", minScore = 3000 },
-        new EndingTier { title = "엔딩 3", minScore = 8000 },
-    };
-
     [Header("흐름")]
     [Tooltip("웨이브 클리어 후 아이템 선택 화면까지 대기 시간")]
     [SerializeField] float clearDelay = 1.0f;
@@ -69,9 +51,27 @@ public class GameManager : MonoBehaviour
     public int WavesCleared { get; private set; }
     public int TotalKills { get; private set; }
     public GameResult LastResult { get; private set; }
-    public EndingTier[] Endings => endings;
+    /// 시간 초과 → 결과 화면까지 (failDelay) 동안 true. 이때는 몬스터 정지, 점수 없음, "시간 초과!" 표시
+    public bool IsTimeUp { get; private set; }
+    /// 연속 타격 수 (기획: 박수로 몬스터를 맞힐 때마다 +1, 박수 실패 시 0, 시간 제한 없음)
+    public int Combo { get; private set; }
+    public float ComboMultiplier => ComboMultiplierFor(Combo);
 
     Coroutine pending;
+    float resultTime; // 결과 화면 들어간 시각 (P2 박수 키 Enter 로 바로 넘어가지 않게)
+    int clapKillScore; // 박수 처리 중 모은 처치 점수 (ClapResolved 때 콤보 배율 적용)
+    Vector2 clapKillPositionSum;
+
+    /// 콤보 1 → 1.0, 2 → 1.2 … 6 이상 → 2.0
+    public static float ComboMultiplierFor(int combo) => Mathf.Min(2f, 1f + 0.2f * Mathf.Max(0, combo - 1));
+
+    /// 동시 처치 보너스 (기획 표: 2마리 +200, 3마리 +400, 4마리 +600, 5마리 이상 +1000. 6마리 이상도 1000)
+    public static int MultiKillBonusFor(int kills)
+    {
+        if (kills < 2) return 0;
+        if (kills >= 5) return 1000;
+        return 200 * (kills - 1);
+    }
 
     void Awake()
     {
@@ -90,6 +90,7 @@ public class GameManager : MonoBehaviour
         GameEvents.WaveFailed += HandleWaveFailed;
         GameEvents.UpgradeChosen += HandleUpgradeChosen;
         GameEvents.Clapped += HandleClapped;
+        GameEvents.ClapResolved += HandleClapResolved;
     }
 
     void OnDisable()
@@ -99,6 +100,7 @@ public class GameManager : MonoBehaviour
         GameEvents.WaveFailed -= HandleWaveFailed;
         GameEvents.UpgradeChosen -= HandleUpgradeChosen;
         GameEvents.Clapped -= HandleClapped;
+        GameEvents.ClapResolved -= HandleClapResolved;
     }
 
     void Start()
@@ -111,6 +113,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         if (!Input.GetKeyDown(startKey)) return;
+        if (State == GameState.Result && Time.unscaledTime - resultTime < 1f) return; // 박수 치던 Enter 로 결과를 건너뛰지 않게
         if (State == GameState.Main) StartGame();
         else if (State == GameState.Result) ReturnToMain();
     }
@@ -124,6 +127,9 @@ public class GameManager : MonoBehaviour
         CurrentWave = 0;
         WavesCleared = 0;
         TotalKills = 0;
+        clapKillScore = 0;
+        clapKillPositionSum = Vector2.zero;
+        SetCombo(0);
         if (playerStats != null) playerStats.ResetAll();
         if (upgradeManager != null) upgradeManager.ResetRun();
         if (itemInventory != null) itemInventory.ResetAll();
@@ -143,7 +149,7 @@ public class GameManager : MonoBehaviour
         SetState(GameState.Main);
     }
 
-    /// 몬스터 기본 점수 × 트로피 배율
+    /// 몬스터 기본 점수 × 점수 배율 (지금 기획엔 배율 아이템 없음 → 1)
     public void AddKillScore(int baseAmount)
     {
         if (baseAmount <= 0) return;
@@ -157,14 +163,13 @@ public class GameManager : MonoBehaviour
         GameEvents.RaiseScoreChanged(Score);
     }
 
-    public int GetEndingIndex(int score)
+    /// 디버그: 아이템 선택 없이 다음 웨이브로 (특수 웨이브 확인용)
+    public void DebugSkipWave()
     {
-        int idx = -1;
-        if (endings == null) return idx;
-        for (int i = 0; i < endings.Length; i++)
-            if (endings[i] != null && score >= endings[i].minScore && (idx < 0 || endings[i].minScore >= endings[idx].minScore))
-                idx = i;
-        return idx;
+        if (State != GameState.InGame && State != GameState.ItemSelect) return;
+        CancelPending();
+        if (upgradeManager != null) upgradeManager.CancelOffer();
+        NextWave();
     }
 
     // ───────── 이벤트 처리 ─────────
@@ -176,9 +181,47 @@ public class GameManager : MonoBehaviour
 
     void HandleMonsterKilled(GameObject monster, int score)
     {
-        if (State != GameState.InGame) return;
+        if (State != GameState.InGame || IsTimeUp) return;
         TotalKills++;
+        // 박수로 처치 → 모았다가 콤보 배율 적용. 폭탄 등 박수 밖 처치 → 배율 없이 바로
+        if (ClapUtility.IsResolving)
+        {
+            clapKillScore += score;
+            if (monster != null) clapKillPositionSum += (Vector2)monster.transform.position;
+            return;
+        }
+
+        int previousScore = Score;
         AddKillScore(score);
+        if (monster != null && Score > previousScore)
+            GameEvents.RaiseKillScoreAwarded(monster.transform.position, Score - previousScore);
+    }
+
+    /// 박수 한 번 처리 끝: 콤보 갱신 → (처치 점수 합 + 동시 처치 보너스) × 콤보 배율 (기획 12/19 점수 공식)
+    void HandleClapResolved(int hits, int kills)
+    {
+        int killScore = clapKillScore;
+        Vector2 positionSum = clapKillPositionSum;
+        clapKillScore = 0;
+        clapKillPositionSum = Vector2.zero;
+        if (State != GameState.InGame || IsTimeUp) return;
+
+        SetCombo(hits > 0 ? Combo + 1 : 0);
+        int sum = killScore + MultiKillBonusFor(kills);
+        if (sum <= 0) return;
+
+        int awarded = Mathf.RoundToInt(sum * PlayerStats.ScoreMultiplier * ComboMultiplier);
+        AddScore(awarded);
+        // 보너스와 반올림을 포함한 한 번의 박수 점수를 처치 지점들의 중심에 표시한다.
+        if (kills > 0 && awarded > 0)
+            GameEvents.RaiseKillScoreAwarded(positionSum / kills, awarded);
+    }
+
+    void SetCombo(int combo)
+    {
+        if (combo == Combo) return;
+        Combo = combo;
+        GameEvents.RaiseComboChanged(Combo, ComboMultiplier);
     }
 
     void HandleWaveCleared(int wave)
@@ -192,6 +235,7 @@ public class GameManager : MonoBehaviour
     void HandleWaveFailed(int wave)
     {
         if (State != GameState.InGame) return;
+        IsTimeUp = true;
         CancelPending();
         pending = StartCoroutine(After(failDelay, EndGame));
     }
@@ -220,22 +264,22 @@ public class GameManager : MonoBehaviour
 
     void EndGame()
     {
-        waveManager.StopWave(true);
-        int ending = GetEndingIndex(Score);
+        waveManager.StopWave(false); // 실패 연출: 벌레는 결과 화면에서도 날아다님 (재시작·메인 갈 때 정리)
         LastResult = new GameResult
         {
             score = Score,
             wavesCleared = WavesCleared,
             totalKills = TotalKills,
-            endingIndex = ending,
-            endingTitle = ending >= 0 ? endings[ending].title : "",
+            waveReached = CurrentWave + 1,
         };
+        resultTime = Time.unscaledTime;
         SetState(GameState.Result);
         GameEvents.RaiseGameOver(LastResult);
     }
 
     void SetState(GameState next)
     {
+        IsTimeUp = false;
         var prev = State;
         State = next;
         ApplyRoots(next);

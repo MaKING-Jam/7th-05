@@ -8,6 +8,7 @@ using UnityEngine;
 public class UpgradeCard : MonoBehaviour
 {
     [SerializeField] SpriteRenderer iconRenderer;
+    [SerializeField] float iconHeight = 2.05f;
     [SerializeField] TMP_Text nameText;
     [SerializeField] TMP_Text descriptionText;
     [SerializeField] TMP_Text stackText;
@@ -19,9 +20,19 @@ public class UpgradeCard : MonoBehaviour
     {
         Index = index;
         Data = data;
-        if (iconRenderer != null && data.icon != null) iconRenderer.sprite = data.icon;
+        if (iconRenderer)
+        {
+            iconRenderer.sprite = data.icon;
+            if (data.icon)
+            {
+                float scale = iconHeight / data.icon.bounds.size.y;
+                iconRenderer.transform.localScale = new Vector3(scale, scale, 1f);
+            }
+        }
         if (nameText != null) nameText.text = data.displayName;
-        if (descriptionText != null) descriptionText.text = data.description;
-        if (stackText != null) stackText.text = $"{currentStacks}/{data.maxStacks}";
+        if (descriptionText) descriptionText.text = string.IsNullOrEmpty(data.cardSummary) ? data.description : data.cardSummary;
+        if (stackText) stackText.text = data.kind == UpgradeKind.Stat
+            ? $"{currentStacks}단계 → {currentStacks + 1}단계"
+            : $"다음 박수에 {data.charges}회";
     }
 }

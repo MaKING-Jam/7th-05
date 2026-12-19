@@ -1,0 +1,8 @@
+효과음 출처
+- 합성(Synth): 직접 만듦 (Tools/sfx_gen.py)
+- Kenney: kenney.nl Impact Sounds, Interface Sounds (CC0)
+- Mixkit: mixkit.co Sound Effects Free License (무료, 게임·상업용 가능, 출처 표기 불필요)
+  1491 Arrow whoosh, 2141 Punch through air, 1109 Select click, 866 Fairy arcade sparkle,
+  216 Arcade game jump coin, 212 Retro game notification, 269 Quick win video game notification,
+  472 Slow sad trombone fail, 2155 Impact of a strong punch, 1681 Laser weapon shot,
+  1490 Fast whoosh transition, 2350 Magic sparkle whoosh
