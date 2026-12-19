@@ -20,7 +20,7 @@ public class BigFruitFly : MonsterBase
 
         base.Awake();
 
-        transform.localScale = Vector3.one * 3f;
+        // [김유나] 크기는 프리팹 스케일로 (여기서 3배로 덮어쓰면 화면보다 커짐)
 
 
         SpawnInitialFlies();

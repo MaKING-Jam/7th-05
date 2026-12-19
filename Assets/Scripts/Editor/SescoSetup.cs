@@ -215,13 +215,30 @@ public static class SescoSetup
         {
             bool found = false;
             for (int i = 0; i < mp.arraySize; i++)
-                if (mp.GetArrayElementAtIndex(i).FindPropertyRelative("type").intValue == (int)type) { found = true; break; }
+            {
+                var entry = mp.GetArrayElementAtIndex(i);
+                if (entry.FindPropertyRelative("type").intValue != (int)type) continue;
+                found = true;
+                // 임시 몬스터가 연결돼 있으면 진짜 몬스터로 교체
+                var prefabProp = entry.FindPropertyRelative("prefab");
+                var real = RealMonsterPrefab(type);
+                if (real != null && (prefabProp.objectReferenceValue == null || prefabProp.objectReferenceValue.name.StartsWith("Placeholder_")))
+                    prefabProp.objectReferenceValue = real;
+                break;
+            }
             if (found) continue;
             mp.arraySize++;
             var e = mp.GetArrayElementAtIndex(mp.arraySize - 1);
             e.FindPropertyRelative("type").intValue = (int)type;
-            e.FindPropertyRelative("prefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Placeholder_{type}.prefab");
+            e.FindPropertyRelative("prefab").objectReferenceValue = RealMonsterPrefab(type) ?? AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Placeholder_{type}.prefab");
         }
+    }
+
+    /// 혜민 몬스터 프리팹 (Assets/Prefabs/Monsters). 없으면 null
+    static GameObject RealMonsterPrefab(MonsterType type)
+    {
+        string name = type == MonsterType.GiantFruitFly ? "BigFruitFly" : type == MonsterType.GiantWasp ? "BigWasp" : type.ToString();
+        return AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Monsters/{name}.prefab");
     }
 
     /// 강화 아이템 풀은 Assets/Data/Upgrades 폴더 기준으로 매번 다시 채움 (새 아이템 추가, 지워진 아이템 정리)
