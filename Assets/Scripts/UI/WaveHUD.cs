@@ -14,6 +14,11 @@ public sealed class WaveHUD : MonoBehaviour
 
     private int displayedSeconds = -1;
 
+    private void Awake()
+    {
+        gameObject.AddComponent<MaxEffectPopup>();
+    }
+
     private void OnEnable()
     {
         GameEvents.StateChanged += OnStateChanged;

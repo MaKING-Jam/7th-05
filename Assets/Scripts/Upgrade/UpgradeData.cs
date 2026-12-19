@@ -35,6 +35,11 @@ public class UpgradeData : ScriptableObject
     [Tooltip("추가 능력치 효과 (왕장갑: 반경 + 거리 + 손 크기)")]
     public StatEffect[] extraEffects;
 
+    [Header("최대 강화 획득 팝업")]
+    public string maxEffectTitle;
+    [TextArea(2, 4)] public string maxEffectDescription;
+    public AudioClip maxEffectSound;
+
     [Header("오브젝트 생성형")]
     public ConsumableType consumable;
     [Tooltip("한 번 고를 때 생성되는 개수")]
