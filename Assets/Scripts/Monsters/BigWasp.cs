@@ -17,8 +17,7 @@ public class BigWasp : MonsterBase
     [SerializeField] private int initialWaspCount = 3;
     [SerializeField] private Wasp waspPrefab;
 
-    private enum AttackState 
-
+    private enum AttackState
     {
         Normal,
         Warning,
@@ -55,8 +54,6 @@ public class BigWasp : MonsterBase
         {
             originalColor = spriteRenderer.color;
         }
-
-        // [김유나] 크기는 프리팹 스케일로 (여기서 3배로 덮어쓰면 화면보다 커짐)
 
         SpawnInitialWasps();
     }
@@ -109,7 +106,6 @@ public class BigWasp : MonsterBase
     {
         if (attackState == AttackState.Warning)
         {
-            // 공격 예고 중 이동 정지
             return;
         }
 
