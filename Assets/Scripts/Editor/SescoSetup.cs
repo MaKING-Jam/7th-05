@@ -336,24 +336,27 @@ public static class SescoSetup
         so.FindProperty("p2").objectReferenceValue = p2.GetComponent<PlayerController>();
         so.ApplyModifiedProperties();
 
-        // 혜민 모기 프리팹을 웨이브에 연결 (나머지 종류는 임시 몬스터 유지)
+        // 혜민 몬스터 프리팹(Prefabs/Monsters/<종류>.prefab)을 웨이브에 연결. 없는 종류는 임시 몬스터 유지
         var wm = Object.FindObjectOfType<WaveManager>();
-        var mosquito = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Monsters/Mosquito.prefab");
-        if (wm != null && mosquito != null)
+        int linked = 0;
+        if (wm != null)
         {
             var wso = new SerializedObject(wm);
             var mp = wso.FindProperty("monsterPrefabs");
             for (int i = 0; i < mp.arraySize; i++)
             {
                 var e = mp.GetArrayElementAtIndex(i);
-                if (e.FindPropertyRelative("type").intValue == (int)MonsterType.Mosquito)
-                    e.FindPropertyRelative("prefab").objectReferenceValue = mosquito;
+                var type = (MonsterType)e.FindPropertyRelative("type").intValue;
+                var real = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/Monsters/{type}.prefab");
+                if (real == null) continue;
+                e.FindPropertyRelative("prefab").objectReferenceValue = real;
+                linked++;
             }
             wso.ApplyModifiedProperties();
         }
 
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
-        Debug.Log("[Sesco] 팀원 작업 연결 완료: P1/P2/ClapSystem 배치, 모기 = Prefabs/Monsters/Mosquito. Ctrl+S 로 저장하세요.");
+        Debug.Log($"[Sesco] 팀원 작업 연결 완료: P1/P2/ClapSystem 배치, 진짜 몬스터 프리팹 {linked}종 연결. Ctrl+S 로 저장하세요.");
     }
 
     static GameObject PlacePrefab(string path, string name, Vector3 pos)
