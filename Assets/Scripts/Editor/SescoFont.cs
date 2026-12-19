@@ -51,11 +51,11 @@ public static class SescoFont
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(settings);
 
-        // 열린 씬에서 영문 기본 폰트(LiberationSans)를 쓰던 글자를 카페24로
+        // 열린 씬에서 영문 기본 폰트(LiberationSans)와 노토(강화 카드)를 쓰던 글자를 카페24로
         int changed = 0;
         foreach (var t in Object.FindObjectsOfType<TMP_Text>(true))
         {
-            if (t.font == null || !t.font.name.StartsWith("LiberationSans")) continue;
+            if (t.font == null || t.font == fa || !(t.font.name.StartsWith("LiberationSans") || t.font == fallback)) continue; // 강화 카드(노토)도 피그마대로 카페24
             Undo.RecordObject(t, "Korean font");
             t.font = fa;
             t.fontSharedMaterial = fa.material;
