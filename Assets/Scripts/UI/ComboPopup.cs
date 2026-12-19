@@ -5,6 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(TextMeshProUGUI))]
 public sealed class ComboPopup : MonoBehaviour
 {
+    public static int DisplayCount(int combo) => Mathf.Max(0, combo - 1);
+
     [SerializeField] Camera worldCamera;
     [SerializeField] float verticalOffset = -85f;
     int pendingCombo;
@@ -50,7 +52,7 @@ public sealed class ComboPopup : MonoBehaviour
     {
         int combo = pendingCombo;
         pendingCombo = 0;
-        if (!success || combo <= 0 || !worldCamera) return;
+        if (!success || combo < 2 || !worldCamera) return;
 
         var rect = label.rectTransform;
         var canvas = (RectTransform)rect.parent;
@@ -62,7 +64,8 @@ public sealed class ComboPopup : MonoBehaviour
         point = point - canvas.rect.center + Vector2.up * verticalOffset;
         rect.anchoredPosition = Vector2.Min(limit, Vector2.Max(-limit, point));
 
-        label.text = $"{combo} Combo!";
+        string suffix = combo >= 5 ? "!!!" : combo == 4 ? "!!" : "!";
+        label.text = $"{DisplayCount(combo)}Combo{suffix}";
         label.enabled = true;
         StartCoroutine(Animate());
     }
