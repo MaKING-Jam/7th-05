@@ -13,9 +13,17 @@ public sealed class WaveHUD : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float maxWarningAlpha = 0.35f;
 
     private int displayedSeconds = -1;
+    private bool inGame;
 
     private void Awake()
     {
+        if (!timeWarning && transform.parent)
+        {
+            var warning = transform.parent.Find("TimeWarning");
+            if (warning) timeWarning = warning.GetComponent<Image>();
+        }
+        if (!timeWarning)
+            Debug.LogWarning("[WaveHUD] Time Warning에 연결할 Image를 찾지 못했습니다.", this);
         gameObject.AddComponent<MaxEffectPopup>();
     }
 
@@ -53,7 +61,8 @@ public sealed class WaveHUD : MonoBehaviour
 
     private void SetVisible(bool visible)
     {
-        panel.SetActive(visible);
+        inGame = visible;
+        if (panel) panel.SetActive(visible);
         scoreText.gameObject.SetActive(visible);
         if (timeWarning) timeWarning.enabled = false;
         displayedSeconds = -1;
@@ -73,13 +82,15 @@ public sealed class WaveHUD : MonoBehaviour
     {
         // 마지막 1초가 끝나기 전까지 00:00이 표시되지 않도록 올림한다.
         int seconds = Mathf.Max(0, Mathf.CeilToInt(remaining));
-        if (displayedSeconds == seconds) return;
+        if (displayedSeconds != seconds)
+        {
+            displayedSeconds = seconds;
+            timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
+        }
 
-        displayedSeconds = seconds;
-        timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
-
+        // 패널 표시 여부와 관계없이 매 타이머 이벤트에서 경고 상태를 동기화한다.
         if (!timeWarning) return;
-        timeWarning.enabled = panel.activeSelf && seconds <= warningSeconds;
+        timeWarning.enabled = inGame && warningSeconds > 0 && seconds <= warningSeconds;
         if (!timeWarning.enabled) return;
 
         // 10초부터 한 단계씩 올리고 마지막 1초 동안 최대 농도를 유지한다.
