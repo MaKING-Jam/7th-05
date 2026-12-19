@@ -518,16 +518,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: def64bfa821c39542a94c0fa0a00c94b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  trapRadius: 3
-  trapPullSpeed: 1.5
-  trapDuration: 5
+  trapRadiusPx: 450
+  trapPullSpeedPx: 150
+  trapDurationSec: 8
   trapVisualPrefab: {fileID: 0}
-  webRadius: 1.5
-  webDuration: 5
+  webRadiusPx: 300
+  webDurationSec: 8
   webVisualPrefab: {fileID: 0}
-  bombRadius: 2
-  bombDelay: 2
-  bombDamage: 1
+  bombRadiusPx: 350
+  bombDelaySec: 2
+  bombDamage2: 2
   bombVisualPrefab: {fileID: 0}
   debugKeys: 1
 --- !u!114 &945158025
@@ -576,13 +576,13 @@ MonoBehaviour:
   - type: 0
     prefab: {fileID: 8069291669672121487, guid: 515a11c051534104091b9f2b671f1672, type: 3}
   - type: 1
-    prefab: {fileID: 6416920160736549127, guid: 78b96b6ea9b439e4d9e7ae32d08d55b2, type: 3}
+    prefab: {fileID: 880043338241604125, guid: 61e5385dfcd89e446a36b956b2ad3052, type: 3}
   - type: 2
-    prefab: {fileID: 2159460981790307737, guid: 6fdd8a3ec625b1244be760a5553209a7, type: 3}
+    prefab: {fileID: 4825029765504130164, guid: 44ac4ccefbef7fb468618da33ab67842, type: 3}
   - type: 3
-    prefab: {fileID: 1187555269589065941, guid: 90a1995c46f212244b92c9250f37f43c, type: 3}
+    prefab: {fileID: 6471082785912786070, guid: 675faf032c6989246b3d7bc27323f411, type: 3}
   - type: 4
-    prefab: {fileID: 3295888027533264064, guid: 0b3d4589a06a0df4d9ad23b3d80992e2, type: 3}
+    prefab: {fileID: 4328103237323561204, guid: f0e606967d2cd924bb1fdf7bd0fad16e, type: 3}
   defaultMonsterPrefab: {fileID: 7575891626307603139, guid: 6d3360bc01de40649ab5fddeacb43f41, type: 3}
   playArea: {fileID: 588624124}
   fallbackPlayRect:
@@ -633,19 +633,6 @@ MonoBehaviour:
   inGameRoot: {fileID: 1632973952}
   itemSelectRoot: {fileID: 234989854}
   resultRoot: {fileID: 1999968162}
-  endings:
-  - title: "\uC5D4\uB529 1"
-    minScore: 0
-    image: {fileID: 0}
-    description: 
-  - title: "\uC5D4\uB529 2"
-    minScore: 3000
-    image: {fileID: 0}
-    description: 
-  - title: "\uC5D4\uB529 3"
-    minScore: 8000
-    image: {fileID: 0}
-    description: 
   clearDelay: 1
   failDelay: 1.5
   startByClap: 1
