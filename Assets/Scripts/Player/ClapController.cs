@@ -131,6 +131,7 @@ public class ClapController : MonoBehaviour
         // 스턴(말벌) 중인 손은 박수 불가
         var hand = player.GetComponent<PlayerController>();
         if (hand != null && hand.IsStunned) return;
+        if (TempRankingGUI.IsTyping) return; // [김유나] 이름 입력 중엔 박수 안 나감
 
         switch (currentState)
         {

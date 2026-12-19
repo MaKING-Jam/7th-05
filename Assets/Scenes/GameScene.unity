@@ -2833,7 +2833,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   baseClapCooldown: 1
-  baseClapRange: 0.5
+  baseClapRange: 0.35
   baseTimingWindow: 0.3
   baseHandSpeed: 5
   baseScoreMultiplier: 1

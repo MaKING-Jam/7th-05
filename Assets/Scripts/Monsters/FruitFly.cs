@@ -11,11 +11,6 @@ public class FruitFly : MonsterBase
 
     protected override void Awake()
     {
-        maxHealth = 1;
-        moveSpeed = 1.5f;
-        scoreValue = 100;
-        directionChangeInterval = 1f;
-
         base.Awake();
     }
 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: "\uC6B0\uC815 \uD314\uCC0C"
   description: "\uB3D9\uC2DC \uC785\uB825 \uD5C8\uC6A9 \uC2DC\uAC04 +0.05\uCD08\n\uCD5C\uB300:
-    3\uBC88\uC9F8 \uBC15\uC218\uB9C8\uB2E4 \uC2ED\uC790 \uB808\uC774\uC800"
+    5\uBC88\uC9F8 \uBC15\uC218\uB9C8\uB2E4 \uC2ED\uC790 \uB808\uC774\uC800"
   cardSummary: "박수 타이밍 보정 ↑"
   icon: {fileID: 21300000, guid: 48b3b7663d08516439bb9dffb76446cc, type: 3}
   kind: 0
@@ -23,7 +23,7 @@ MonoBehaviour:
   value: 0.05
   extraEffects: []
   maxEffectTitle: "[천하무적우정합체 초강력빔]"
-  maxEffectDescription: "박수 3회마다 두 손 사이에서 십자 레이저를 발사해 피해 1을 줍니다."
+  maxEffectDescription: "박수 5회마다 두 손 사이에서 십자 레이저를 발사해 피해 1을 줍니다."
   maxEffectSound: {fileID: 0}
   consumable: 0
   charges: 1

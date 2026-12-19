@@ -76,7 +76,7 @@ public class PlayerController : MonoBehaviour, IHand
             if (!IsStunned) EndStun();
         }
         transform.localScale = baseScale * PlayerStats.HandScale * MaxLevelEffects.HandScaleMultiplier;
-        if (IsStunned || IsMovementLocked) return;
+        if (IsStunned || IsMovementLocked || TempRankingGUI.IsTyping) return; // [김유나] 이름 입력 중엔 손 안 움직임
         Move();
     }
 

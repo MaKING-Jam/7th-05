@@ -13,12 +13,10 @@ public class BigFruitFly : MonsterBase
 
     protected override void Awake()
     {
-        maxHealth = 4;
-        moveSpeed = 1.5f;
-        scoreValue = 600;
-        directionChangeInterval = 1.5f;
-
         base.Awake();
+
+        // [김유나] 머리 위 체력바
+        if (GetComponent<BossHealthBar>() == null) gameObject.AddComponent<BossHealthBar>();
 
         SpawnInitialFlies();
     }

@@ -6,7 +6,10 @@ using UnityEngine.UI;
 
 public sealed class MaxEffectPopup : MonoBehaviour
 {
-    const float Duration = 2f;
+    // [김유나] 3차 피드백: 잘 안 보임 → 더 오래 + 화려하게
+    const float HoldTime = 2.6f;  // 또렷하게 보이는 시간
+    const float FadeTime = 0.5f;
+    const float PopTime = 0.25f;  // 처음에 크게 튀어나오는 시간
     readonly Queue<UpgradeData> pending = new();
     CanvasGroup group;
     TextMeshProUGUI title;
@@ -63,7 +66,7 @@ public sealed class MaxEffectPopup : MonoBehaviour
         group.interactable = false;
         var background = go.AddComponent<Image>();
         background.raycastTarget = false;
-        background.color = new Color(0f, 0f, 0f, .3f);
+        background.color = new Color(0f, 0f, 0f, .55f);
         var rect = background.rectTransform;
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
@@ -73,7 +76,18 @@ public sealed class MaxEffectPopup : MonoBehaviour
         var font = card ? card.GetComponentInChildren<TMP_Text>(true)?.font : null;
         title = CreateText("Title", font, 200f, .24f, .76f);
         title.fontStyle = FontStyles.Bold;
+        // 노랑 → 주황 그라데이션 + 굵은 테두리
+        title.color = Color.white; // 그라데이션은 color 에 곱해짐
+        title.enableVertexGradient = true;
+        title.colorGradient = new VertexGradient(
+            new Color(1f, .97f, .35f), new Color(1f, .97f, .35f),
+            new Color(1f, .45f, .1f), new Color(1f, .3f, .35f));
+        title.outlineWidth = .25f;
+        title.outlineColor = new Color32(60, 10, 0, 255);
         description = CreateText("Description", font, 64f, .02f, .24f);
+        description.color = Color.white;
+        description.outlineWidth = .2f;
+        description.outlineColor = new Color32(0, 0, 0, 255);
         sound = gameObject.AddComponent<AudioSource>();
         sound.playOnAwake = false;
         sound.spatialBlend = 0f;
@@ -109,11 +123,17 @@ public sealed class MaxEffectPopup : MonoBehaviour
             if (upgrade.maxEffectSound) sound.PlayOneShot(upgrade.maxEffectSound);
 
             float start = Time.unscaledTime;
-            while (Time.unscaledTime - start < Duration)
+            float total = HoldTime + FadeTime;
+            while (Time.unscaledTime - start < total)
             {
-                group.alpha = 1f - (Time.unscaledTime - start) / Duration;
+                float t = Time.unscaledTime - start;
+                group.alpha = t < HoldTime ? 1f : 1f - (t - HoldTime) / FadeTime;
+                // 튀어나오기 (1.6배 → 1배) + 살짝 숨쉬기
+                float pop = t < PopTime ? Mathf.Lerp(1.6f, 1f, 1f - (1f - t / PopTime) * (1f - t / PopTime)) : 1f + Mathf.Sin(t * 8f) * .03f;
+                title.rectTransform.localScale = Vector3.one * pop;
                 yield return null;
             }
+            title.rectTransform.localScale = Vector3.one;
         }
         group.gameObject.SetActive(false);
         playback = null;
