@@ -9,6 +9,8 @@ internal sealed class ShakeSettings
     [Min(0)] public float amplitude = 0.025f;
     [Tooltip("초당 떨림 횟수 (Hz)")]
     [Min(0)] public float frequency = 12f;
+    [Tooltip("두 손이 떨리는 동안 두 PalmPoint의 중점에서 재생하는 이펙트")]
+    public ParticleSystem chargeEffect;
 }
 
 public sealed class ClapAnimation : MonoBehaviour
@@ -77,6 +79,7 @@ public sealed class ClapAnimation : MonoBehaviour
 
     private HandMotion first;
     private HandMotion second;
+    private ParticleSystem chargeEffect;
     private bool firstIsLeft = true;
     public bool IsClapping { get; private set; }
 
@@ -92,12 +95,30 @@ public sealed class ClapAnimation : MonoBehaviour
         if (!Mathf.Approximately(difference, 0f)) firstIsLeft = difference < 0f;
     }
 
-    public void UpdatePrepare(bool nearby)
+    public void UpdatePrepare(bool nearby, Vector2 center)
     {
         if (IsClapping || !isActiveAndEnabled) return;
         UpdateSides();
         first.Pose.UpdatePose(nearby, firstIsLeft);
         second.Pose.UpdatePose(nearby, !firstIsLeft);
+
+        if (!first.Pose.IsShaking || !second.Pose.IsShaking || !shakeSettings.chargeEffect)
+        {
+            StopCharge();
+            return;
+        }
+
+        if (!chargeEffect)
+            chargeEffect = Instantiate(shakeSettings.chargeEffect, transform, false);
+
+        chargeEffect.transform.position = center;
+        if (!chargeEffect.isPlaying) chargeEffect.Play(true);
+    }
+
+    private void StopCharge()
+    {
+        if (chargeEffect && !chargeEffect.isStopped)
+            chargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 
     public void PlayClap(Vector2 center, Action<Vector2> onContact)
@@ -105,6 +126,7 @@ public sealed class ClapAnimation : MonoBehaviour
         if (IsClapping || !isActiveAndEnabled) return;
         UpdateSides();
         IsClapping = true;
+        StopCharge();
         first.Begin(center, firstIsLeft, contactPoint);
         second.Begin(center, !firstIsLeft, contactPoint);
         StartCoroutine(ClapRoutine(center, onContact));
@@ -166,6 +188,7 @@ public sealed class ClapAnimation : MonoBehaviour
 
     public void Cancel()
     {
+        StopCharge();
         StopAllCoroutines();
         Restore();
     }

@@ -18,6 +18,8 @@ internal sealed class ClapAnimator
     private readonly Vector3 originalOffset;
     private float shakePhase;
 
+    public bool IsShaking { get; private set; }
+
     public ClapAnimator(Animator animator, ShakeSettings shake)
     {
         this.animator = animator;
@@ -42,6 +44,7 @@ internal sealed class ClapAnimator
             return;
         }
 
+        IsShaking = true;
         shakePhase = Mathf.Repeat(shakePhase + Time.deltaTime * shake.frequency, 1f);
         float x = Mathf.Sin(shakePhase * 2f * Mathf.PI) * shake.amplitude;
         visual.transform.localPosition = originalOffset + Vector3.right * (isLeft ? x : -x);
@@ -49,6 +52,7 @@ internal sealed class ClapAnimator
 
     private void StopShake()
     {
+        IsShaking = false;
         shakePhase = 0f;
         visual.transform.localPosition = originalOffset;
     }

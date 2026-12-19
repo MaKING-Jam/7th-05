@@ -62,7 +62,7 @@ public class ClapController : MonoBehaviour
     {
         // 실패한 박수의 쿨타임 동안에는 가까이 있어도 준비 자세로 돌아가지 않는다.
         bool holdIdle = currentState == ClapState.Cooldown && failedClap;
-        clapAnimation.UpdatePrepare(!holdIdle && IsWithinClapDistance());
+        clapAnimation.UpdatePrepare(!holdIdle && IsWithinClapDistance(), GetClapCenter());
     }
 
     private void Update()
