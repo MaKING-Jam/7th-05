@@ -20,7 +20,7 @@ public class BigFruitFly : MonsterBase
 
         base.Awake();
 
-        transform.localScale = Vector3.one * 3f;
+        transform.localScale *= 3f;
 
         SpawnInitialFlies();
     }
@@ -107,9 +107,6 @@ public class BigFruitFly : MonsterBase
                     spawnPosition,
                     Quaternion.identity
                 );
-
-                // 별도 초기화하지 않음
-                // 일반 초파리와 동일하게 100점, 한 번 번식 가능
 
                 GameEvents.RaiseMonsterSpawned(child.gameObject);
             }
