@@ -128,7 +128,7 @@ public class ItemInventory : MonoBehaviour
                 web.Init(webRadius, webDuration);
                 break;
             case ConsumableType.Bomb:
-                var bomb = Create<BombEffect>("Bomb", position, bombVisualPrefab, bombRadius);
+                var bomb = Create<BombEffect>("Bomb", position, bombVisualPrefab);
                 bomb.Init(bombRadius, bombDelay, bombDamage, bombExplosionPrefab);
                 break;
         }

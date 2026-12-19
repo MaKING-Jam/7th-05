@@ -31,6 +31,4 @@ public class BombEffect : FieldEffect
         SfxManager.Play("bomb_explode");
         Destroy(gameObject);
     }
-
-    protected override Color CircleColor => new Color(1f, 0.3f, 0.3f);
 }
