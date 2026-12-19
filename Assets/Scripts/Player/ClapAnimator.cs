@@ -1,61 +1,50 @@
 using UnityEngine;
 
-// 한 손의 자세와 박수 전후 위치를 관리한다.
+// 개별 손의 시각적 표현만 담당한다. 전환 조건과 시점은 Player.controller에서 관리한다.
 internal sealed class ClapAnimator
 {
-    private static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
-    private static readonly int PrepareLeft = Animator.StringToHash("Base Layer.PrepareLeft");
-    private static readonly int PrepareRight = Animator.StringToHash("Base Layer.PrepareRight");
-    private static readonly int ClapLeft = Animator.StringToHash("Base Layer.ClapLeft");
-    private static readonly int ClapRight = Animator.StringToHash("Base Layer.ClapRight");
+    private const int BaseLayer = 0;
+    private static readonly int Preparing = Animator.StringToHash("IsPreparing");
+    private static readonly int Left = Animator.StringToHash("IsLeft");
+    private static readonly int Clapping = Animator.StringToHash("IsClapping");
+    private static readonly int ShakeTag = Animator.StringToHash("Shake");
 
-    private readonly PlayerController player;
     private readonly Animator animator;
     private readonly SpriteRenderer visual;
+    private readonly ShakeSettings shake;
     private readonly Sprite originalSprite;
+    private readonly bool originalFlipX;
     private readonly Vector3 originalScale;
     private readonly Vector3 originalOffset;
-    private int state = Idle;
     private float shakePhase;
-    private Vector3 start;
-    private Vector3 target;
 
-    public Vector2 Palm => player.PalmPointPosition;
-
-    public ClapAnimator(PlayerController player)
+    public ClapAnimator(Animator animator, ShakeSettings shake)
     {
-        this.player = player;
-        animator = player.Animator;
+        this.animator = animator;
+        this.shake = shake;
         visual = animator.GetComponent<SpriteRenderer>();
         originalSprite = visual.sprite;
+        originalFlipX = visual.flipX;
         originalScale = visual.transform.localScale;
         originalOffset = visual.transform.localPosition;
     }
 
-    public void Prepare(bool nearby, bool left, float transition, float amplitude, float frequency)
+    public void UpdatePose(bool preparing, bool isLeft)
     {
-        int next = !nearby ? Idle : left ? PrepareLeft : PrepareRight;
-        if (state != next)
-        {
-            StopShake();
-            state = next;
-            animator.CrossFadeInFixedTime(next, transition, 0, 0f);
-            return;
-        }
+        animator.SetBool(Left, isLeft);
+        animator.SetBool(Preparing, preparing);
 
-        if (!nearby) return;
-        var clip = animator.GetCurrentAnimatorStateInfo(0);
-        if (animator.IsInTransition(0) || clip.fullPathHash != next ||
-            clip.normalizedTime < 1f || amplitude <= 0f || frequency <= 0f)
+        if (!preparing || shake.amplitude <= 0f || shake.frequency <= 0f ||
+            animator.IsInTransition(BaseLayer) ||
+            animator.GetCurrentAnimatorStateInfo(BaseLayer).tagHash != ShakeTag)
         {
             StopShake();
             return;
         }
 
-        // 판정 좌표는 유지하고 양손의 Visual만 반대 방향으로 흔든다.
-        shakePhase = Mathf.Repeat(shakePhase + Time.deltaTime * frequency, 1f);
-        float x = Mathf.Sin(shakePhase * 2f * Mathf.PI) * amplitude;
-        visual.transform.localPosition = originalOffset + Vector3.right * (left ? x : -x);
+        shakePhase = Mathf.Repeat(shakePhase + Time.deltaTime * shake.frequency, 1f);
+        float x = Mathf.Sin(shakePhase * 2f * Mathf.PI) * shake.amplitude;
+        visual.transform.localPosition = originalOffset + Vector3.right * (isLeft ? x : -x);
     }
 
     private void StopShake()
@@ -64,48 +53,41 @@ internal sealed class ClapAnimator
         visual.transform.localPosition = originalOffset;
     }
 
-    public void Begin(Vector2 center, bool left, Vector2 contactPoint)
+    public void ShowClap(bool isLeft, Vector2 palmPosition, Vector2 contactPoint)
     {
         StopShake();
-        player.SetMovementLocked(true);
-        start = player.transform.position;
-        target = start + (Vector3)(center - Palm);
-        state = left ? ClapLeft : ClapRight;
-        animator.Play(state, 0, 0f);
+        animator.SetBool(Left, isLeft);
+        animator.SetBool(Preparing, false);
+        animator.SetBool(Clapping, true);
+        // 새 스프라이트와 반전 방향을 이번 프레임의 정렬 계산에 사용한다.
         animator.Update(0f);
+        AlignClapSprite(palmPosition, contactPoint);
+    }
 
-        // 원본 이미지의 높이를 유지하고, 반전 전 이미지의 접촉점을 PalmPoint에 맞춘다.
+    private void AlignClapSprite(Vector2 palmPosition, Vector2 contactPoint)
+    {
         Sprite sprite = visual.sprite;
-        float height = originalSprite.rect.height / originalSprite.pixelsPerUnit;
-        visual.transform.localScale = originalScale * (height * sprite.pixelsPerUnit / sprite.rect.height);
+        float originalHeight = originalSprite.rect.height / originalSprite.pixelsPerUnit;
+        float clapHeight = sprite.rect.height / sprite.pixelsPerUnit;
+        visual.transform.localScale = originalScale * (originalHeight / clapHeight);
+
         Vector2 offset = (Vector2.Scale(sprite.rect.size, contactPoint) - sprite.pivot) / sprite.pixelsPerUnit;
         if (visual.flipX) offset.x = -offset.x;
-        Vector3 point = visual.transform.TransformPoint(offset);
-        visual.transform.position += (Vector3)(Palm - (Vector2)point);
+        Vector2 worldContact = visual.transform.TransformPoint(offset);
+        visual.transform.position += (Vector3)(palmPosition - worldContact);
     }
 
-    public void Move(float progress)
+    public void RestorePose()
     {
-        player.transform.position = Vector3.Lerp(start, target, progress);
-    }
-
-    public void Reset(bool wasClapping)
-    {
-        if (!player) return;
-        if (wasClapping)
-        {
-            player.transform.position = start;
-            player.SetMovementLocked(false);
-        }
-
-        state = Idle;
+        if (!visual) return;
         if (animator.isActiveAndEnabled)
         {
-            animator.Play(Idle, 0, 0f);
+            animator.SetBool(Preparing, false);
+            animator.SetBool(Clapping, false);
             animator.Update(0f);
         }
         visual.sprite = originalSprite;
-        visual.flipX = false;
+        visual.flipX = originalFlipX;
         visual.transform.localScale = originalScale;
         StopShake();
     }

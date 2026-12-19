@@ -65,9 +65,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83efb6604e65cca44aaea1456b7a1f63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  transitionDuration: 0.1
-  shakeAmplitude: 0.025
-  shakeFrequency: 12
+  shakeSettings:
+    amplitude: 0.025
+    frequency: 12
   contactEffect: {fileID: 9186446616439801708, guid: d01f303e02fe09645af2c817605837f2, type: 3}
   effectSpeed: 3
   effectSortingOrder: 1

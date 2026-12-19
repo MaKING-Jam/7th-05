@@ -2,16 +2,18 @@ using System;
 using System.Collections;
 using UnityEngine;
 
+[Serializable]
+internal sealed class ShakeSettings
+{
+    [Tooltip("준비 회전 완료 후 좌우 최대 이동량 (로컬 유닛). 0이면 떨림 해제")]
+    [Min(0)] public float amplitude = 0.025f;
+    [Tooltip("초당 떨림 횟수 (Hz)")]
+    [Min(0)] public float frequency = 12f;
+}
+
 public sealed class ClapAnimation : MonoBehaviour
 {
-    [Header("Prepare")]
-    [SerializeField, Min(0)] private float transitionDuration = 0.1f;
-
-    [Header("Prepare Shake")]
-    [Tooltip("준비 회전 완료 후 좌우 최대 이동량 (로컬 유닛). 0이면 떨림 해제")]
-    [SerializeField, Min(0)] private float shakeAmplitude = 0.025f;
-    [Tooltip("초당 떨림 횟수 (Hz)")]
-    [SerializeField, Min(0)] private float shakeFrequency = 12f;
+    [SerializeField] private ShakeSettings shakeSettings = new ShakeSettings();
 
     [Header("Clap")]
     [SerializeField, Min(0.01f)] private float clapDuration = 0.1f;
@@ -31,15 +33,57 @@ public sealed class ClapAnimation : MonoBehaviour
     [SerializeField] private AnimationCurve returnCurve = new AnimationCurve(
         new Keyframe(0, 0, 2, 2), new Keyframe(1, 1, 0, 0));
 
-    private ClapAnimator first;
-    private ClapAnimator second;
+    private sealed class HandMotion
+    {
+        private readonly PlayerController player;
+        private Vector3 start;
+        private Vector3 target;
+        private bool wasLocked;
+
+        public ClapAnimator Pose { get; }
+        public Vector2 Palm => player.PalmPointPosition;
+
+        public HandMotion(PlayerController player, ShakeSettings shake)
+        {
+            this.player = player;
+            Pose = new ClapAnimator(player.Animator, shake);
+        }
+
+        public void Begin(Vector2 center, bool isLeft, Vector2 contactPoint)
+        {
+            wasLocked = player.IsMovementLocked;
+            player.SetMovementLocked(true);
+            start = player.transform.position;
+            target = start + (Vector3)(center - Palm);
+            Pose.ShowClap(isLeft, Palm, contactPoint);
+        }
+
+        public void Move(float progress)
+        {
+            player.transform.position = Vector3.Lerp(start, target, progress);
+        }
+
+        public void Restore(bool wasClapping)
+        {
+            if (!player) return;
+            if (wasClapping)
+            {
+                player.transform.position = start;
+                player.SetMovementLocked(wasLocked);
+            }
+            Pose.RestorePose();
+        }
+    }
+
+    private HandMotion first;
+    private HandMotion second;
     private bool firstIsLeft = true;
     public bool IsClapping { get; private set; }
 
     public void Initialize(PlayerController p1, PlayerController p2)
     {
-        first = new ClapAnimator(p1);
-        second = new ClapAnimator(p2);
+        first = new HandMotion(p1, shakeSettings);
+        second = new HandMotion(p2, shakeSettings);
     }
 
     private void UpdateSides()
@@ -52,8 +96,8 @@ public sealed class ClapAnimation : MonoBehaviour
     {
         if (IsClapping || !isActiveAndEnabled) return;
         UpdateSides();
-        first.Prepare(nearby, firstIsLeft, transitionDuration, shakeAmplitude, shakeFrequency);
-        second.Prepare(nearby, !firstIsLeft, transitionDuration, shakeAmplitude, shakeFrequency);
+        first.Pose.UpdatePose(nearby, firstIsLeft);
+        second.Pose.UpdatePose(nearby, !firstIsLeft);
     }
 
     public void PlayClap(Vector2 center, Action<Vector2> onContact)
@@ -115,8 +159,8 @@ public sealed class ClapAnimation : MonoBehaviour
 
     private void Restore()
     {
-        first?.Reset(IsClapping);
-        second?.Reset(IsClapping);
+        first?.Restore(IsClapping);
+        second?.Restore(IsClapping);
         IsClapping = false;
     }
 
