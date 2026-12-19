@@ -153,9 +153,7 @@ public class WaveManager : MonoBehaviour
         else if (TimeRemaining <= 0f)
         {
             TimeRemaining = 0f;
-            StopWave(false); // 남은 몬스터는 결과 화면 갈 때 정리됨
-            // 시간 초과 연출 동안 몬스터 정지 (이동·번식·말벌 돌진 모두 MonsterBase 컴포넌트의 Update)
-            foreach (var m in alive) if (m != null && m.TryGetComponent<MonsterBase>(out var mb)) mb.enabled = false;
+            StopWave(false); // 남은 벌레는 실패 연출로 결과 화면까지 남김 → 재시작/메인 갈 때 StartWave·StopWave(true)로 정리
             GameEvents.RaiseWaveFailed(CurrentIndex);
         }
     }
@@ -205,7 +203,7 @@ public class WaveManager : MonoBehaviour
     }
 
     /// 화면 위 가운데 타이머 UI 자리 (1920x1080, 100PPU 월드 좌표). 몬스터·손이 못 들어감 (2차 플테: 타이머를 가림)
-    public static readonly Rect NoEntryArea = new Rect(-1.8f, 3.4f, 3.6f, 2.2f);
+    public static readonly Rect NoEntryArea = new Rect(-2.1f, 2.7f, 4.2f, 2.9f); // 중심 기준이라 스프라이트 반 크기만큼 여유
 
     /// NoEntryArea 안이면 아래 가장자리로 밀어냄
     public static Vector2 PushOutOfNoEntry(Vector2 p)
@@ -234,8 +232,9 @@ public class WaveManager : MonoBehaviour
     void HandleExternalSpawn(GameObject monster)
     {
         if (monster == null || alive.Contains(monster)) return;
-        alive.Add(monster); // 시간 초과 뒤 번식한 초파리도 결과 화면 갈 때 같이 정리되게
-        if (!IsRunning) return;
+        // 시간 초과 뒤(실패 연출·결과 화면)엔 번식을 막아 벌레 수가 계속 불어나지 않게 함
+        if (!IsRunning) { Destroy(monster); return; }
+        alive.Add(monster);
         TotalThisWave++;
         SpawnedCount++;
     }

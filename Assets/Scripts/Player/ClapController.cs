@@ -136,6 +136,8 @@ public class ClapController : MonoBehaviour
         {
             case ClapState.Ready:
                 if (clapAnimation.IsClapping && !MaxLevelEffects.CaffeineActive) return; // [김유나] 카페인 중엔 박수 애니(0.38초) 끝나기 전에도 다음 박수
+                var gm = GameManager.Instance; // [김유나] 시간 초과 뒤·결과 화면에선 박수 안 나감 (남은 벌레는 실패 연출)
+                if (gm != null && (gm.IsTimeUp || gm.State == GameState.Result)) return;
                 StartWaiting(player);
                 break;
 

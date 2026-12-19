@@ -264,7 +264,7 @@ public class GameManager : MonoBehaviour
 
     void EndGame()
     {
-        waveManager.StopWave(true);
+        waveManager.StopWave(false); // 실패 연출: 벌레는 결과 화면에서도 날아다님 (재시작·메인 갈 때 정리)
         LastResult = new GameResult
         {
             score = Score,
