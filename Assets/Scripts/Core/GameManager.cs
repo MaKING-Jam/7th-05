@@ -56,6 +56,7 @@ public class GameManager : MonoBehaviour
     public float ComboMultiplier => ComboMultiplierFor(Combo);
 
     Coroutine pending;
+    float resultTime; // 결과 화면 들어간 시각 (P2 박수 키 Enter 로 바로 넘어가지 않게)
     int clapKillScore; // 박수 처리 중 모은 처치 점수 (ClapResolved 때 콤보 배율 적용)
     Vector2 clapKillPositionSum;
 
@@ -110,6 +111,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         if (!Input.GetKeyDown(startKey)) return;
+        if (State == GameState.Result && Time.unscaledTime - resultTime < 1f) return; // 박수 치던 Enter 로 결과를 건너뛰지 않게
         if (State == GameState.Main) StartGame();
         else if (State == GameState.Result) ReturnToMain();
     }
@@ -267,6 +269,7 @@ public class GameManager : MonoBehaviour
             totalKills = TotalKills,
             waveReached = CurrentWave + 1,
         };
+        resultTime = Time.unscaledTime;
         SetState(GameState.Result);
         GameEvents.RaiseGameOver(LastResult);
     }

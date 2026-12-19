@@ -47,13 +47,23 @@ public class ClapController : MonoBehaviour
     {
         p1Input.OnClapPressed += HandleP1Clap;
         p2Input.OnClapPressed += HandleP2Clap;
+        GameEvents.StateChanged += HandleStateChanged;
     }
 
     private void OnDisable()
     {
         p1Input.OnClapPressed -= HandleP1Clap;
         p2Input.OnClapPressed -= HandleP2Clap;
+        GameEvents.StateChanged -= HandleStateChanged;
         clapAnimation.Cancel();
+        firstInput = null;
+        currentState = ClapState.Ready;
+    }
+
+    // [김유나] 메인에서 Enter(= P2 박수 키)로 시작하면 그 입력이 박수 대기로 남아 시작하자마자 실패 → 화면이 바뀌면 대기 취소
+    private void HandleStateChanged(GameState prev, GameState next)
+    {
+        if (currentState != ClapState.Waiting) return;
         firstInput = null;
         currentState = ClapState.Ready;
     }
