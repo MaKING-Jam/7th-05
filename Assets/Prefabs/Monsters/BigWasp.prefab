@@ -111,7 +111,7 @@ MonoBehaviour:
   handHitRadius: 0.8
   stunDuration: 3
   spriteRenderer: {fileID: 0}
-  showDashArrow: 1
+  showDashArrow: 0
   arrowColor: {r: 1, g: 0.15, b: 0.1, a: 0.75}
   arrowWidth: 0.18
   initialWaspCount: 3
