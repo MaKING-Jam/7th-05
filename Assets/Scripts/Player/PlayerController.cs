@@ -20,6 +20,8 @@ public class PlayerController : MonoBehaviour, IHand
     [SerializeField] private AudioClip stunSound;
     [SerializeField] private ParticleSystem stunEffectPrefab;
     private ParticleSystem stunEffect;
+    [SerializeField] private float stunImmuneTime = 1f; // [김유나] 기절 끝난 뒤 무적 시간
+    private float immuneUntil;
     public Animator Animator => animator;
     public bool IsMovementLocked { get; private set; }
     public Vector2 PalmPointPosition => palmPoint != null ? (Vector2)palmPoint.position : (Vector2)transform.position;
@@ -31,6 +33,7 @@ public class PlayerController : MonoBehaviour, IHand
     public bool IsLeft => isLeft;
     public Vector2 Position => PalmPointPosition;
     public bool IsStunned => stunTimer > 0f;
+    public bool IsImmune => Time.time < immuneUntil;
 
     private void Awake()
     {
@@ -47,7 +50,7 @@ public class PlayerController : MonoBehaviour, IHand
 
     public void Stun(float seconds)
     {
-        if (seconds <= 0f || MaxLevelEffects.IsDashing) return;
+        if (seconds <= 0f || MaxLevelEffects.IsDashing || IsImmune) return;
         bool alreadyStunned = IsStunned;
         stunTimer = Mathf.Max(stunTimer, seconds);
         if (alreadyStunned) return;
@@ -73,7 +76,7 @@ public class PlayerController : MonoBehaviour, IHand
         if (IsStunned)
         {
             stunTimer -= Time.deltaTime;
-            if (!IsStunned) EndStun();
+            if (!IsStunned) { EndStun(); immuneUntil = Time.time + stunImmuneTime; }
         }
         transform.localScale = baseScale * PlayerStats.HandScale * MaxLevelEffects.HandScaleMultiplier;
         if (IsStunned || IsMovementLocked || TempRankingGUI.IsTyping) return; // [김유나] 이름 입력 중엔 손 안 움직임
