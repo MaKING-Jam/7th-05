@@ -15,9 +15,11 @@ MonoBehaviour:
   isSpecial: 1
   timeLimit: 60
   mosquito: 0
-  fruitFly: 8
+  fruitFly: 3
   beetle: 0
   cockroach: 0
   wasp: 0
+  giantFruitFly: 1
+  giantWasp: 0
   initialRatio: 1
   delayedSpawnTime: 10
