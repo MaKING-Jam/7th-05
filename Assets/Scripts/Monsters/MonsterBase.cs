@@ -127,6 +127,28 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
         }
     }
 
+    /// [김유나] 돌진·도망처럼 직접 움직일 때 쓰는 경계 검사.
+    /// next 가 플레이 영역 밖이거나 타이머 자리(NoEntryArea)면 안쪽으로 고치고 true
+    protected bool ClampToArea(ref Vector2 next)
+    {
+        Bounds bounds = MovementBounds;
+        float minX = bounds.min.x + edgePadding;
+        float maxX = bounds.max.x - edgePadding;
+        float minY = bounds.min.y + edgePadding;
+        float maxY = bounds.max.y - edgePadding;
+
+        bool hit = next.x < minX || next.x > maxX || next.y < minY || next.y > maxY;
+        next.x = Mathf.Clamp(next.x, minX, maxX);
+        next.y = Mathf.Clamp(next.y, minY, maxY);
+
+        if (WaveManager.NoEntryArea.Contains(next))
+        {
+            next.y = WaveManager.NoEntryArea.yMin;
+            hit = true;
+        }
+        return hit;
+    }
+
     // 플레이 영역 경계 확인 및 방향 반전
     private void CheckBoundary()
     {
@@ -219,6 +241,36 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
         {
             Die();
         }
+        else
+        {
+            PlayHitPunch(); // [김유나] 한 대로 안 죽는 벌레(딱정벌레·보스) 타격감
+        }
+    }
+
+    // 맞았을 때 잠깐 찌그러졌다 돌아옴
+    private Coroutine hitPunch;
+    private Vector3 hitPunchBaseScale;
+
+    private void PlayHitPunch()
+    {
+        if (!isActiveAndEnabled) return;
+        if (hitPunch != null) StopCoroutine(hitPunch);
+        else hitPunchBaseScale = transform.localScale;
+        hitPunch = StartCoroutine(HitPunchRoutine());
+    }
+
+    private System.Collections.IEnumerator HitPunchRoutine()
+    {
+        const float duration = 0.18f;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float k = 1f - t / duration;
+            float squash = Mathf.Sin(t / duration * Mathf.PI * 3f) * 0.25f * k;
+            transform.localScale = Vector3.Scale(hitPunchBaseScale, new Vector3(1f + squash, 1f - squash, 1f));
+            yield return null;
+        }
+        transform.localScale = hitPunchBaseScale;
+        hitPunch = null;
     }
 
     // 몬스터 사망 처리

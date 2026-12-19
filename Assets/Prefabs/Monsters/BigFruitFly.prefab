@@ -98,9 +98,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea316aa9277ce1245bfb48de8a4bdfb7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 1
-  moveSpeed: 1.8
-  scoreValue: 100
+  maxHealth: 7
+  moveSpeed: 1.5
+  scoreValue: 600
   movementArea: {fileID: 0}
   directionChangeInterval: 1.5
   edgePadding: 0.2
@@ -141,4 +141,4 @@ CircleCollider2D:
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0.15834147}
   serializedVersion: 2
-  m_Radius: 1.8122575
+  m_Radius: 1.4498
