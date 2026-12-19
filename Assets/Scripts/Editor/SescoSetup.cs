@@ -66,7 +66,7 @@ public static class SescoSetup
 
         // 능력치 강화형
         MakeStat("Upgrade_BigGlove", "왕장갑", "손 크기, 박수 반경 +15px, 두 손 최대 거리 +40px\n최대: 3번째 박수마다 거대 박수(반경 180px, 피해 2)", StatType.ClapRange, 0.15f, 3,
-            new StatEffect(StatType.MaxHandDistance, 0.4f), new StatEffect(StatType.HandScale, 0.15f));
+            new StatEffect(StatType.MaxHandDistance, 0.4f), new StatEffect(StatType.HandScale, 0.3f)); // 2차 플테: 손이 더 커 보이게 +15% → +30%
         MakeStat("Upgrade_EnergyDrink", "에너지 드링크", "박수 쿨타임 -0.15초\n최대: 3번째 박수마다 3초간 쿨타임 0.15초", StatType.ClapCooldown, -0.15f, 3);
         MakeStat("Upgrade_CoupleRing", "우정 팔찌", "동시 입력 허용 시간 +0.05초\n최대: 3번째 박수마다 십자 레이저", StatType.TimingWindow, 0.05f, 3);
         MakeStat("Upgrade_Sneakers", "운동화", "손 이동 속도 +50px/s\n최대: 3번째 박수마다 3초간 질주(속도 +50%, 스턴 무시)", StatType.HandSpeed, 0.5f, 3);
