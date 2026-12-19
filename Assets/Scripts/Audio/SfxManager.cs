@@ -17,9 +17,21 @@ public class SfxManager : MonoBehaviour
     readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
     readonly Dictionary<string, AudioClip[]> cache = new Dictionary<string, AudioClip[]>();
 
-    /// 효과음 세트 = Resources/Sfx/ 아래 폴더 이름 (Synth: 직접 합성, Kenney: 무료 CC0). F4 로 바꿔 듣기
-    public static string Set = "Synth";
-    static readonly string[] Sets = { "Synth", "Kenney" };
+    /// 효과음 세트. Pick = 아래 Choice 표대로 소리마다 다른 폴더, Synth/Kenney = 전부 그 폴더. F4 로 바꿔 듣기 (디버그)
+    public static string Set = "Pick";
+    static readonly string[] Sets = { "Pick", "Synth", "Kenney" };
+
+    /// 소리별로 쓸 폴더 (Resources/Sfx/{폴더}). None = 안 씀. 표에 없는 소리는 Synth.
+    /// 2026-12-19 유나 선택 (바탕화면 효과음 고르기 페이지)
+    static readonly Dictionary<string, string> Choice = new Dictionary<string, string>
+    {
+        { "explosion", "Kenney" }, { "monster_spawn", "Kenney" }, { "boss_appear", "Kenney" }, { "stun", "Kenney" },
+        { "upgrade_pick", "None" }, { "combo_up", "None" }, { "wave_start", "None" }, { "game_over", "None" },
+        { "combo_break", "None" }, { "giant_clap", "None" }, { "web_stick", "None" }, { "game_start", "None" },
+        { "restart", "None" }, { "fly_breed", "None" },
+    };
+
+    static string FolderFor(string name) => Set != "Pick" ? Set : Choice.TryGetValue(name, out var f) ? f : "Synth";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Create()
@@ -45,9 +57,11 @@ public class SfxManager : MonoBehaviour
 
     AudioClip[] Clips(string name)
     {
-        string key = Set + "/" + name;
+        string folder = FolderFor(name);
+        string key = folder + "/" + name;
         if (cache.TryGetValue(key, out var found)) return found;
         var list = new List<AudioClip>();
+        if (folder == "None") return cache[key] = list.ToArray();
         var main = Resources.Load<AudioClip>("Sfx/" + key);
         if (main != null) list.Add(main);
         for (int v = 2; ; v++)
@@ -63,7 +77,6 @@ public class SfxManager : MonoBehaviour
     {
         source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
-        if (Resources.LoadAll<AudioClip>("Sfx/Kenney").Length > 0) Set = "Kenney";
         LogSet();
     }
 
@@ -75,7 +88,7 @@ public class SfxManager : MonoBehaviour
         Play("clap");
     }
 
-    static void LogSet() => Debug.Log($"[Sfx] 효과음 세트: {Set} ({Resources.LoadAll<AudioClip>("Sfx/" + Set).Length}개)");
+    static void LogSet() => Debug.Log(Set == "Pick" ? "[Sfx] 효과음 세트: 고른 대로 (소리마다 합성/Kenney/안 씀)" : $"[Sfx] 효과음 세트: 전부 {Set} ({Resources.LoadAll<AudioClip>("Sfx/" + Set).Length}개)");
 
     void OnEnable()
     {
