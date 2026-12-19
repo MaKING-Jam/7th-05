@@ -6,10 +6,11 @@ using UnityEngine.UI;
 
 public sealed class MaxEffectPopup : MonoBehaviour
 {
-    const float Duration = 2f;
+    const float Duration = 3f;
     readonly Queue<UpgradeData> pending = new();
     CanvasGroup group;
-    TextMeshProUGUI title;
+    Image titleImage;
+    TextMeshProUGUI fallbackTitle;
     TextMeshProUGUI description;
     AudioSource sound;
     Coroutine playback;
@@ -48,7 +49,7 @@ public sealed class MaxEffectPopup : MonoBehaviour
 
     void Show(UpgradeData upgrade)
     {
-        if (string.IsNullOrWhiteSpace(upgrade.maxEffectTitle)) return;
+        if (!upgrade.maxEffectTitleImage && string.IsNullOrWhiteSpace(upgrade.maxEffectTitle)) return;
         if (!group) CreatePopup();
         pending.Enqueue(upgrade);
         if (playback == null) playback = StartCoroutine(Play());
@@ -63,7 +64,7 @@ public sealed class MaxEffectPopup : MonoBehaviour
         group.interactable = false;
         var background = go.AddComponent<Image>();
         background.raycastTarget = false;
-        background.color = new Color(0f, 0f, 0f, .3f);
+        background.color = new Color(0f, 0f, 0f, .6f);
         var rect = background.rectTransform;
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
@@ -71,8 +72,17 @@ public sealed class MaxEffectPopup : MonoBehaviour
 
         var card = FindFirstObjectByType<UpgradeCard>(FindObjectsInactive.Include);
         var font = card ? card.GetComponentInChildren<TMP_Text>(true)?.font : null;
-        title = CreateText("Title", font, 200f, .24f, .76f);
-        title.fontStyle = FontStyles.Bold;
+        var imageObject = new GameObject("Title", typeof(RectTransform));
+        imageObject.transform.SetParent(group.transform, false);
+        titleImage = imageObject.AddComponent<Image>();
+        titleImage.preserveAspect = true;
+        titleImage.raycastTarget = false;
+        var imageRect = titleImage.rectTransform;
+        imageRect.anchorMin = new Vector2(.05f, .24f);
+        imageRect.anchorMax = new Vector2(.95f, .76f);
+        imageRect.offsetMin = imageRect.offsetMax = Vector2.zero;
+        fallbackTitle = CreateText("FallbackTitle", font, 200f, .24f, .76f);
+        fallbackTitle.fontStyle = FontStyles.Bold;
         description = CreateText("Description", font, 64f, .02f, .24f);
         sound = gameObject.AddComponent<AudioSource>();
         sound.playOnAwake = false;
@@ -104,7 +114,10 @@ public sealed class MaxEffectPopup : MonoBehaviour
         while (pending.Count > 0)
         {
             var upgrade = pending.Dequeue();
-            title.text = upgrade.maxEffectTitle;
+            titleImage.sprite = upgrade.maxEffectTitleImage;
+            titleImage.enabled = titleImage.sprite != null;
+            fallbackTitle.enabled = !titleImage.enabled;
+            if (fallbackTitle.enabled) fallbackTitle.text = upgrade.maxEffectTitle;
             description.text = upgrade.maxEffectDescription;
             if (upgrade.maxEffectSound) sound.PlayOneShot(upgrade.maxEffectSound);
 
