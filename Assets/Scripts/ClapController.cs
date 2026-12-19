@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// [통합 메모 - 김유나] 판정 수치는 PlayerStats(강화 반영), 공격은 ClapUtility.Clap(몬스터 피해 + GameEvents.Clapped),
+/// 쿨타임은 ClapCooldown(UI 게이지 공용)과 같이 돌림. 기획: 쿨타임 중 누르면 쿨타임 초기화, 거리 실패도 쿨타임.
 public class ClapController : MonoBehaviour
 {
     [Header("Players")]
@@ -12,7 +14,7 @@ public class ClapController : MonoBehaviour
 
     [Header("Clap Settings")]
     [SerializeField] private float clapTimeWindow = 0.3f;
-    [SerializeField] private float maxClapDistance = 2f;
+    [SerializeField] private float maxClapDistance = 1.6f;
     [SerializeField] private float cooldownDuration = 1f;
     private enum ClapState //FSM
     {
@@ -26,8 +28,12 @@ public class ClapController : MonoBehaviour
     private float firstInputTime;
     private float cooldownTimer;
 
+    [Header("Debug")]
+    [Tooltip("혼자 테스트할 때: 이 키 하나로 두 손 박수를 동시에 입력 (빈칸 = 끄기)")]
+    [SerializeField] private KeyCode soloTestClapKey = KeyCode.Space;
+
     [Header("Attack Settings")]
-    [SerializeField] private float attackRadius = 2f;
+    [SerializeField] private float attackRadius = 0.9f;
     [SerializeField] private int attackDamage = 1;
 
     private void Awake()
@@ -50,6 +56,12 @@ public class ClapController : MonoBehaviour
 
     private void Update()
     {
+        if (soloTestClapKey != KeyCode.None && Input.GetKeyDown(soloTestClapKey))
+        {
+            HandleP1Clap();
+            HandleP2Clap();
+        }
+
         switch (currentState)
         {
             case ClapState.Waiting:
@@ -61,10 +73,15 @@ public class ClapController : MonoBehaviour
         }
     }
 
+    // 강화 아이템 반영된 값 (PlayerStats 없으면 인스펙터 값)
+    private float TimeWindow => PlayerStats.Instance != null ? PlayerStats.TimingWindow : clapTimeWindow;
+    private float MaxDistance => PlayerStats.Instance != null ? PlayerStats.MaxHandDistance : maxClapDistance;
+    private float Cooldown => PlayerStats.Instance != null ? PlayerStats.ClapCooldown : cooldownDuration;
+
     private void UpdateWaitingState()
     {
         //박수 입력 시간 초과 판정
-        if (Time.time - firstInputTime <= clapTimeWindow) return;
+        if (Time.time - firstInputTime <= TimeWindow) return;
         Debug.Log("박수 실패: 입력 시간 초과");
         StartCooldown();
     }
@@ -89,6 +106,10 @@ public class ClapController : MonoBehaviour
     }
     private void HandleClapInput(PlayerInput player)
     {
+        // 스턴(말벌) 중인 손은 박수 불가
+        var hand = player.GetComponent<PlayerController>();
+        if (hand != null && hand.IsStunned) return;
+
         switch (currentState)
         {
             case ClapState.Ready:
@@ -102,7 +123,8 @@ public class ClapController : MonoBehaviour
                 break;
 
             case ClapState.Cooldown:
-                Debug.Log("박수 실패: 쿨타임 중");
+                Debug.Log("박수 실패: 쿨타임 중 → 쿨타임 초기화");
+                StartCooldown(); // 기획: 쿨타임 중 한 명이라도 누르면 쿨타임 처음부터
                 break;
         }
     }
@@ -120,8 +142,9 @@ public class ClapController : MonoBehaviour
     {
         currentState = ClapState.Cooldown;
         firstInput = null; //박수 입력 초기화
-        cooldownTimer = cooldownDuration;
-        Debug.Log($"{currentState}: 쿨타임 시작({cooldownDuration}초)");
+        cooldownTimer = Cooldown;
+        ClapCooldown.StartCooldown(); // UI 쿨타임 게이지용
+        Debug.Log($"{currentState}: 쿨타임 시작({cooldownTimer}초)");
     }
 
     //박수 입력 판정
@@ -130,6 +153,8 @@ public class ClapController : MonoBehaviour
         if (!IsWithinClapDistance()) //박수 입력 거리 판정
         {
             Debug.Log("박수 실패: 입력 거리 초과");
+            ClapUtility.Clap(GetClapCenter(), false); // 실패 이펙트/사운드용 이벤트
+            StartCooldown();
             return; 
         }
 
@@ -146,7 +171,7 @@ public class ClapController : MonoBehaviour
     private bool IsWithinClapDistance()
     {
         float distance = Vector2.Distance(p1.PalmPointPosition, p2.PalmPointPosition);
-        return distance <= maxClapDistance;
+        return distance <= MaxDistance;
     }
 
     private Vector2 GetClapCenter()
@@ -156,9 +181,9 @@ public class ClapController : MonoBehaviour
 
     private void Attack(Vector2 center)
     {
-        Debug.Log($"짝! 위치: {center}");
-        //TODO: 공격 범위 내 몬스터 탐색
-        //TODO: 탐색된 몬스터에 피해 전달
+        // 반경(PlayerStats.ClapRange) 안 몬스터에 피해 1 + GameEvents.Clapped (아이템 선택/게임 시작/아이템 생성)
+        int hits = ClapUtility.Clap(center, true);
+        Debug.Log($"짝! 위치: {center}, 맞힌 수: {hits}");
     }
 
     //디버깅: 시각화 //Codex 사용
@@ -186,6 +211,6 @@ public class ClapController : MonoBehaviour
 
         //공격 범위
         Gizmos.color = new Color(0f, 1f, 1f, 0.2f);
-        Gizmos.DrawSphere(center, attackRadius);
+        Gizmos.DrawSphere(center, Application.isPlaying ? PlayerStats.ClapRange : attackRadius);
     }
 }

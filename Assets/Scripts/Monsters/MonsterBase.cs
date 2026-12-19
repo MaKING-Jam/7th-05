@@ -1,7 +1,16 @@
 using System;
 using UnityEngine;
 
-public abstract class MonsterBase : MonoBehaviour
+/// <summary>
+/// 몬스터 공통 기반 (조혜민).
+/// [통합 메모 - 김유나 브랜치에서 추가한 부분]
+///  - IDamageable 구현: 박수(ClapUtility)/폭탄이 이 몬스터를 찾아 피해를 줌
+///  - 죽을 때 GameEvents.RaiseMonsterKilled → 점수, 웨이브 남은 수 반영
+///  - 트랩/거미줄(MonsterStatus)에 걸리면 이동 멈춤
+///  - movementArea 가 비어 있으면 WaveManager 의 PlayArea 사용 (프리팹은 씬 오브젝트를 참조할 수 없어서)
+///  - Collider2D 가 없으면 자동으로 CircleCollider2D(Trigger) 추가 (박수 판정용)
+/// </summary>
+public abstract class MonsterBase : MonoBehaviour, IDamageable
 {
     [Header("Monster Stats")]
     [SerializeField] protected int maxHealth = 1;
@@ -24,6 +33,13 @@ public abstract class MonsterBase : MonoBehaviour
 
     public int ScoreValue => scoreValue;
     public int CurrentHealth => currentHealth;
+    public bool IsDead => isDead;
+    /// false 면 처치해도 점수 0 (번식으로 생긴 초파리)
+    public bool GivesScore { get; set; } = true;
+    /// 이동 속도 배율 (딱정벌레 등껍질 파손 2배 등)
+    public float SpeedMultiplier { get; set; } = 1f;
+    /// 마지막으로 받은 피해 종류 (폭탄 처치는 콤보 제외용)
+    public DamageSource LastDamageSource { get; private set; }
 
     protected virtual void Awake()
     {
@@ -38,11 +54,22 @@ public abstract class MonsterBase : MonoBehaviour
         }
 
         directionChangeTimer = 0f;
+
+        // 박수 판정(Physics2D.OverlapCircle)에 걸리려면 콜라이더 필요
+        if (GetComponent<Collider2D>() == null)
+        {
+            var col = gameObject.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+        }
     }
 
     protected virtual void Update()
     {
         if (isDead)
+            return;
+
+        // 트랩/거미줄에 걸려 있으면 이동 정지 (트랩이 직접 끌어당김)
+        if (MonsterStatus.IsLocked(gameObject))
             return;
 
         Move();
@@ -53,7 +80,7 @@ public abstract class MonsterBase : MonoBehaviour
     protected virtual void Move()
     {
         transform.position +=
-            (Vector3)(moveDirection * moveSpeed * Time.deltaTime);
+            (Vector3)(moveDirection * moveSpeed * SpeedMultiplier * Time.deltaTime);
 
         CheckBoundary();
     }
@@ -81,13 +108,21 @@ public abstract class MonsterBase : MonoBehaviour
         moveDirection.Normalize();
     }
 
+    // 이동 영역: movementArea 가 없으면 WaveManager 의 플레이 영역
+    protected Bounds MovementBounds
+    {
+        get
+        {
+            if (movementArea != null) return movementArea.bounds;
+            Rect r = WaveManager.Instance != null ? WaveManager.Instance.PlayRect : new Rect(-8.5f, -4.5f, 17f, 9f);
+            return new Bounds(r.center, r.size);
+        }
+    }
+
     // 플레이 영역 경계 확인 및 방향 반전
     private void CheckBoundary()
     {
-        if (movementArea == null)
-            return;
-
-        Bounds bounds = movementArea.bounds;
+        Bounds bounds = MovementBounds;
 
         float minX = bounds.min.x + edgePadding;
         float maxX = bounds.max.x - edgePadding;
@@ -149,6 +184,13 @@ public abstract class MonsterBase : MonoBehaviour
         }
     }
 
+    // 박수/폭탄이 호출 (IDamageable)
+    void IDamageable.TakeDamage(int amount, DamageSource source)
+    {
+        LastDamageSource = source;
+        TakeDamage(amount);
+    }
+
     // 외부 공격 시스템에서 호출할 피해 함수
     public virtual void TakeDamage(int damage)
     {
@@ -172,6 +214,7 @@ public abstract class MonsterBase : MonoBehaviour
         isDead = true;
 
         Died?.Invoke(this);
+        GameEvents.RaiseMonsterKilled(gameObject, GivesScore ? scoreValue : 0);
 
         Destroy(gameObject);
     }
