@@ -7,8 +7,11 @@ public class BigWasp : MonsterBase
     [SerializeField] private float warningDuration = 0.5f;
     [SerializeField] private float dashSpeed = 6f;
     [SerializeField] private float dashDuration = 0.5f;
-    [SerializeField] private float handHitRadius = 0.25f;
+    [SerializeField] private float handHitRadius = 0.7f;
     [SerializeField] private float stunDuration = 2f;
+
+    [Header("Visual Settings")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Header("Initial Spawn Settings")]
     [SerializeField] private int initialWaspCount = 3;
@@ -30,6 +33,8 @@ public class BigWasp : MonsterBase
     private Vector2 dashDirection;
     private bool hasHitHand = false;
 
+    private Color originalColor;
+
     protected override void Awake()
     {
         maxHealth = 5;
@@ -39,6 +44,18 @@ public class BigWasp : MonsterBase
 
         base.Awake();
 
+        // SpriteRenderer 연결 및 원래 색상 저장
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        if (spriteRenderer != null)
+        {
+            originalColor = spriteRenderer.color;
+        }
+
+        // 일반 말벌보다 3배 크게 설정
         transform.localScale *= 3f;
 
         SpawnInitialWasps();
@@ -87,9 +104,15 @@ public class BigWasp : MonsterBase
         }
     }
 
-    // 돌진 중에는 일반 이동 대신 돌진 이동
+    // 경고 중에는 정지하고, 돌진 중에는 돌진 이동
     protected override void Move()
     {
+        if (attackState == AttackState.Warning)
+        {
+            // 공격 예고 중 이동 정지
+            return;
+        }
+
         if (attackState == AttackState.Dashing)
         {
             MoveDuringDash();
@@ -143,6 +166,12 @@ public class BigWasp : MonsterBase
         {
             attackState = AttackState.Dashing;
             dashTimer = 0f;
+
+            // 돌진 시작 시 빨간색으로 변경
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = Color.red;
+            }
         }
     }
 
@@ -228,5 +257,11 @@ public class BigWasp : MonsterBase
     {
         attackState = AttackState.Normal;
         dashTimer = 0f;
+
+        // 원래 색상으로 복구
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = originalColor;
+        }
     }
 }
