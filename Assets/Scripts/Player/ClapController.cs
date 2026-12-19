@@ -180,6 +180,7 @@ public class ClapController : MonoBehaviour
     private void Clap()
     {
         Vector2 clapCenter = GetClapCenter(); //공격 위치
+        SfxManager.Play("clap"); // [김유나] 두 번째 입력 순간에 바로 박수 소리 (손 닿는 애니 0.1초 뒤 처치 소리가 이어짐)
         clapAnimation.PlayClap(clapCenter, Attack);
     }
 

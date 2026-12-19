@@ -122,7 +122,12 @@ public class SfxManager : MonoBehaviour
         else if (from == GameState.Result) Play("restart");
     }
 
-    void OnClapped(Vector2 _, bool success) => Play(success ? "clap" : "clap_fail");
+    // 성공 박수 소리는 ClapController 가 입력 순간에 냄 (여기는 손 닿는 순간이라 늦음). 진짜 박수가 없는 디버그 박수만 여기서
+    void OnClapped(Vector2 _, bool success)
+    {
+        if (!success) Play("clap_fail");
+        else if (FindObjectOfType<ClapController>() == null) Play("clap");
+    }
 
     // 박수로 잡은 건 여기서 한 번에: 1마리 kill, 2마리 이상 multi_kill_2~5
     void OnClapResolved(int hits, int kills)
