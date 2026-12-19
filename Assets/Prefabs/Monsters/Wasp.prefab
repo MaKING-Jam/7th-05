@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1302297541213329572}
   - component: {fileID: 659083748855593507}
   - component: {fileID: 8130584392366629483}
+  - component: {fileID: 3497662524249776485}
   m_Layer: 0
   m_Name: Wasp
   m_TagString: Bugs
@@ -109,3 +110,39 @@ MonoBehaviour:
   maxDashDistance: 2.4
   handHitRadius: 0.25
   stunDuration: 2
+  spriteRenderer: {fileID: 0}
+--- !u!58 &3497662524249776485
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6471082785912786070}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 0.21510667}
+  serializedVersion: 2
+  m_Radius: 2.890203

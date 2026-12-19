@@ -92,6 +92,7 @@ public class PlayerController : MonoBehaviour, IHand
         Vector3 p = transform.position;
         p.x = Mathf.Clamp(p.x, -9.6f, 9.6f);
         p.y = Mathf.Clamp(p.y, -5.4f, 5.4f);
+        p.y = WaveManager.PushOutOfNoEntry(p).y; // [김유나] 타이머 UI 자리는 못 들어감
         transform.position = p;
     }
 }
