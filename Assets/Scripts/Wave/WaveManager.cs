@@ -221,8 +221,9 @@ public class WaveManager : MonoBehaviour
     // 초파리 번식 등 몬스터가 직접 만든 몬스터도 클리어 조건에 포함
     void HandleExternalSpawn(GameObject monster)
     {
-        if (!IsRunning || monster == null || alive.Contains(monster)) return;
-        alive.Add(monster);
+        if (monster == null || alive.Contains(monster)) return;
+        alive.Add(monster); // 시간 초과 뒤 번식한 초파리도 결과 화면 갈 때 같이 정리되게
+        if (!IsRunning) return;
         TotalThisWave++;
         SpawnedCount++;
     }
