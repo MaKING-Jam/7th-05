@@ -35,6 +35,8 @@ public static class GameEvents
 
     // ── 점수 ──────────────────────────────────
     public static event Action<int> ScoreChanged;
+    // 처치 점수 정산 위치와 실제 지급량 (누적 점수와 구분)
+    public static event Action<Vector2, int> KillScoreAwarded;
     /// 콤보 변경 (콤보 수, 처치 점수 배율). 콤보 UI 용
     public static event Action<int, float> ComboChanged;
 
@@ -61,6 +63,7 @@ public static class GameEvents
     public static void RaiseWaveCleared(int wave) => WaveCleared?.Invoke(wave);
     public static void RaiseWaveFailed(int wave) => WaveFailed?.Invoke(wave);
     public static void RaiseScoreChanged(int score) => ScoreChanged?.Invoke(score);
+    public static void RaiseKillScoreAwarded(Vector2 position, int amount) => KillScoreAwarded?.Invoke(position, amount);
     public static void RaiseUpgradesOffered(IReadOnlyList<UpgradeData> offers) => UpgradesOffered?.Invoke(offers);
     public static void RaiseUpgradeChosen(UpgradeData upgrade) => UpgradeChosen?.Invoke(upgrade);
     public static void RaiseItemCountChanged(ConsumableType type, int count) => ItemCountChanged?.Invoke(type, count);

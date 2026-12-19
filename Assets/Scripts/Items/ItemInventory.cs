@@ -38,6 +38,7 @@ public class ItemInventory : MonoBehaviour
     float bombDelay => bombDelaySec;
     int bombDamage => bombDamage2;
     [SerializeField] GameObject bombVisualPrefab;
+    [SerializeField] ParticleSystem bombExplosionPrefab;
 
     [Header("디버그")]
     [Tooltip("인게임에서 T/Y/U 키로 트랩/거미줄/폭탄을 손 중점에 바로 생성")]
@@ -128,7 +129,7 @@ public class ItemInventory : MonoBehaviour
                 break;
             case ConsumableType.Bomb:
                 var bomb = Create<BombEffect>("Bomb", position, bombVisualPrefab, bombRadius);
-                bomb.Init(bombRadius, bombDelay, bombDamage);
+                bomb.Init(bombRadius, bombDelay, bombDamage, bombExplosionPrefab);
                 break;
         }
         GameEvents.RaiseItemUsed(type, position);

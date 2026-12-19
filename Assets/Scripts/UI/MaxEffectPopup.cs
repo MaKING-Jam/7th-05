@@ -1,0 +1,121 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class MaxEffectPopup : MonoBehaviour
+{
+    const float Duration = 2f;
+    readonly Queue<UpgradeData> pending = new();
+    CanvasGroup group;
+    TextMeshProUGUI title;
+    TextMeshProUGUI description;
+    AudioSource sound;
+    Coroutine playback;
+
+    void OnEnable()
+    {
+        PlayerStats.MaxEffectUnlocked += Show;
+        GameEvents.StateChanged += OnStateChanged;
+    }
+
+    void OnDisable()
+    {
+        PlayerStats.MaxEffectUnlocked -= Show;
+        GameEvents.StateChanged -= OnStateChanged;
+        Clear();
+    }
+
+    void OnDestroy()
+    {
+        if (group) Destroy(group.gameObject);
+    }
+
+    void OnStateChanged(GameState previous, GameState next)
+    {
+        if (next == GameState.Main || next == GameState.Result) Clear();
+    }
+
+    void Clear()
+    {
+        if (playback != null) StopCoroutine(playback);
+        playback = null;
+        pending.Clear();
+        if (sound) sound.Stop();
+        if (group) group.gameObject.SetActive(false);
+    }
+
+    void Show(UpgradeData upgrade)
+    {
+        if (string.IsNullOrWhiteSpace(upgrade.maxEffectTitle)) return;
+        if (!group) CreatePopup();
+        pending.Enqueue(upgrade);
+        if (playback == null) playback = StartCoroutine(Play());
+    }
+
+    void CreatePopup()
+    {
+        var go = new GameObject("MaxEffectPopup", typeof(RectTransform));
+        go.transform.SetParent(GetComponentInParent<Canvas>().transform, false);
+        group = go.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = false;
+        group.interactable = false;
+        var background = go.AddComponent<Image>();
+        background.raycastTarget = false;
+        background.color = new Color(0f, 0f, 0f, .3f);
+        var rect = background.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+
+        var card = FindFirstObjectByType<UpgradeCard>(FindObjectsInactive.Include);
+        var font = card ? card.GetComponentInChildren<TMP_Text>(true)?.font : null;
+        title = CreateText("Title", font, 200f, .24f, .76f);
+        title.fontStyle = FontStyles.Bold;
+        description = CreateText("Description", font, 64f, .02f, .24f);
+        sound = gameObject.AddComponent<AudioSource>();
+        sound.playOnAwake = false;
+        sound.spatialBlend = 0f;
+    }
+
+    TextMeshProUGUI CreateText(string objectName, TMP_FontAsset font, float size, float bottom, float top)
+    {
+        var go = new GameObject(objectName, typeof(RectTransform));
+        go.transform.SetParent(group.transform, false);
+        var label = go.AddComponent<TextMeshProUGUI>();
+        if (font) label.font = font;
+        var rect = label.rectTransform;
+        rect.anchorMin = new Vector2(.02f, bottom);
+        rect.anchorMax = new Vector2(.98f, top);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        label.raycastTarget = false;
+        label.alignment = TextAlignmentOptions.Center;
+        label.enableWordWrapping = true;
+        label.enableAutoSizing = false;
+        label.fontSize = size;
+        label.color = Color.black;
+        return label;
+    }
+
+    IEnumerator Play()
+    {
+        group.gameObject.SetActive(true);
+        while (pending.Count > 0)
+        {
+            var upgrade = pending.Dequeue();
+            title.text = upgrade.maxEffectTitle;
+            description.text = upgrade.maxEffectDescription;
+            if (upgrade.maxEffectSound) sound.PlayOneShot(upgrade.maxEffectSound);
+
+            float start = Time.unscaledTime;
+            while (Time.unscaledTime - start < Duration)
+            {
+                group.alpha = 1f - (Time.unscaledTime - start) / Duration;
+                yield return null;
+            }
+        }
+        group.gameObject.SetActive(false);
+        playback = null;
+    }
+}
