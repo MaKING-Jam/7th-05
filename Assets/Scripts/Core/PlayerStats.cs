@@ -12,6 +12,7 @@ public enum StatType
     BonusTime,        // 웨이브 제한시간 추가(초)     기본 0 (현재 기획엔 없음)
     MaxHandDistance,  // 박수 가능한 두 손 최대 거리   기본 1.6 (160px) / 왕장갑 +0.4 ×3
     HandScale,        // 손 크기 배율               기본 1.0  / 왕장갑 +0.15 ×3 (크기 증가량은 기획 미정, 임시값)
+    ClapDamage,       // 박수 공격력                 기본 1    / 파워 장갑 +1 ×2
 }
 
 /// 강화 아이템 하나가 주는 능력치 효과 (왕장갑처럼 여러 개 줄 수 있음)
@@ -54,6 +55,7 @@ public class PlayerStats : MonoBehaviour
     [SerializeField] float baseBonusTime = 0f;
     [SerializeField] float baseMaxHandDistance = 1.6f;
     [SerializeField] float baseHandScale = 1f;
+    [SerializeField] float baseClapDamage = 1f;
 
     [Header("한계값")]
     [SerializeField] float minClapCooldown = 0.1f;
@@ -61,7 +63,10 @@ public class PlayerStats : MonoBehaviour
     readonly List<UpgradeData> applied = new List<UpgradeData>();
     readonly Dictionary<StatType, float> current = new Dictionary<StatType, float>();
 
-    public static float ClapCooldown => Get(StatType.ClapCooldown, 1f);
+    /// 에너지 드링크 최대 강화 [카페인 99999%] 발동 중이면 0.15초
+    public static float ClapCooldown => MaxLevelEffects.CaffeineActive
+        ? Mathf.Min(MaxLevelEffects.CaffeineCooldown, Get(StatType.ClapCooldown, 1f))
+        : Get(StatType.ClapCooldown, 1f);
     public static float ClapRange => Get(StatType.ClapRange, 0.9f);
     public static float TimingWindow => Get(StatType.TimingWindow, 0.3f);
     public static float HandSpeed => Get(StatType.HandSpeed, 5f);
@@ -70,6 +75,8 @@ public class PlayerStats : MonoBehaviour
     public static float MaxHandDistance => Get(StatType.MaxHandDistance, 1.6f);
     /// 손 스프라이트 크기 배율 (김지선: 손 transform.localScale 에 곱하기)
     public static float HandScale => Get(StatType.HandScale, 1f);
+    /// 박수 한 번의 피해량 (파워 장갑)
+    public static int ClapDamage => Mathf.Max(1, Mathf.RoundToInt(Get(StatType.ClapDamage, 1f)));
 
     public static IReadOnlyList<UpgradeData> AppliedUpgrades =>
         Instance != null ? Instance.applied : (IReadOnlyList<UpgradeData>)System.Array.Empty<UpgradeData>();
@@ -133,6 +140,7 @@ public class PlayerStats : MonoBehaviour
             case StatType.BonusTime: return baseBonusTime;
             case StatType.MaxHandDistance: return baseMaxHandDistance;
             case StatType.HandScale: return baseHandScale;
+            case StatType.ClapDamage: return baseClapDamage;
         }
         return 0f;
     }

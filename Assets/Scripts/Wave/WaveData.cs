@@ -8,6 +8,8 @@ public enum MonsterType
     Beetle,     // 딱정벌레 (방어형)
     Wasp,       // 말벌 (공격형)
     Cockroach,  // 바퀴벌레 (회피형)
+    GiantFruitFly, // 대왕 초파리 (특수 웨이브 보스)
+    GiantWasp,     // 대왕 말벌 (특수 웨이브 보스)
 }
 
 /// <summary>
@@ -16,7 +18,7 @@ public enum MonsterType
 [CreateAssetMenu(menuName = "Sesco/Wave Data", fileName = "Wave_")]
 public class WaveData : ScriptableObject
 {
-    [Tooltip("특수 웨이브 (초파리 떼 / 말벌 떼). 전부 즉시 등장")]
+    [Tooltip("특수 웨이브 (대왕 초파리 / 대왕 말벌). 전부 즉시 등장")]
     public bool isSpecial;
 
     [Tooltip("제한 시간(초). 기획: 60초")]
@@ -28,6 +30,8 @@ public class WaveData : ScriptableObject
     [Min(0)] public int beetle;
     [Min(0)] public int cockroach;
     [Min(0)] public int wasp;
+    [Min(0)] public int giantFruitFly;
+    [Min(0)] public int giantWasp;
 
     [Header("시간차 등장 (2웨이브부터, 특수 웨이브 제외)")]
     [Tooltip("시작 직후 등장 비율. 1 = 전부 즉시")]
@@ -44,9 +48,11 @@ public class WaveData : ScriptableObject
             case MonsterType.Beetle: return beetle;
             case MonsterType.Cockroach: return cockroach;
             case MonsterType.Wasp: return wasp;
+            case MonsterType.GiantFruitFly: return giantFruitFly;
+            case MonsterType.GiantWasp: return giantWasp;
         }
         return 0;
     }
 
-    public int Total => mosquito + fruitFly + beetle + cockroach + wasp;
+    public int Total => mosquito + fruitFly + beetle + cockroach + wasp + giantFruitFly + giantWasp;
 }

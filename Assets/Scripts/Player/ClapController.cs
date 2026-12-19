@@ -94,6 +94,7 @@ public class ClapController : MonoBehaviour
         //박수 입력 시간 초과 판정
         if (Time.time - firstInputTime <= TimeWindow) return;
         Debug.Log("박수 실패: 입력 시간 초과");
+        ClapUtility.Clap(GetClapCenter(), false); // 실패 이벤트 → 콤보 초기화 (한 명만 입력한 경우 포함)
         StartCooldown(failed: true);
     }
     private void UpdateCooldownState()
@@ -136,6 +137,7 @@ public class ClapController : MonoBehaviour
 
             case ClapState.Cooldown:
                 Debug.Log("박수 실패: 쿨타임 중 → 쿨타임 초기화");
+                ClapUtility.Clap(GetClapCenter(), false); // 실패 이벤트 → 콤보 초기화
                 StartCooldown(failed: true); // 기획: 쿨타임 중 한 명이라도 누르면 쿨타임 처음부터
                 break;
         }
