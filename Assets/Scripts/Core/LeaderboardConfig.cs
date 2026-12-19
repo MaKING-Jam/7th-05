@@ -6,7 +6,7 @@
 /// </summary>
 public static class LeaderboardConfig
 {
-    public const string Url = "";        // 예: https://abcdefgh.supabase.co
-    public const string PublicKey = "";  // sb_publishable_... 또는 anon 키
+    public const string Url = "https://vxaeaspmfftufghyvmwp.supabase.co";
+    public const string PublicKey = "sb_publishable_JO19FeRRnm1O1hjgDMIi0A_LK6SxRI8"; // 공개 키 (비밀 아님)
     public const string Table = "scores";
 }
