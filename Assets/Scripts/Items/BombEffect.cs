@@ -28,6 +28,7 @@ public class BombEffect : FieldEffect
                 particles.sortingOrder += 1;
         }
         ClapUtility.DamageInRadius(center, radius, damage, DamageSource.Bomb);
+        SfxManager.Play("bomb_explode");
         Destroy(gameObject);
     }
 

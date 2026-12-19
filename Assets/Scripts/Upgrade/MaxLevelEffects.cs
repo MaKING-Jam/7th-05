@@ -7,7 +7,7 @@ using UnityEngine;
 /// 박수 공격 3회마다 발동:
 ///   왕장갑   [초특급레전드 왕손]       : 손 크기 일시 2배 + 반경 180px 거대 박수 (공격력 2)
 ///   에너지드링크 [카페인 99999%]      : 3초간 박수 쿨타임 0.15초 (PlayerStats.ClapCooldown 이 읽음)
-///   커플링   [천하무적우정합체 초강력빔] : 두 손 중점에서 화면 끝까지 십자 레이저 (피해 1)
+///   우정 팔찌 [천하무적우정합체 초강력빔] : 두 손 중점에서 화면 끝까지 십자 레이저 (피해 1)
 ///   운동화   [슈퍼울트라와다다 질주]    : 3초간 질주 (이동 속도 +50%, 말벌 스턴 무시)
 /// 항상 발동 (2단계):
 ///   파워 장갑 [초필살 핵주먹]          : 박수로 처치된 몬스터가 폭발 (반경 100px, 피해 1). 폭발 처치도 폭발, 박수당 최대 3번
@@ -24,7 +24,7 @@ public class MaxLevelEffects : MonoBehaviour
     public const float CaffeineTime = 3f;
     public const float CaffeineCooldown = 0.15f;
     const float LaserTravelTime = 0.14f;
-    const float LaserHoldTime = 0.08f;
+    const float LaserHoldTime = 0.5f;            // 빔이 화면에 남는 시간 (유나 요청으로 길게, 예전 0.08초)
     const float LaserFadeTime = 0.2f;
     public const float LaserLength = 4f;         // 카메라 없을 때만 쓰는 반쪽 길이 (평소엔 화면 끝까지)
     public const float LaserWidth = 0.6f;        // 두께 (기획 미정, 임시 60px)
@@ -104,21 +104,25 @@ public class MaxLevelEffects : MonoBehaviour
         {
             instance.giantTimer = GiantHandTime;
             Flash.Circle(pos, GiantRadius, new Color(1f, 0.85f, 0.2f), 0.3f);
+            SfxManager.Play("giant_clap");
             Debug.Log("[최대 강화] 초특급레전드 왕손: 거대 박수");
         }
         if (EnergyDrinkMaxed)
         {
             instance.caffeineTimer = CaffeineTime;
+            SfxManager.Play("caffeine");
             Debug.Log("[최대 강화] 카페인 99999%: 3초간 박수 쿨타임 0.15초");
         }
         if (CoupleRingMaxed)
         {
             hits += CrossLaser(pos);
+            SfxManager.Play("laser");
             Debug.Log($"[최대 강화] 천하무적우정합체 초강력빔: 맞힌 수 {hits}");
         }
         if (SneakersMaxed)
         {
             instance.dashTimer = DashTime;
+            SfxManager.Play("dash");
             Debug.Log("[최대 강화] 슈퍼울트라와다다 질주: 3초");
         }
         return hits;
@@ -134,20 +138,29 @@ public class MaxLevelEffects : MonoBehaviour
             hits += ClapUtility.DamageInRadius(kills[i], ExplosionRadius, 1, DamageSource.Clap);
             Flash.Circle(kills[i], ExplosionRadius, new Color(1f, 0.45f, 0.1f), 0.25f);
         }
+        if (kills.Count > 0) SfxManager.Play("explosion");
         if (kills.Count > 0) Debug.Log($"[최대 강화] 초필살 핵주먹: 폭발 {Mathf.Min(kills.Count, MaxExplosions)}번, 맞힌 수 {hits}");
         return hits;
     }
 
     static int CrossLaser(Vector2 pos)
     {
-        var done = new HashSet<IDamageable>();
-        // 화면 끝까지: 중점이 어디든 화면을 덮도록 화면 가로/세로 전체 길이를 반쪽 길이로 씀
         var cam = Camera.main;
-        float halfH = cam != null && cam.orthographic ? cam.orthographicSize * 2f : LaserLength;
-        float halfW = cam != null && cam.orthographic ? cam.orthographicSize * cam.aspect * 2f : LaserLength;
-        Vector2 horiz = new Vector2(halfW * 2f, LaserWidth);
-        Vector2 vert = new Vector2(LaserWidth, halfH * 2f);
-        foreach (var size in new[] { horiz, vert })
+        Rect bounds;
+        if (cam)
+        {
+            float depth = -cam.transform.position.z;
+            Vector2 min = cam.ViewportToWorldPoint(new Vector3(0, 0, depth));
+            Vector2 max = cam.ViewportToWorldPoint(new Vector3(1, 1, depth));
+            bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+        else if (WaveManager.Instance) bounds = WaveManager.Instance.PlayRect;
+        else return 0;
+
+        // 박수 점수와 연쇄 폭발이 확정되기 전에 양 축의 피해를 한 번만 처리한다.
+        var targets = new HashSet<IDamageable>();
+        var colliders = new List<Collider2D>();
+        void Fire(Vector2 a, Vector2 b)
         {
             Vector2 size = Vector2.Max(b - a, Vector2.one * LaserWidth);
             var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
@@ -164,9 +177,6 @@ public class MaxLevelEffects : MonoBehaviour
         Fire(new Vector2(bounds.xMin, pos.y), new Vector2(bounds.xMax, pos.y));
         Fire(new Vector2(pos.x, bounds.yMin), new Vector2(pos.x, bounds.yMax));
         return targets.Count;
-        Flash.Line(pos + Vector2.left * halfW, pos + Vector2.right * halfW, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
-        Flash.Line(pos + Vector2.down * halfH, pos + Vector2.up * halfH, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
-        return done.Count;
     }
 
     void Update()

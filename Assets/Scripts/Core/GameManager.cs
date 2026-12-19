@@ -51,11 +51,14 @@ public class GameManager : MonoBehaviour
     public int WavesCleared { get; private set; }
     public int TotalKills { get; private set; }
     public GameResult LastResult { get; private set; }
+    /// 시간 초과 → 결과 화면까지 (failDelay) 동안 true. 이때는 몬스터 정지, 점수 없음, "시간 초과!" 표시
+    public bool IsTimeUp { get; private set; }
     /// 연속 타격 수 (기획: 박수로 몬스터를 맞힐 때마다 +1, 박수 실패 시 0, 시간 제한 없음)
     public int Combo { get; private set; }
     public float ComboMultiplier => ComboMultiplierFor(Combo);
 
     Coroutine pending;
+    float resultTime; // 결과 화면 들어간 시각 (P2 박수 키 Enter 로 바로 넘어가지 않게)
     int clapKillScore; // 박수 처리 중 모은 처치 점수 (ClapResolved 때 콤보 배율 적용)
     Vector2 clapKillPositionSum;
 
@@ -110,6 +113,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         if (!Input.GetKeyDown(startKey)) return;
+        if (State == GameState.Result && Time.unscaledTime - resultTime < 1f) return; // 박수 치던 Enter 로 결과를 건너뛰지 않게
         if (State == GameState.Main) StartGame();
         else if (State == GameState.Result) ReturnToMain();
     }
@@ -177,7 +181,7 @@ public class GameManager : MonoBehaviour
 
     void HandleMonsterKilled(GameObject monster, int score)
     {
-        if (State != GameState.InGame) return;
+        if (State != GameState.InGame || IsTimeUp) return;
         TotalKills++;
         // 박수로 처치 → 모았다가 콤보 배율 적용. 폭탄 등 박수 밖 처치 → 배율 없이 바로
         if (ClapUtility.IsResolving)
@@ -200,7 +204,7 @@ public class GameManager : MonoBehaviour
         Vector2 positionSum = clapKillPositionSum;
         clapKillScore = 0;
         clapKillPositionSum = Vector2.zero;
-        if (State != GameState.InGame) return;
+        if (State != GameState.InGame || IsTimeUp) return;
 
         SetCombo(hits > 0 ? Combo + 1 : 0);
         int sum = killScore + MultiKillBonusFor(kills);
@@ -231,6 +235,7 @@ public class GameManager : MonoBehaviour
     void HandleWaveFailed(int wave)
     {
         if (State != GameState.InGame) return;
+        IsTimeUp = true;
         CancelPending();
         pending = StartCoroutine(After(failDelay, EndGame));
     }
@@ -259,7 +264,7 @@ public class GameManager : MonoBehaviour
 
     void EndGame()
     {
-        waveManager.StopWave(true);
+        waveManager.StopWave(false); // 실패 연출: 벌레는 결과 화면에서도 날아다님 (재시작·메인 갈 때 정리)
         LastResult = new GameResult
         {
             score = Score,
@@ -267,12 +272,14 @@ public class GameManager : MonoBehaviour
             totalKills = TotalKills,
             waveReached = CurrentWave + 1,
         };
+        resultTime = Time.unscaledTime;
         SetState(GameState.Result);
         GameEvents.RaiseGameOver(LastResult);
     }
 
     void SetState(GameState next)
     {
+        IsTimeUp = false;
         var prev = State;
         State = next;
         ApplyRoots(next);

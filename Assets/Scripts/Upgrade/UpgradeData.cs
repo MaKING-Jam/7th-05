@@ -16,7 +16,7 @@ public enum ConsumableType
 /// <summary>
 /// 강화 아이템 하나. Create → Sesco → Upgrade Data
 /// 예) 에너지 드링크: kind=Stat, stat=ClapCooldown, modifier=Add, value=-0.15, maxStacks=3
-///     왕장갑:       stat=ClapRange +0.15, extraEffects = MaxHandDistance +0.4, HandScale +0.15
+///     왕장갑:       stat=ClapRange +0.15, extraEffects = MaxHandDistance +0.4, HandScale +0.3
 ///     트랩:         kind=Consumable, consumable=Trap (다음 웨이브 첫 박수 때 생성)
 /// </summary>
 [CreateAssetMenu(menuName = "Sesco/Upgrade Data", fileName = "Upgrade_")]
