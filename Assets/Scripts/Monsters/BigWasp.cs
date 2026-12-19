@@ -55,9 +55,6 @@ public class BigWasp : MonsterBase
             originalColor = spriteRenderer.color;
         }
 
-        // 기존 프리팹 크기를 기준으로 3배 확대
-        transform.localScale *= 3f;
-
         SpawnInitialWasps();
     }
 

@@ -2103,9 +2103,9 @@ MonoBehaviour:
   - type: 4
     prefab: {fileID: 4328103237323561204, guid: f0e606967d2cd924bb1fdf7bd0fad16e, type: 3}
   - type: 5
-    prefab: {fileID: 7852777795516671766, guid: 99202668c150ee0478eef813864594e9, type: 3}
+    prefab: {fileID: 7496578363837873943, guid: a81034077194f6f4390f73207088b7ef, type: 3}
   - type: 6
-    prefab: {fileID: 6571835118136317466, guid: 0d00fb363cebb9e44a15c7c853e780c5, type: 3}
+    prefab: {fileID: 2051050183426751916, guid: e3f8a4dd8bf47e34aa35c4a089cacf57, type: 3}
   defaultMonsterPrefab: {fileID: 7575891626307603139, guid: 6d3360bc01de40649ab5fddeacb43f41, type: 3}
   monsterDeathEffect: {fileID: 5985634496115995770, guid: 463cf9f7af4680240898f6aeba3fe3e6, type: 3}
   deathEffectSortingOrder: 2
@@ -2130,7 +2130,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   baseClapCooldown: 1
-  baseClapRange: 0.9
+  baseClapRange: 0.7
   baseTimingWindow: 0.3
   baseHandSpeed: 5
   baseScoreMultiplier: 1

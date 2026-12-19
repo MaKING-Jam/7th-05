@@ -51,6 +51,10 @@ public static class GameEvents
     // ── 결과 ──────────────────────────────────
     public static event Action<GameResult> GameOver;
 
+    // ── 설정 ──────────────────────────────────
+    /// 음량 변경 (효과음 0~1, 배경음 0~1). 값은 SfxManager.SfxVolume / SfxManager.BgmVolume
+    public static event Action<float, float> VolumeChanged;
+
     public static void RaiseStateChanged(GameState prev, GameState next) => StateChanged?.Invoke(prev, next);
     public static void RaiseClapped(Vector2 pos, bool success) => Clapped?.Invoke(pos, success);
     public static void RaiseClapResolved(int hits, int kills) => ClapResolved?.Invoke(hits, kills);
@@ -69,6 +73,7 @@ public static class GameEvents
     public static void RaiseItemCountChanged(ConsumableType type, int count) => ItemCountChanged?.Invoke(type, count);
     public static void RaiseItemUsed(ConsumableType type, Vector2 pos) => ItemUsed?.Invoke(type, pos);
     public static void RaiseGameOver(GameResult result) => GameOver?.Invoke(result);
+    public static void RaiseVolumeChanged(float sfx, float bgm) => VolumeChanged?.Invoke(sfx, bgm);
 }
 
 /// 게임 종료 시 결과 (결과 화면/리더보드에서 사용)
