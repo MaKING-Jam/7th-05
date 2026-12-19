@@ -96,6 +96,8 @@ MonoBehaviour:
   moveSpeed: 5
   palmPoint: {fileID: 5184545690044557129}
   animator: {fileID: 1392419377091417809}
+  stunSound: {fileID: 8300000, guid: c90b50c0a69c6294e849375a4b718a28, type: 3}
+  stunEffectPrefab: {fileID: 9027514048236820043, guid: effb650189dc5714e9e9801b1cfb3991, type: 3}
 --- !u!114 &8999302089723950324
 MonoBehaviour:
   m_ObjectHideFlags: 0
