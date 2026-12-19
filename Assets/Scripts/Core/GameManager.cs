@@ -51,6 +51,8 @@ public class GameManager : MonoBehaviour
     public int WavesCleared { get; private set; }
     public int TotalKills { get; private set; }
     public GameResult LastResult { get; private set; }
+    /// 시간 초과 → 결과 화면까지 (failDelay) 동안 true. 이때는 몬스터 정지, 점수 없음, "시간 초과!" 표시
+    public bool IsTimeUp { get; private set; }
     /// 연속 타격 수 (기획: 박수로 몬스터를 맞힐 때마다 +1, 박수 실패 시 0, 시간 제한 없음)
     public int Combo { get; private set; }
     public float ComboMultiplier => ComboMultiplierFor(Combo);
@@ -179,7 +181,7 @@ public class GameManager : MonoBehaviour
 
     void HandleMonsterKilled(GameObject monster, int score)
     {
-        if (State != GameState.InGame) return;
+        if (State != GameState.InGame || IsTimeUp) return;
         TotalKills++;
         // 박수로 처치 → 모았다가 콤보 배율 적용. 폭탄 등 박수 밖 처치 → 배율 없이 바로
         if (ClapUtility.IsResolving)
@@ -202,7 +204,7 @@ public class GameManager : MonoBehaviour
         Vector2 positionSum = clapKillPositionSum;
         clapKillScore = 0;
         clapKillPositionSum = Vector2.zero;
-        if (State != GameState.InGame) return;
+        if (State != GameState.InGame || IsTimeUp) return;
 
         SetCombo(hits > 0 ? Combo + 1 : 0);
         int sum = killScore + MultiKillBonusFor(kills);
@@ -233,6 +235,7 @@ public class GameManager : MonoBehaviour
     void HandleWaveFailed(int wave)
     {
         if (State != GameState.InGame) return;
+        IsTimeUp = true;
         CancelPending();
         pending = StartCoroutine(After(failDelay, EndGame));
     }
@@ -276,6 +279,7 @@ public class GameManager : MonoBehaviour
 
     void SetState(GameState next)
     {
+        IsTimeUp = false;
         var prev = State;
         State = next;
         ApplyRoots(next);

@@ -79,14 +79,19 @@ public class DebugHUD : MonoBehaviour
             area.yMin = Mathf.Max(area.yMin, area.yMax - Mathf.Ceil(style.CalcHeight(content, area.width)));
         GUI.Label(area, content, style);
 
+        if (bigStyle == null)
+            bigStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 12f), alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold };
+
+        // 시간 초과: 결과 화면 전까지 화면 가운데 크게
+        if (gm.IsTimeUp)
+        {
+            bigStyle.normal.textColor = new Color(1f, 0.35f, 0.3f);
+            GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), "시간 초과!", bigStyle);
+        }
+
         // 강화 고르기 남은 시간: 화면 위 가운데 크게
         if (gm.State == GameState.ItemSelect && um != null && um.SelectTimeLeft > 0f)
         {
-            if (bigStyle == null)
-            {
-                bigStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 12f), alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold };
-                bigStyle.normal.textColor = Color.white;
-            }
             int s = Mathf.CeilToInt(um.SelectTimeLeft);
             bigStyle.normal.textColor = s <= 5 ? new Color(1f, 0.35f, 0.3f) : Color.white;
             GUI.Label(new Rect(0, Screen.height * 0.04f, Screen.width, Screen.height * 0.15f), $"남은 시간 {s}초", bigStyle);

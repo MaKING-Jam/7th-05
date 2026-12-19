@@ -154,6 +154,8 @@ public class WaveManager : MonoBehaviour
         {
             TimeRemaining = 0f;
             StopWave(false); // 남은 몬스터는 결과 화면 갈 때 정리됨
+            // 시간 초과 연출 동안 몬스터 정지 (이동·번식·말벌 돌진 모두 MonsterBase 컴포넌트의 Update)
+            foreach (var m in alive) if (m != null && m.TryGetComponent<MonsterBase>(out var mb)) mb.enabled = false;
             GameEvents.RaiseWaveFailed(CurrentIndex);
         }
     }
