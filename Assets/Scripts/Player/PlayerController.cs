@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -9,6 +7,9 @@ public class PlayerController : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private Transform palmPoint;
+    [SerializeField] private Animator animator;
+    public Animator Animator => animator;
+    public bool IsMovementLocked { get; private set; }
     public Vector2 PalmPointPosition => palmPoint.position;
     private PlayerInput input;
 
@@ -19,8 +20,10 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        Move();
+        if (!IsMovementLocked) Move();
     }
+
+    public void SetMovementLocked(bool locked) => IsMovementLocked = locked;
 
     private void Move()
     {

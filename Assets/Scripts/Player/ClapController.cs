@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class ClapController : MonoBehaviour
@@ -7,6 +5,7 @@ public class ClapController : MonoBehaviour
     [Header("Players")]
     [SerializeField] private PlayerController p1;
     [SerializeField] private PlayerController p2;
+    [SerializeField] private ClapAnimation clapAnimation;
     private PlayerInput p1Input;
     private PlayerInput p2Input;
 
@@ -34,6 +33,7 @@ public class ClapController : MonoBehaviour
     {
         p1Input = p1.GetComponent<PlayerInput>();
         p2Input = p2.GetComponent<PlayerInput>();
+        clapAnimation.Initialize(p1, p2);
     }
 
     private void OnEnable()
@@ -46,6 +46,14 @@ public class ClapController : MonoBehaviour
     {
         p1Input.OnClapPressed -= HandleP1Clap;
         p2Input.OnClapPressed -= HandleP2Clap;
+        clapAnimation.Cancel();
+        firstInput = null;
+        currentState = ClapState.Ready;
+    }
+
+    private void LateUpdate()
+    {
+        clapAnimation.UpdatePrepare(IsWithinClapDistance());
     }
 
     private void Update()
@@ -92,6 +100,7 @@ public class ClapController : MonoBehaviour
         switch (currentState)
         {
             case ClapState.Ready:
+                if (clapAnimation.IsClapping) return;
                 StartWaiting(player);
                 break;
 
@@ -102,6 +111,7 @@ public class ClapController : MonoBehaviour
                 break;
 
             case ClapState.Cooldown:
+                StartCooldown();
                 Debug.Log("박수 실패: 쿨타임 중");
                 break;
         }
@@ -130,6 +140,7 @@ public class ClapController : MonoBehaviour
         if (!IsWithinClapDistance()) //박수 입력 거리 판정
         {
             Debug.Log("박수 실패: 입력 거리 초과");
+            StartCooldown();
             return; 
         }
 
@@ -140,7 +151,7 @@ public class ClapController : MonoBehaviour
     private void Clap()
     {
         Vector2 clapCenter = GetClapCenter(); //공격 위치
-        Attack(clapCenter);
+        clapAnimation.PlayClap(clapCenter, Attack);
     }
 
     private bool IsWithinClapDistance()
