@@ -16,7 +16,8 @@ MonoBehaviour:
   description: "\uBC15\uC218 \uACF5\uACA9\uB825 +1\n\uCD5C\uB300: \uCC98\uCE58\uD55C
     \uBAAC\uC2A4\uD130\uAC00 \uD3ED\uBC1C(\uBC18\uACBD 100px, \uD53C\uD574 1, \uBC15\uC218\uB2F9
     \uCD5C\uB300 3\uBC88)"
-  icon: {fileID: 0}
+  cardSummary: "박수 공격력 ↑"
+  icon: {fileID: 21300000, guid: eabf6427e581e4e4c95b609064e6cf1e, type: 3}
   kind: 0
   stat: 8
   modifier: 0
