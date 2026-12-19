@@ -122,28 +122,28 @@ public class SfxManager : MonoBehaviour
         else if (from == GameState.Result) Play("restart");
     }
 
-    void OnClapped(Vector2 _, bool success) => Play(success ? "clap" : "clap_fail", success ? 1f : 0.7f);
+    void OnClapped(Vector2 _, bool success) => Play(success ? "clap" : "clap_fail");
 
     // 박수로 잡은 건 여기서 한 번에: 1마리 kill, 2마리 이상 multi_kill_2~5
     void OnClapResolved(int hits, int kills)
     {
-        if (kills == 1) Play("kill", 0.8f);
+        if (kills == 1) Play("kill");
         else if (kills >= 2) Play("multi_kill_" + Mathf.Min(kills, 5));
     }
 
     void OnSpawned(GameObject go)
     {
         if (go.name.Contains("Giant")) Play("boss_appear");
-        else Play("monster_spawn", 0.25f, 0.3f);
+        else Play("monster_spawn", 1f, 0.3f);
     }
 
     void OnKilled(GameObject go, int __)
     {
         if (go.name.Contains("Giant")) Play("boss_kill");
-        else if (!ClapUtility.IsResolving) Play("kill", 0.8f); // 폭탄 등 박수 밖에서 죽은 것
+        else if (!ClapUtility.IsResolving) Play("kill"); // 폭탄 등 박수 밖에서 죽은 것
     }
 
-    void OnOffered(IReadOnlyList<UpgradeData> _) => Play("upgrade_cards_open", 0.8f);
+    void OnOffered(IReadOnlyList<UpgradeData> _) => Play("upgrade_cards_open");
 
     void OnUpgrade(UpgradeData up)
     {
@@ -153,15 +153,15 @@ public class SfxManager : MonoBehaviour
 
     void OnCombo(int combo, float _)
     {
-        if (combo >= 2 && combo > lastCombo) Play("combo_up", 0.5f);
-        else if (combo == 0 && lastCombo >= 2) Play("combo_break", 0.7f);
+        if (combo >= 2 && combo > lastCombo) Play("combo_up");
+        else if (combo == 0 && lastCombo >= 2) Play("combo_break");
         lastCombo = combo;
     }
 
     void OnWaveStarted(int _)
     {
         lastTimerSecond = -1;
-        Play("wave_start", 0.7f);
+        Play("wave_start");
     }
 
     // 남은 10초부터 1초마다 째깍, 마지막 3초는 더 센 소리
