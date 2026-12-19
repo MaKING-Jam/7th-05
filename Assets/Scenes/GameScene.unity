@@ -2041,7 +2041,7 @@ MonoBehaviour:
   trapVisualPrefab: {fileID: 0}
   webRadiusPx: 300
   webDurationSec: 8
-  webVisualPrefab: {fileID: 0}
+  webVisualPrefab: {fileID: 8783809813265037788, guid: 45e65e9e75dceaa409db225e9d6d2813, type: 3}
   bombRadiusPx: 350
   bombDelaySec: 2
   bombDamage2: 2

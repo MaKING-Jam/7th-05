@@ -124,7 +124,7 @@ public class ItemInventory : MonoBehaviour
                 trap.Init(trapRadius, trapPullSpeed, trapDuration);
                 break;
             case ConsumableType.Web:
-                var web = Create<WebEffect>("Web", position, webVisualPrefab, webRadius);
+                var web = Create<WebEffect>("Web", position, webVisualPrefab);
                 web.Init(webRadius, webDuration);
                 break;
             case ConsumableType.Bomb:
@@ -135,13 +135,17 @@ public class ItemInventory : MonoBehaviour
         GameEvents.RaiseItemUsed(type, position);
     }
 
-    T Create<T>(string name, Vector2 pos, GameObject visualPrefab, float radius) where T : FieldEffect
+    T Create<T>(string name, Vector2 pos, GameObject visualPrefab, float? fallbackRadius = null) where T : FieldEffect
     {
         GameObject go = visualPrefab != null ? Instantiate(visualPrefab, pos, Quaternion.identity) : new GameObject(name);
         go.transform.position = pos;
         var fx = go.GetComponent<T>();
         if (fx == null) fx = go.AddComponent<T>();
-        if (visualPrefab == null) fx.DrawCircle(radius);
+        if (!visualPrefab)
+        {
+            if (fallbackRadius.HasValue) fx.DrawCircle(fallbackRadius.Value);
+            else Debug.LogWarning($"[ItemInventory] {name} Visual Prefab이 연결되지 않았습니다.", this);
+        }
         return fx;
     }
 

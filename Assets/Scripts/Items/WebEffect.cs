@@ -9,6 +9,13 @@ public class WebEffect : LockingFieldEffect
     {
         this.radius = radius;
         timeLeft = duration;
+
+        // Web.png의 좌우 투명 여백을 제외하고 높이를 판정 지름에 맞춘다.
+        if (TryGetComponent<SpriteRenderer>(out var visual) && visual.sprite)
+        {
+            float scale = 2f * radius / visual.sprite.bounds.size.y;
+            visual.transform.localScale = new Vector3(scale, scale, 1f);
+        }
     }
 
     void Update()
@@ -18,5 +25,4 @@ public class WebEffect : LockingFieldEffect
         LockInRadius(radius);
     }
 
-    protected override Color CircleColor => new Color(0.85f, 0.85f, 1f);
 }
