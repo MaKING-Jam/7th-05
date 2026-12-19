@@ -473,6 +473,10 @@ PrefabInstance:
       propertyPath: p2
       value: 
       objectReference: {fileID: 148326595}
+    - target: {fileID: 8465271092836451203, guid: 09cd10bb444bfaf48a55e97fb0537b95, type: 3}
+      propertyPath: contactEffect
+      value: 
+      objectReference: {fileID: 8771972552311404798, guid: 2c021d3f067c8134ebca830efee6a2fe, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
