@@ -1,12 +1,7 @@
 using UnityEngine;
-using UnityEngine.Events;
 
 public class Wasp : MonsterBase
 {
-    [Header("Hand References")]
-    [SerializeField] private Transform leftHand;
-    [SerializeField] private Transform rightHand;
-
     [Header("Attack Settings")]
     [SerializeField] private float attackInterval = 5f;
     [SerializeField] private float warningDuration = 0.5f;
@@ -14,10 +9,6 @@ public class Wasp : MonsterBase
     [SerializeField] private float maxDashDistance = 2.4f;
     [SerializeField] private float handHitRadius = 0.25f;
     [SerializeField] private float stunDuration = 2f;
-
-    [Header("Hand Stun Events")]
-    [SerializeField] private UnityEvent<float> leftHandStunEvent;
-    [SerializeField] private UnityEvent<float> rightHandStunEvent;
 
     private enum AttackState
     {
@@ -85,13 +76,14 @@ public class Wasp : MonsterBase
 
     private void StartWarning()
     {
-        Transform targetHand = FindNearestHand();
+        // 웨이브에서 생성된 프리팹은 씬의 손을 참조할 수 없어서 HandRegistry로 찾음
+        IHand targetHand = HandRegistry.Nearest(transform.position);
 
         if (targetHand == null)
             return;
 
         Vector2 direction =
-            (Vector2)targetHand.position - (Vector2)transform.position;
+            targetHand.Position - (Vector2)transform.position;
 
         if (direction.sqrMagnitude < 0.0001f)
             return;
@@ -103,37 +95,6 @@ public class Wasp : MonsterBase
         attackTimer = 0f;
         dashDistance = 0f;
         hasHitHand = false;
-    }
-
-    private Transform FindNearestHand()
-    {
-        Transform nearestHand = null;
-        float nearestDistance = float.MaxValue;
-
-        CheckNearestHand(leftHand, ref nearestHand, ref nearestDistance);
-        CheckNearestHand(rightHand, ref nearestHand, ref nearestDistance);
-
-        return nearestHand;
-    }
-
-    private void CheckNearestHand(
-        Transform hand,
-        ref Transform nearestHand,
-        ref float nearestDistance)
-    {
-        if (hand == null)
-            return;
-
-        float distance = Vector2.Distance(
-            transform.position,
-            hand.position
-        );
-
-        if (distance < nearestDistance)
-        {
-            nearestDistance = distance;
-            nearestHand = hand;
-        }
     }
 
     private void UpdateWarning()
@@ -208,26 +169,24 @@ public class Wasp : MonsterBase
         if (hasHitHand)
             return;
 
-        CheckOneHandHit(leftHand, leftHandStunEvent);
-        CheckOneHandHit(rightHand, rightHandStunEvent);
+        CheckOneHandHit(HandRegistry.Left);
+        CheckOneHandHit(HandRegistry.Right);
     }
 
-    private void CheckOneHandHit(
-        Transform hand,
-        UnityEvent<float> stunEvent)
+    private void CheckOneHandHit(IHand hand)
     {
         if (hand == null || hasHitHand)
             return;
 
         float distance = Vector2.Distance(
             transform.position,
-            hand.position
+            hand.Position
         );
 
         if (distance <= handHitRadius)
         {
             hasHitHand = true;
-            stunEvent?.Invoke(stunDuration);
+            hand.Stun(stunDuration);
         }
     }
 

@@ -1,10 +1,8 @@
 using UnityEngine;
 
-public class Roach : MonsterBase
+public class Cockroach : MonsterBase
 {
     [Header("Hand Detection")]
-    [SerializeField] private Transform leftHand;
-    [SerializeField] private Transform rightHand;
     [SerializeField] private float detectionRadius = 1.2f;
 
     [Header("Escape Settings")]
@@ -67,42 +65,19 @@ public class Roach : MonsterBase
 
     private void CheckHands()
     {
-        Transform nearestHand = null;
-        float nearestDistance = detectionRadius;
+        // 웨이브에서 생성된 프리팹은 씬의 손을 참조할 수 없어서 HandRegistry로 찾음
+        IHand hand = HandRegistry.Nearest(transform.position);
 
-        CheckHandDistance(leftHand, ref nearestHand, ref nearestDistance);
-        CheckHandDistance(rightHand, ref nearestHand, ref nearestDistance);
-
-        if (nearestHand != null)
+        if (hand != null && Vector2.Distance(transform.position, hand.Position) <= detectionRadius)
         {
-            StartEscape(nearestHand);
+            StartEscape(hand.Position);
         }
     }
 
-    private void CheckHandDistance(
-        Transform hand,
-        ref Transform nearestHand,
-        ref float nearestDistance)
-    {
-        if (hand == null)
-            return;
-
-        float distance = Vector2.Distance(
-            transform.position,
-            hand.position
-        );
-
-        if (distance <= nearestDistance)
-        {
-            nearestDistance = distance;
-            nearestHand = hand;
-        }
-    }
-
-    private void StartEscape(Transform hand)
+    private void StartEscape(Vector2 handPosition)
     {
         Vector2 awayDirection =
-            (Vector2)transform.position - (Vector2)hand.position;
+            (Vector2)transform.position - handPosition;
 
         if (awayDirection.sqrMagnitude < 0.0001f)
         {
