@@ -67,4 +67,15 @@ public class FruitFly : MonsterBase
 
         transform.localScale = childScale;
     }
+
+    // 대왕초파리가 생성한 초파리 초기화
+    public void InitializeSpecialOffspring(int points)
+    {
+        canBreed = false;
+        breedingTimer = 0f;
+        scoreValue = points;
+
+        // 대왕초파리의 새끼는 번식하지 않음
+        GivesScore = points > 0;
+    }
 }
