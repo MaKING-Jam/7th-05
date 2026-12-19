@@ -7,8 +7,11 @@ public class Wasp : MonsterBase
     [SerializeField] private float warningDuration = 0.5f;
     [SerializeField] private float dashSpeed = 4.8f;
     [SerializeField] private float maxDashDistance = 2.4f;
-    [SerializeField] private float handHitRadius = 0.25f;
+    [SerializeField] private float handHitRadius = 0.7f;
     [SerializeField] private float stunDuration = 2f;
+
+    [Header("Visual Settings")]
+    [SerializeField] private SpriteRenderer spriteRenderer;
 
     private enum AttackState
     {
@@ -25,6 +28,8 @@ public class Wasp : MonsterBase
 
     private Vector2 dashDirection;
     private bool hasHitHand = false;
+    
+    private Color originalColor;
 
     protected override void Awake()
     {
@@ -34,11 +39,25 @@ public class Wasp : MonsterBase
         directionChangeInterval = 1f;
 
         base.Awake();
+
+        // SpriteRenderer 연결 및 원래 색상 저장
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        if (spriteRenderer != null)
+        {
+            originalColor = spriteRenderer.color;
+        }
     }
 
     protected override void Update()
     {
         base.Update();
+
+        if (IsDead || MonsterStatus.IsLocked(gameObject))
+            return;
 
         switch (attackState)
         {
@@ -52,8 +71,15 @@ public class Wasp : MonsterBase
         }
     }
 
+    // 경고 중에는 정지하고, 돌진 중에는 돌진 이동
     protected override void Move()
     {
+        if (attackState == AttackState.Warning)
+        {
+            // 공격 예고 중 이동 정지
+            return;
+        }
+
         if (attackState == AttackState.Dashing)
         {
             MoveDuringDash();
@@ -64,6 +90,7 @@ public class Wasp : MonsterBase
         }
     }
 
+    // 공격 주기 확인
     private void UpdateAttackTimer()
     {
         attackTimer += Time.deltaTime;
@@ -74,9 +101,9 @@ public class Wasp : MonsterBase
         }
     }
 
+    // 가장 가까운 손을 대상으로 공격 예고
     private void StartWarning()
     {
-        // 웨이브에서 생성된 프리팹은 씬의 손을 참조할 수 없어서 HandRegistry로 찾음
         IHand targetHand = HandRegistry.Nearest(transform.position);
 
         if (targetHand == null)
@@ -97,6 +124,7 @@ public class Wasp : MonsterBase
         hasHitHand = false;
     }
 
+    // 0.5초간 공격 예고
     private void UpdateWarning()
     {
         warningTimer += Time.deltaTime;
@@ -105,9 +133,16 @@ public class Wasp : MonsterBase
         {
             attackState = AttackState.Dashing;
             warningTimer = 0f;
+
+            // 돌진 시작 시 빨간색으로 변경
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.color = Color.red;
+            }
         }
     }
 
+    // 직선 돌진
     private void MoveDuringDash()
     {
         float remainingDistance = maxDashDistance - dashDistance;
@@ -164,6 +199,7 @@ public class Wasp : MonsterBase
         }
     }
 
+    // 양손 피격 판정
     private void CheckHandHit()
     {
         if (hasHitHand)
@@ -190,9 +226,16 @@ public class Wasp : MonsterBase
         }
     }
 
+    // 돌진 종료
     private void EndDash()
     {
         attackState = AttackState.Normal;
         dashDistance = 0f;
+
+        // 원래 색상으로 복구
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = originalColor;
+        }
     }
 }

@@ -26,6 +26,7 @@ public class MaxLevelEffects : MonoBehaviour
     const float LaserTravelTime = 0.14f;
     const float LaserHoldTime = 0.08f;
     const float LaserFadeTime = 0.2f;
+    public const float LaserLength = 4f;         // 카메라 없을 때만 쓰는 반쪽 길이 (평소엔 화면 끝까지)
     public const float LaserWidth = 0.6f;        // 두께 (기획 미정, 임시 60px)
     public const float DashTime = 3f;
     public const float DashSpeedMul = 1.5f;
@@ -139,22 +140,14 @@ public class MaxLevelEffects : MonoBehaviour
 
     static int CrossLaser(Vector2 pos)
     {
+        var done = new HashSet<IDamageable>();
+        // 화면 끝까지: 중점이 어디든 화면을 덮도록 화면 가로/세로 전체 길이를 반쪽 길이로 씀
         var cam = Camera.main;
-        Rect bounds;
-        if (cam)
-        {
-            float depth = -cam.transform.position.z;
-            Vector2 min = cam.ViewportToWorldPoint(new Vector3(0, 0, depth));
-            Vector2 max = cam.ViewportToWorldPoint(new Vector3(1, 1, depth));
-            bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-        }
-        else if (WaveManager.Instance) bounds = WaveManager.Instance.PlayRect;
-        else return 0;
-
-        // 박수 점수와 연쇄 폭발이 확정되기 전에 양 축의 피해를 한 번만 처리한다.
-        var targets = new HashSet<IDamageable>();
-        var colliders = new List<Collider2D>();
-        void Fire(Vector2 a, Vector2 b)
+        float halfH = cam != null && cam.orthographic ? cam.orthographicSize * 2f : LaserLength;
+        float halfW = cam != null && cam.orthographic ? cam.orthographicSize * cam.aspect * 2f : LaserLength;
+        Vector2 horiz = new Vector2(halfW * 2f, LaserWidth);
+        Vector2 vert = new Vector2(LaserWidth, halfH * 2f);
+        foreach (var size in new[] { horiz, vert })
         {
             Vector2 size = Vector2.Max(b - a, Vector2.one * LaserWidth);
             var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
@@ -171,6 +164,9 @@ public class MaxLevelEffects : MonoBehaviour
         Fire(new Vector2(bounds.xMin, pos.y), new Vector2(bounds.xMax, pos.y));
         Fire(new Vector2(pos.x, bounds.yMin), new Vector2(pos.x, bounds.yMax));
         return targets.Count;
+        Flash.Line(pos + Vector2.left * halfW, pos + Vector2.right * halfW, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
+        Flash.Line(pos + Vector2.down * halfH, pos + Vector2.up * halfH, LaserWidth, new Color(1f, 0.3f, 0.6f), 0.3f);
+        return done.Count;
     }
 
     void Update()
