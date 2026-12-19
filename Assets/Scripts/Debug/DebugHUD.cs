@@ -72,6 +72,11 @@ public class DebugHUD : MonoBehaviour
                 break;
         }
 
-        GUI.Label(new Rect(20, 20, Screen.width - 40, Screen.height - 40), sb.ToString(), style);
+        // 웨이브 진행 중에는 상단 중앙의 타이머를 가리지 않도록 하단에 표시한다.
+        var content = new GUIContent(sb.ToString());
+        var area = new Rect(20, 20, Screen.width - 40, Screen.height - 40);
+        if (gm.State == GameState.InGame)
+            area.yMin = Mathf.Max(area.yMin, area.yMax - Mathf.Ceil(style.CalcHeight(content, area.width)));
+        GUI.Label(area, content, style);
     }
 }
