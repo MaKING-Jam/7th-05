@@ -134,14 +134,14 @@ public static class ClapUtility
             GameEvents.MonsterKilled += OnKilledWhileResolving;
             try
             {
-                // 최대 강화 특수 효과: 박수 공격 3회마다 (MaxLevelEffects)
-                bool special = MaxLevelEffects.RegisterAttack();
-                bool giant = special && MaxLevelEffects.BigGloveMaxed;
+                // 최대 강화 특수 효과: 박수 공격 N회마다 (MaxLevelEffects)
+                int attackCount = MaxLevelEffects.RegisterAttack();
+                bool giant = MaxLevelEffects.IsGiantTurn(attackCount);
                 int damage = PlayerStats.ClapDamage;
                 hits = DamageInRadius(position,
                     giant ? MaxLevelEffects.GiantRadius : PlayerStats.ClapRange,
                     giant ? Mathf.Max(MaxLevelEffects.GiantDamage, damage) : damage, DamageSource.Clap);
-                if (special) hits += MaxLevelEffects.TriggerAfterClap(position);
+                hits += MaxLevelEffects.TriggerAfterClap(position, attackCount);
                 // 파워 장갑 최대: 이번 박수로 처치된 몬스터가 폭발 (폭발 처치도 연쇄, 박수당 최대 3번)
                 if (MaxLevelEffects.PowerGloveMaxed) hits += MaxLevelEffects.ChainExplosions(killPositions);
             }

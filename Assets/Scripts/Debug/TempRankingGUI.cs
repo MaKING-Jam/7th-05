@@ -10,6 +10,9 @@ public class TempRankingGUI : MonoBehaviour
     const bool Enabled = true; // 정식 UI 나오면 false 또는 파일 삭제
 
     string nameInput;
+
+    /// 메인 화면 이름 칸에 글자 치는 중이면 true → 손 이동·박수 막음 (ClapController, PlayerController)
+    public static bool IsTyping { get; private set; }
     GUIStyle box, label;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -26,10 +29,12 @@ public class TempRankingGUI : MonoBehaviour
     void OnGUI()
     {
         var gm = GameManager.Instance;
-        if (gm == null) return;
+        if (gm == null) { IsTyping = false; return; }
         box ??= new GUIStyle(GUI.skin.box) { fontSize = 22, alignment = TextAnchor.UpperCenter };
         label ??= new GUIStyle(GUI.skin.label) { fontSize = 20 };
 
+        if (gm.State != GameState.Main && GUIUtility.keyboardControl != 0) GUIUtility.keyboardControl = 0; // 메인 밖에선 이름 칸 포커스 해제
+        IsTyping = gm.State == GameState.Main && GUI.GetNameOfFocusedControl() == "tempName";
         if (gm.State == GameState.Main)
         {
             var r = new Rect(Screen.width / 2f - 180, 20, 360, 90);

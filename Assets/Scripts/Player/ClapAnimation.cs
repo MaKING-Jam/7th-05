@@ -114,10 +114,12 @@ public sealed class ClapAnimation : MonoBehaviour
 
         chargeEffect.transform.position = center;
         if (!chargeEffect.isPlaying) chargeEffect.Play(true);
+        SfxManager.StartLoop("charge"); // [김유나] 기 모을 때 우오오옹 (이미 나고 있으면 그대로)
     }
 
     private void StopCharge()
     {
+        SfxManager.StopLoop("charge");
         if (chargeEffect && !chargeEffect.isStopped)
             chargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }

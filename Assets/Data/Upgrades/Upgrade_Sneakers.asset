@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: "\uC6B4\uB3D9\uD654"
   description: "\uC190 \uC774\uB3D9 \uC18D\uB3C4 +50px/s\n\uCD5C\uB300: 3\uBC88\uC9F8
-    \uBC15\uC218\uB9C8\uB2E4 3\uCD08\uAC04 \uC9C8\uC8FC(\uC18D\uB3C4 +50%, \uC2A4\uD134
+    \uBC15\uC218\uB9C8\uB2E4 3\uCD08\uAC04 \uC9C8\uC8FC(\uC18D\uB3C4 2.2\uBC30, \uC2A4\uD134
     \uBB34\uC2DC)"
   cardSummary: "손 이동 속도 ↑"
   icon: {fileID: 21300000, guid: d548a197b5d14c04fb988cc46821495b, type: 3}
@@ -25,7 +25,7 @@ MonoBehaviour:
   extraEffects: []
   maxEffectTitleImage: {fileID: 21300000, guid: a83ba9384d905c44f94651d4d3f6a3b6, type: 3}
   maxEffectTitle: "[슈퍼울트라와다다 질주]"
-  maxEffectDescription: "박수 3회마다 3초 동안 이동 속도가 50% 증가하고 기절을 무시합니다."
+  maxEffectDescription: "박수 3회마다 3초 동안 이동 속도가 2배 넘게 빨라지고 기절을 무시합니다."
   maxEffectSound: {fileID: 0}
   consumable: 0
   charges: 1

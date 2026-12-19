@@ -98,19 +98,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a41ff999343820745b09c93f5104cdd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 1
-  moveSpeed: 1.8
-  scoreValue: 100
+  maxHealth: 7
+  moveSpeed: 2.4
+  scoreValue: 700
   movementArea: {fileID: 0}
-  directionChangeInterval: 1.5
+  directionChangeInterval: 1
   edgePadding: 0.2
   attackInterval: 3
   warningDuration: 0.5
   dashSpeed: 6
   dashDuration: 0.5
-  handHitRadius: 0.25
-  stunDuration: 2
+  handHitRadius: 0.8
+  stunDuration: 3
   spriteRenderer: {fileID: 0}
+  showDashArrow: 0
+  arrowColor: {r: 1, g: 0.15, b: 0.1, a: 0.75}
+  arrowWidth: 0.18
   initialWaspCount: 3
   waspPrefab: {fileID: 8130584392366629483, guid: 675faf032c6989246b3d7bc27323f411, type: 3}
 --- !u!58 &4183946864720528665
@@ -147,4 +150,4 @@ CircleCollider2D:
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0.23874004}
   serializedVersion: 2
-  m_Radius: 2.8670502
+  m_Radius: 2.2936

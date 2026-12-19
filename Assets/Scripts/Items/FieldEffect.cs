@@ -41,7 +41,7 @@ public abstract class FieldEffect : MonoBehaviour
         if (shader == null) shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (shader != null) lr.material = new Material(shader);
         lr.startColor = lr.endColor = CircleColor;
-        lr.sortingOrder = 1;
+        lr.sortingOrder = -1; // [김유나] 벌레보다 아래
         for (int i = 0; i < segments; i++)
         {
             float a = i * Mathf.PI * 2f / segments;

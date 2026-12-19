@@ -7,11 +7,15 @@ public class BigWasp : MonsterBase
     [SerializeField] private float warningDuration = 0.5f;
     [SerializeField] private float dashSpeed = 6f;
     [SerializeField] private float dashDuration = 0.5f;
-    [SerializeField] private float handHitRadius = 0.7f;
-    [SerializeField] private float stunDuration = 2f;
+    [SerializeField] private float handHitRadius = 0.5f;
+    [SerializeField] private float stunDuration = 3f;
 
     [Header("Visual Settings")]
     [SerializeField] private SpriteRenderer spriteRenderer;
+    [Tooltip("공격 예고 때 돌진 경로 화살표")]
+    [SerializeField] private bool showDashArrow = true;
+    [SerializeField] private Color arrowColor = new Color(1f, 0.15f, 0.1f, 0.75f);
+    [SerializeField] private float arrowWidth = 0.18f;
 
     [Header("Initial Spawn Settings")]
     [SerializeField] private int initialWaspCount = 3;
@@ -32,17 +36,16 @@ public class BigWasp : MonsterBase
 
     private Vector2 dashDirection;
     private bool hasHitHand = false;
+    private DashArrow arrow;
 
     private Color originalColor;
 
     protected override void Awake()
     {
-        maxHealth = 5;
-        moveSpeed = 2.4f;
-        scoreValue = 700;
-        directionChangeInterval = 1f;
-
         base.Awake();
+
+        // [김유나] 머리 위 체력바
+        if (GetComponent<BossHealthBar>() == null) gameObject.AddComponent<BossHealthBar>();
 
         // SpriteRenderer 연결 및 원래 색상 저장
         if (spriteRenderer == null)
@@ -151,6 +154,12 @@ public class BigWasp : MonsterBase
         attackTimer = 0f;
         dashTimer = 0f;
         hasHitHand = false;
+
+        if (showDashArrow)
+        {
+            if (arrow == null) arrow = DashArrow.Create(transform, arrowColor, arrowWidth);
+            arrow.Show(transform.position, dashDirection, dashSpeed * dashDuration);
+        }
     }
 
     // 0.5초간 공격 예고
@@ -186,25 +195,11 @@ public class BigWasp : MonsterBase
             (Vector2)transform.position
             + dashDirection * moveDistance;
 
-        Bounds bounds = MovementBounds;
-
-        float minX = bounds.min.x + edgePadding;
-        float maxX = bounds.max.x - edgePadding;
-        float minY = bounds.min.y + edgePadding;
-        float maxY = bounds.max.y - edgePadding;
-
-        bool hitBoundary =
-            nextPosition.x < minX ||
-            nextPosition.x > maxX ||
-            nextPosition.y < minY ||
-            nextPosition.y > maxY;
-
-        if (hitBoundary)
+        // [김유나] 타이머 자리도 막음
+        if (ClampToArea(ref nextPosition))
         {
-            nextPosition.x = Mathf.Clamp(nextPosition.x, minX, maxX);
-            nextPosition.y = Mathf.Clamp(nextPosition.y, minY, maxY);
-
             transform.position = nextPosition;
+            CheckHandHit();
             EndDash();
             return;
         }
@@ -253,6 +248,7 @@ public class BigWasp : MonsterBase
     {
         attackState = AttackState.Normal;
         dashTimer = 0f;
+        if (arrow != null) arrow.Hide();
 
         // 원래 색상으로 복구
         if (spriteRenderer != null)

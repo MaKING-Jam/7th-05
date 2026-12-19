@@ -99,18 +99,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 1
-  moveSpeed: 1.8
-  scoreValue: 100
+  moveSpeed: 2.4
+  scoreValue: 300
   movementArea: {fileID: 0}
-  directionChangeInterval: 1.5
+  directionChangeInterval: 1
   edgePadding: 0.2
-  attackInterval: 5
+  attackIntervalMin: 2
+  attackIntervalMax: 4
+  firstAttackMin: 1
   warningDuration: 0.5
-  dashSpeed: 4.8
-  maxDashDistance: 2.4
-  handHitRadius: 0.25
-  stunDuration: 2
+  dashSpeed: 7
+  maxDashDistance: 4.8
+  handHitRadius: 0.5
+  stunDuration: 3
   spriteRenderer: {fileID: 0}
+  showDashArrow: 0
+  arrowColor: {r: 1, g: 0.15, b: 0.1, a: 0.75}
+  arrowWidth: 0.1
 --- !u!58 &3497662524249776485
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -145,4 +150,4 @@ CircleCollider2D:
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0.21510667}
   serializedVersion: 2
-  m_Radius: 2.890203
+  m_Radius: 2.3122
