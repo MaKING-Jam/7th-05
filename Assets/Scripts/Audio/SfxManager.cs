@@ -62,6 +62,44 @@ public class SfxManager : MonoBehaviour
         instance.source.PlayOneShot(clips[i], volume);
     }
 
+    // ───────── 반복 소리 (기 모으기 "우오오옹") ─────────
+    AudioSource loopSource;
+    string loopName;
+    float loopStart;
+
+    /// 반복 재생 시작 (이미 같은 소리가 나고 있으면 그대로). rise 초 동안 음이 점점 올라감
+    public static void StartLoop(string name, float volume = 0.6f, float rise = 1.2f)
+    {
+        if (instance == null) return;
+        var s = instance.loopSource;
+        if (s.isPlaying && instance.loopName == name) return;
+        var clips = instance.Clips(name);
+        if (clips.Length == 0) return;
+        s.clip = clips[0];
+        s.volume = SfxVolume * volume;
+        s.pitch = 0.8f;
+        instance.loopName = name;
+        instance.loopStart = Time.unscaledTime;
+        instance.loopRise = rise;
+        s.Play();
+    }
+
+    public static void StopLoop(string name)
+    {
+        if (instance == null || !instance.loopSource.isPlaying || instance.loopName != name) return;
+        instance.loopSource.Stop();
+    }
+
+    float loopRise = 1.2f;
+
+    void LateUpdate()
+    {
+        if (loopSource == null || !loopSource.isPlaying) return;
+        // 우오오옹: 0.8 → 1.25 로 음이 올라가며 기가 모이는 느낌
+        float t = loopRise > 0f ? Mathf.Clamp01((Time.unscaledTime - loopStart) / loopRise) : 1f;
+        loopSource.pitch = Mathf.Lerp(0.8f, 1.25f, t * (2f - t));
+    }
+
     // 효과음 세트와 무관하게 프리팹에 지정된 클립을 재생한다.
     public static void PlayClip(AudioClip clip)
     {
@@ -91,6 +129,9 @@ public class SfxManager : MonoBehaviour
         source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.volume = SfxVolume;
+        loopSource = gameObject.AddComponent<AudioSource>();
+        loopSource.playOnAwake = false;
+        loopSource.loop = true;
         LogSet();
     }
 

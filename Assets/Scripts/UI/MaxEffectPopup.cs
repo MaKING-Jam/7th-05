@@ -76,12 +76,8 @@ public sealed class MaxEffectPopup : MonoBehaviour
         var font = card ? card.GetComponentInChildren<TMP_Text>(true)?.font : null;
         title = CreateText("Title", font, 200f, .24f, .76f);
         title.fontStyle = FontStyles.Bold;
-        // 노랑 → 주황 그라데이션 + 굵은 테두리
-        title.color = Color.white; // 그라데이션은 color 에 곱해짐
-        title.enableVertexGradient = true;
-        title.colorGradient = new VertexGradient(
-            new Color(1f, .97f, .35f), new Color(1f, .97f, .35f),
-            new Color(1f, .45f, .1f), new Color(1f, .3f, .35f));
+        // 무지개색 (글자마다 색이 흘러감, ApplyRainbow) + 굵은 테두리
+        title.color = Color.white;
         title.outlineWidth = .25f;
         title.outlineColor = new Color32(60, 10, 0, 255);
         description = CreateText("Description", font, 64f, .02f, .24f);
@@ -112,6 +108,28 @@ public sealed class MaxEffectPopup : MonoBehaviour
         return label;
     }
 
+    // 글자마다 무지개색, 시간에 따라 흘러감
+    void ApplyRainbow(float time)
+    {
+        title.ForceMeshUpdate();
+        var info = title.textInfo;
+        for (int i = 0; i < info.characterCount; i++)
+        {
+            var c = info.characterInfo[i];
+            if (!c.isVisible) continue;
+            var colors = info.meshInfo[c.materialReferenceIndex].colors32;
+            float h = Mathf.Repeat(i * .07f - time * .5f, 1f);
+            Color32 top = Color.HSVToRGB(h, .75f, 1f);
+            Color32 bottom = Color.HSVToRGB(Mathf.Repeat(h + .06f, 1f), .9f, 1f);
+            int v = c.vertexIndex;
+            colors[v] = bottom;     // 왼쪽 아래
+            colors[v + 1] = top;    // 왼쪽 위
+            colors[v + 2] = top;    // 오른쪽 위
+            colors[v + 3] = bottom; // 오른쪽 아래
+        }
+        title.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
+    }
+
     IEnumerator Play()
     {
         group.gameObject.SetActive(true);
@@ -131,6 +149,7 @@ public sealed class MaxEffectPopup : MonoBehaviour
                 // 튀어나오기 (1.6배 → 1배) + 살짝 숨쉬기
                 float pop = t < PopTime ? Mathf.Lerp(1.6f, 1f, 1f - (1f - t / PopTime) * (1f - t / PopTime)) : 1f + Mathf.Sin(t * 8f) * .03f;
                 title.rectTransform.localScale = Vector3.one * pop;
+                ApplyRainbow(t);
                 yield return null;
             }
             title.rectTransform.localScale = Vector3.one;
