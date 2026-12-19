@@ -1,4 +1,5 @@
 using System.Text;
+using TMPro;
 using UnityEngine;
 
 /// <summary>
@@ -35,6 +36,7 @@ public class DebugHUD : MonoBehaviour
         {
             style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 40f) };
             style.normal.textColor = Color.white;
+            style.font = KoreanFont();
         }
 
         sb.Clear();
@@ -80,7 +82,7 @@ public class DebugHUD : MonoBehaviour
         GUI.Label(area, content, style);
 
         if (bigStyle == null)
-            bigStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 12f), alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold };
+            bigStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 12f), alignment = TextAnchor.UpperCenter, font = KoreanFont() }; // 폰트가 이미 굵어서 Bold 빼야 안 늘어남
 
         // 시간 초과: 결과 화면 전까지 화면 가운데 크게
         if (gm.IsTimeUp)
@@ -99,4 +101,11 @@ public class DebugHUD : MonoBehaviour
     }
 
     GUIStyle bigStyle;
+
+    // 웹 빌드엔 OS 한글 폰트가 없어서 OnGUI 글자가 안 보임 → TMP 기본 폰트(카페24 써라운드)의 원본 ttf 사용
+    static Font KoreanFont()
+    {
+        var fa = TMP_Settings.instance != null ? TMP_Settings.defaultFontAsset : null;
+        return fa != null ? fa.sourceFontFile : null;
+    }
 }
