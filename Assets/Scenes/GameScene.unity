@@ -584,6 +584,8 @@ MonoBehaviour:
   - type: 4
     prefab: {fileID: 4328103237323561204, guid: f0e606967d2cd924bb1fdf7bd0fad16e, type: 3}
   defaultMonsterPrefab: {fileID: 7575891626307603139, guid: 6d3360bc01de40649ab5fddeacb43f41, type: 3}
+  monsterDeathEffect: {fileID: 5985634496115995770, guid: 463cf9f7af4680240898f6aeba3fe3e6, type: 3}
+  deathEffectSortingOrder: 2
   playArea: {fileID: 588624124}
   fallbackPlayRect:
     serializedVersion: 2
