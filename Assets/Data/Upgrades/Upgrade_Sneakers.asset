@@ -23,6 +23,7 @@ MonoBehaviour:
   modifier: 0
   value: 0.5
   extraEffects: []
+  maxEffectTitleImage: {fileID: 21300000, guid: a83ba9384d905c44f94651d4d3f6a3b6, type: 3}
   maxEffectTitle: "[슈퍼울트라와다다 질주]"
   maxEffectDescription: "박수 3회마다 3초 동안 이동 속도가 2배 넘게 빨라지고 기절을 무시합니다."
   maxEffectSound: {fileID: 0}

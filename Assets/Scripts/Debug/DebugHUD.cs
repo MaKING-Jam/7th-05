@@ -21,6 +21,7 @@ public class DebugHUD : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.Paused) return;
         if (Input.GetKeyDown(toggleKey)) show = !show;
         if (Input.GetKeyDown(killAllKey) && WaveManager.Instance != null) WaveManager.Instance.DebugKillAll();
         if (Input.GetKeyDown(skipWaveKey) && GameManager.Instance != null) GameManager.Instance.DebugSkipWave();
@@ -29,6 +30,7 @@ public class DebugHUD : MonoBehaviour
 
     void OnGUI()
     {
+        if (GameManager.Paused) return;
         if (!show) return;
         var gm = GameManager.Instance;
         var wm = WaveManager.Instance;

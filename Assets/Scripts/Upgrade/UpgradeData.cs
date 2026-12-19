@@ -38,6 +38,8 @@ public class UpgradeData : ScriptableObject
     public StatEffect[] extraEffects;
 
     [Header("최대 강화 획득 팝업")]
+    public Sprite maxEffectTitleImage;
+    [Tooltip("제목 이미지가 없을 때 사용할 이름")]
     public string maxEffectTitle;
     [TextArea(2, 4)] public string maxEffectDescription;
     public AudioClip maxEffectSound;

@@ -46,6 +46,33 @@ public class GameManager : MonoBehaviour
     [SerializeField] bool skipMainForTesting = false;
 
     public GameState State { get; private set; } = GameState.Main;
+    // 정지는 웨이브를 벗어나지 않으므로 StateChanged를 발생시키지 않는다.
+    public bool IsPaused { get; private set; }
+    public static bool Paused => Instance != null && Instance.IsPaused;
+    public bool CanPause => isActiveAndEnabled && State == GameState.InGame && !IsTimeUp && pending == null && !IsPaused;
+    public event Action PauseChanged;
+    float previousScale;
+    bool previousAudioPause;
+
+    public void Pause()
+    {
+        if (!CanPause) return;
+        previousScale = Time.timeScale;
+        previousAudioPause = AudioListener.pause;
+        IsPaused = true;
+        Time.timeScale = 0f;
+        AudioListener.pause = true;
+        PauseChanged?.Invoke();
+    }
+
+    public void Resume()
+    {
+        if (!IsPaused) return;
+        IsPaused = false;
+        Time.timeScale = previousScale;
+        AudioListener.pause = previousAudioPause;
+        PauseChanged?.Invoke();
+    }
     public int Score { get; private set; }
     public int CurrentWave { get; private set; }   // 0부터 (화면 표시는 +1)
     public int WavesCleared { get; private set; }
@@ -95,6 +122,7 @@ public class GameManager : MonoBehaviour
 
     void OnDisable()
     {
+        Resume();
         GameEvents.MonsterKilled -= HandleMonsterKilled;
         GameEvents.WaveCleared -= HandleWaveCleared;
         GameEvents.WaveFailed -= HandleWaveFailed;
@@ -279,6 +307,7 @@ public class GameManager : MonoBehaviour
 
     void SetState(GameState next)
     {
+        Resume();
         IsTimeUp = false;
         var prev = State;
         State = next;

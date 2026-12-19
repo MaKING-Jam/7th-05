@@ -188,6 +188,7 @@ public class MaxLevelEffects : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.Paused) return;
         if (giantTimer > 0f) giantTimer -= Time.deltaTime;
         if (dashTimer > 0f) dashTimer -= Time.deltaTime;
         if (caffeineTimer > 0f) caffeineTimer -= Time.deltaTime;

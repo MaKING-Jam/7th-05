@@ -23,6 +23,7 @@ MonoBehaviour:
   modifier: 0
   value: 1
   extraEffects: []
+  maxEffectTitleImage: {fileID: 21300000, guid: 462684b8df0b23249b3126b24f966b15, type: 3}
   maxEffectTitle: "[초필살 핵주먹]"
   maxEffectDescription: "박수로 처치한 몬스터가 폭발합니다. 박수 한 번에 최대 3번까지 연쇄 폭발합니다."
   maxEffectSound: {fileID: 0}
