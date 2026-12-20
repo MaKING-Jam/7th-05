@@ -611,6 +611,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mainPanel: {fileID: 0}
+  tutorialPanel0: {fileID: 0}
   tutorialPanel1: {fileID: 0}
   tutorialPanel2: {fileID: 0}
   nameInputSceneName: NameInputScene
@@ -1181,7 +1182,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &551022048
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2193,6 +2194,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mainPanel: {fileID: 1211704133}
+  tutorialPanel0: {fileID: 0}
   tutorialPanel1: {fileID: 995303921}
   tutorialPanel2: {fileID: 1767939326}
   nameInputSceneName: NameInputScene
@@ -3844,7 +3846,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1122973156}
         m_TargetAssemblyTypeName: MainMenuController, Assembly-CSharp
-        m_MethodName: ShowTutorial2
+        m_MethodName: ShowTutorial1
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
