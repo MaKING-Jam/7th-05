@@ -24,7 +24,7 @@ public class Beetle : MonsterBase
         // SpriteRenderer 연결
         if (spriteRenderer == null)
         {
-            spriteRenderer = GetComponent<SpriteRenderer>();
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
         // 원래 색상 저장

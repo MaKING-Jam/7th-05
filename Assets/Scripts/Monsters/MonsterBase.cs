@@ -64,7 +64,7 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
             moveDirection = Vector2.right;
         }
 
-        body = GetComponent<SpriteRenderer>();
+        body = GetComponentInChildren<SpriteRenderer>();
         previousX = transform.position.x;
         if (body) body.flipX = moveDirection.x > 0f;
 
