@@ -6,9 +6,9 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
-/// Sesco → 3. WebGL 빌드 (디버그 있음: Builds/WebGL, 디버그 없음: Builds/WebGL_NoDebug)
+/// Sesco → 3. 일반판 (Builds/WebGL_Release): 디버그 키·HUD 끔, 온라인 랭킹 저장 켬 (SESCO_NO_DEBUG)
+/// Sesco → 4. 디버그판 (Builds/WebGL_Debug): 디버그 키·HUD 켬, 온라인 랭킹 저장 끔
 /// itch.io 업로드용 설정(압축 끔 = 어느 서버에서도 실행됨).
-/// 디버그 없음 빌드는 SESCO_NO_DEBUG 를 켜서 DebugFlags.Enabled 가 false (디버그 키·HUD 전부 꺼짐).
 /// 결과 폴더 안의 파일들(index.html, Build, TemplateData)을 바로 zip 하면 됨 (폴더째 X).
 /// </summary>
 public static class SescoBuild
@@ -21,11 +21,11 @@ public static class SescoBuild
         "Assets/Scenes/GameScene.unity",
     };
 
-    [MenuItem("Sesco/3. WebGL 빌드 (itch.io 용, 디버그 있음)")]
-    public static void BuildWebGL() => Build("Builds/WebGL", false);
+    [MenuItem("Sesco/3. WebGL 빌드 - 일반판 (디버그 끔, 온라인 랭킹 저장)")]
+    public static void BuildWebGL() => Build("Builds/WebGL_Release", true);
 
-    [MenuItem("Sesco/4. WebGL 빌드 (itch.io 용, 디버그 없음)")]
-    public static void BuildWebGLNoDebug() => Build("Builds/WebGL_NoDebug", true);
+    [MenuItem("Sesco/4. WebGL 빌드 - 디버그판 (디버그 켬, 온라인 랭킹 저장 안 함)")]
+    public static void BuildWebGLDebug() => Build("Builds/WebGL_Debug", false);
 
     static void Build(string OutputDir, bool noDebug)
     {

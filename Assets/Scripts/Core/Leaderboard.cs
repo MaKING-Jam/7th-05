@@ -98,6 +98,12 @@ public static class Leaderboard
     {
         IsBusy = true;
         bool posted = false;
+        if (HasServer && DebugFlags.Enabled)
+        {
+            Debug.Log("[Leaderboard] 디버그 모드: 온라인 랭킹에 저장 안 함 (조회만)");
+            yield return FetchRoutine(entry);
+            yield break;
+        }
         if (HasServer)
         {
             using var req = Request("POST", "", JsonUtility.ToJson(entry));
