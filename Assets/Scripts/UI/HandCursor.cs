@@ -1,4 +1,6 @@
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -63,11 +65,35 @@ public class HandCursor : MonoBehaviour
         if (image.enabled != show) { image.enabled = show; Cursor.visible = !show; }
         if (!show) return;
 
+        if (ButtonPressed()) SfxManager.PlayUI("button");
+
         bool down = Input.GetMouseButton(0);
         SetSprite(down ? handClap : hand, down ? clapTip : handTip);
 
         RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, Input.mousePosition, null, out var local);
         image.rectTransform.anchoredPosition = local + ((RectTransform)transform).rect.size * 0.5f;
+    }
+
+    static readonly List<RaycastResult> hits = new List<RaycastResult>();
+
+    /// 이번 프레임에 버튼을 눌렀는지 (마우스 클릭 또는 선택된 버튼에서 Enter/Space)
+    static bool ButtonPressed()
+    {
+        var es = EventSystem.current;
+        if (es == null) return false;
+        if (Input.GetMouseButtonDown(0))
+        {
+            hits.Clear();
+            es.RaycastAll(new PointerEventData(es) { position = Input.mousePosition }, hits);
+            return hits.Count > 0 && IsButton(hits[0].gameObject); // 맨 위에 맞은 것만 (가려진 버튼 X)
+        }
+        return Input.GetButtonDown("Submit") && IsButton(es.currentSelectedGameObject);
+    }
+
+    static bool IsButton(GameObject go)
+    {
+        var s = go != null ? go.GetComponentInParent<Selectable>() : null;
+        return s != null && s.IsInteractable();
     }
 
     void OnDestroy() => Cursor.visible = true;
