@@ -144,10 +144,10 @@ Unity에서 직접 실행하려면 다음 순서를 따릅니다.
 
 ### 생성형 AI 사용 내역
 
-| 사용한 AI 도구 | 사용 분야 | 활용 내용 |
+| 사용 분야 | 사용한 AI 도구 | 활용 내용 |
 | --- | --- | --- |
-| ChatGPT | 기획 | 아이디어 구체화, 몬스터·아이템·웨이브 수치 정리 |
-| GitHub Copilot, Codex, ChatGPT, Claude | 프로그래밍 | 코드 작성 보조, 오류 분석, 코드 리뷰와 머지, 빌드 |
-| Claude | 사운드 | 효과음 코드 합성, 무료 효과음(Kenney CC0, Mixkit) 선별과 연결 |
-| ChatGPT | 그래픽 | 캐릭터, 배경, 로고 이미지 생성 |
-| Claude | 문서 | README·AI 공개 문서 작성 보조 |
+| 기획 | ChatGPT | 아이디어 구체화, 몬스터·아이템·웨이브 수치 정리 |
+| 프로그래밍 | GitHub Copilot, Codex, ChatGPT, Claude | 코드 작성 보조, 오류 분석, 코드 리뷰와 머지, 빌드 |
+| 사운드 | Claude | 효과음 코드 합성, 무료 효과음(Kenney CC0, Mixkit) 선별과 연결 |
+| 그래픽 | ChatGPT | 캐릭터, 배경, 로고 이미지 생성 |
+| 문서 | Claude | README·AI 공개 문서 작성 보조 |
