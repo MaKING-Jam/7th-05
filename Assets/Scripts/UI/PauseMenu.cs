@@ -123,7 +123,7 @@ public sealed class PauseMenu : MonoBehaviour
         resultTitle.horizontalOverflow = HorizontalWrapMode.Overflow;
         Label(frame.transform, "제한 시간 내 모든 벌레를 처치하지 못했어요!", 38, new Vector2(0, 197), true).horizontalOverflow = HorizontalWrapMode.Overflow;
         // Figma 게임 오버 (1920 기준) × 0.948: 박스 1186x422 @ y378, 표는 박스 정중앙
-        var box = Picture(frame.transform, "Leaderboard", Resources.Load<Sprite>("UI/Leaderboard_Box"), new Vector2(0, -46), new Vector2(1124, 400));
+        var box = Picture(frame.transform, "Leaderboard", Resources.Load<Sprite>("UI/Leaderboard_Box"), new Vector2(0, -46), new Vector2(1124, 362)); // 표 ↔ 안쪽 테두리 위아래 여백 약 30 (Figma 49 에서 줄임)
         box.type = Image.Type.Sliced;
         rankTable = new GameObject("Ranking", typeof(RectTransform)).GetComponent<RectTransform>();
         rankTable.SetParent(box.transform, false);
