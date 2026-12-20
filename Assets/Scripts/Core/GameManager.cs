@@ -49,7 +49,7 @@ public class GameManager : MonoBehaviour
     // 정지는 웨이브를 벗어나지 않으므로 StateChanged를 발생시키지 않는다.
     public bool IsPaused { get; private set; }
     public static bool Paused => Instance != null && Instance.IsPaused;
-    public bool CanPause => isActiveAndEnabled && State == GameState.InGame && !IsTimeUp && pending == null && !IsPaused;
+    public bool CanPause => isActiveAndEnabled && !IsPaused && ((State == GameState.InGame && !IsTimeUp && pending == null) || State == GameState.ItemSelect); // [김유나] 아이템 고를 때도 일시정지
     public event Action PauseChanged;
     float previousScale;
     bool previousAudioPause;
@@ -173,6 +173,7 @@ public class GameManager : MonoBehaviour
     public void ReturnToMain()
     {
         CancelPending();
+        if (upgradeManager != null) upgradeManager.CancelOffer(); // [김유나] 아이템 고르다 메인으로 가면 카드·타이머 정리
         if (waveManager != null) waveManager.StopWave(true);
         SetState(GameState.Main);
     }
