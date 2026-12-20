@@ -52,7 +52,7 @@ public sealed class PauseMenu : MonoBehaviour
         bug.rectTransform.localScale = new Vector3(-1, 1, 1);
         resume = MakeButton(frame.transform, "이어 하기", redButton, new Vector2(-272, -296), game.Resume);
         // [김유나] Figma 게임 중단 화면: 이어 하기 / 설정 / 시작 화면
-        MakeButton(frame.transform, "설정", creamButton, new Vector2(0, -296), () => SettingsRequested?.Invoke());
+        MakeButton(frame.transform, "설정", creamButton, new Vector2(0, -296), () => { SettingsRequested?.Invoke(); SettingsMenu.Open(); });
         MakeButton(frame.transform, "시작 화면", redButton, new Vector2(272, -296), GoToTitle);
         BuildResult();
         overlay.SetActive(false);
@@ -61,7 +61,7 @@ public sealed class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape) && !SettingsMenu.Blocking) // 설정 창이 열려 있으면 ESC 는 설정만 닫음
         {
             if (game.IsPaused) game.Resume();
             else game.Pause();
