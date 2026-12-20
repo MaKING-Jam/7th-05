@@ -11,11 +11,11 @@ public class NameInputController : MonoBehaviour
     [Header("Error Message")]
     [SerializeField] private TMP_Text errorMessage;
 
-    [Header("Scene Names")]
-    [SerializeField] private string mainMenuSceneName = "MainMenu";
+    [Header("Scene Settings")]
     [SerializeField] private string gameSceneName = "GameScene";
 
 
+    // 화면 시작 시 초기화
     private void Start()
     {
         // 오류 메시지 초기화
@@ -24,27 +24,12 @@ public class NameInputController : MonoBehaviour
             errorMessage.text = "";
         }
 
-        // 이름 입력창에 자동으로 포커스 설정
+        // 이름 입력창에 포커스 설정
         if (nameInput != null)
         {
             nameInput.ActivateInputField();
         }
     }
-
-
-    // 이전 버튼: 조작법 2 화면으로 돌아가기
-    public void BackToTutorial2()
-    {
-        Debug.Log("이름 입력 화면 → 조작법 2 복귀 요청");
-
-        // MainMenuController에서 복귀 화면을 확인하도록 저장
-        PlayerPrefs.SetInt("ReturnToTutorial2", 1);
-        PlayerPrefs.Save();
-
-        // MainMenu 씬으로 이동
-        SceneManager.LoadScene(mainMenuSceneName);
-    }
-
 
     // 게임 시작 버튼
     public void StartGame()
@@ -52,7 +37,9 @@ public class NameInputController : MonoBehaviour
         // InputField 연결 확인
         if (nameInput == null)
         {
-            Debug.LogError("NameInputController: Name Input이 연결되지 않았습니다.");
+            Debug.LogError(
+                "NameInputController: Name Input이 연결되지 않았습니다."
+            );
             return;
         }
 
@@ -67,10 +54,10 @@ public class NameInputController : MonoBehaviour
             return;
         }
 
-        // 영어 알파벳만 허용
-        if (!Regex.IsMatch(playerName, @"^[a-zA-Z]+$"))
+        // 영어와 숫자만 허용
+        if (!Regex.IsMatch(playerName, @"^[a-zA-Z0-9]+$"))
         {
-            ShowError("영어만 입력할 수 있습니다.");
+            ShowError("영어와 숫자만 입력할 수 있습니다.");
             nameInput.ActivateInputField();
             return;
         }
@@ -84,11 +71,15 @@ public class NameInputController : MonoBehaviour
         // 게임 Scene 이름 확인
         if (string.IsNullOrEmpty(gameSceneName))
         {
-            Debug.LogError("게임 Scene 이름이 설정되지 않았습니다.");
+            Debug.LogError(
+                "NameInputController: 게임 Scene 이름이 설정되지 않았습니다."
+            );
             return;
         }
 
-        // 실제 게임 Scene으로 이동
+        // 게임 Scene으로 이동
+        Debug.Log("GameScene으로 이동합니다.");
+
         SceneManager.LoadScene(gameSceneName);
     }
 
