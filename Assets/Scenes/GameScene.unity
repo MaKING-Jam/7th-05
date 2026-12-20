@@ -2667,7 +2667,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   worldCamera: {fileID: 1894528317}
   scoreText: {fileID: 826815615}
-  minimumDisplayedCombo: 5
+  minimumDisplayedCombo: 3
   cameraStrength: 0.2
   scoreStrength: 12
   duration: 0.25
