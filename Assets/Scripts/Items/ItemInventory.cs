@@ -13,8 +13,8 @@ public class ItemInventory : MonoBehaviour
     public static ItemInventory Instance { get; private set; }
 
     // 기획(노션 12/19) 값. 필드 이름을 px 단위로 바꿔서 씬에 저장된 예전 값은 무시됨
-    [Header("트랩 (450px, 150px/s, 7초)")]
-    [SerializeField] float trapRadiusPx = 450f; // [김유나] 300 → 450 복구
+    [Header("트랩 (375px, 150px/s, 7초)")]
+    [SerializeField] float trapRadiusPx = 375f; // [김유나] 300 → 450 → 375
     [SerializeField] float trapPullSpeedPx = 150f;
     [SerializeField] float trapDurationSec = 7f; // [김유나] 8 → 5 → 7
     [SerializeField] GameObject trapVisualPrefab;
