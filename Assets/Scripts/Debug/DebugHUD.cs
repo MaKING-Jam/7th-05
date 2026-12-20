@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// 임시 HUD (OnGUI). 진짜 UI 가 생기면 꺼도 됨.
-/// F2: 남은 몬스터 전부 처치 (웨이브 클리어 테스트), F3: 다음 웨이브로 건너뛰기
+/// F2: 남은 몬스터 전부 처치 (웨이브 클리어 테스트), F3: 다음 웨이브로 건너뛰기 (아이템 선택 중엔 자동 선택)
 /// </summary>
 public class DebugHUD : MonoBehaviour
 {
@@ -26,7 +26,12 @@ public class DebugHUD : MonoBehaviour
         if (!DebugFlags.Enabled) return;
         if (Input.GetKeyDown(toggleKey)) show = !show;
         if (Input.GetKeyDown(killAllKey) && WaveManager.Instance != null) WaveManager.Instance.DebugKillAll();
-        if (Input.GetKeyDown(skipWaveKey) && GameManager.Instance != null) GameManager.Instance.DebugSkipWave();
+        if (Input.GetKeyDown(skipWaveKey))
+        {
+            var um = UpgradeManager.Instance;
+            if (um != null && um.IsOffering) um.Choose(Random.Range(0, um.CurrentOffers.Count)); // 아이템 선택 중: 시간 초과처럼 무작위로 고름
+            else if (GameManager.Instance != null) GameManager.Instance.DebugSkipWave();
+        }
     }
 
     void OnGUI()
