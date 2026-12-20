@@ -33,6 +33,13 @@ public class MainMenuController : MonoBehaviour
         tutorialPanel1.SetActive(false);
         tutorialPanel2.SetActive(false);
 
+        // [김유나] 이름 입력 화면에서 [이전]으로 돌아오면 조작법 2부터 (NameInputController.BackToTutorial2 가 저장)
+        if (PlayerPrefs.GetInt("ReturnToTutorial2", 0) == 1)
+        {
+            PlayerPrefs.DeleteKey("ReturnToTutorial2");
+            ShowTutorial2();
+        }
+
         Debug.Log("메인 화면 초기화 완료");
     }
 
@@ -82,6 +89,17 @@ public class MainMenuController : MonoBehaviour
         }
 
         SceneManager.LoadScene(nameInputSceneName);
+    }
+
+
+    // [김유나] 게임 종료 버튼 (StopButton 이 연결돼 있는데 함수가 없었음). 웹에선 탭을 못 닫으니 아무것도 안 함
+    public void ExitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#elif !UNITY_WEBGL
+        Application.Quit();
+#endif
     }
 
 
