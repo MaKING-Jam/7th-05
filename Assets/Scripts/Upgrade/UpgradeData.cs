@@ -8,8 +8,8 @@ public enum UpgradeKind
 
 public enum ConsumableType
 {
-    Trap,    // 트랩: 반경 450px 안 몬스터를 150px/s 로 중심에 끌어당김, 8초
-    Web,     // 거미줄: 반경 300px 안 몬스터 이동 정지, 8초
+    Trap,    // 트랩: 반경 300px 안 몬스터를 150px/s 로 중심에 끌어당김, 5초
+    Web,     // 거미줄: 반경 300px 안 몬스터 이동 정지, 5초
     Bomb,    // 폭탄: 2초 뒤 반경 350px 안 몬스터 2 피해
 }
 

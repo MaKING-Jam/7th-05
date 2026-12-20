@@ -146,7 +146,7 @@ public class UpgradeManager : MonoBehaviour
 
     void Update()
     {
-        if (!IsOffering) return;
+        if (!IsOffering || GameManager.Paused) return; // [김유나] 일시정지 중엔 선택 시간·숫자키 멈춤 (시간이 unscaled 라서)
         if (SelectTimeLeft > 0f)
         {
             int before = Mathf.CeilToInt(SelectTimeLeft);

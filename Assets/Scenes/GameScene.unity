@@ -2755,12 +2755,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: def64bfa821c39542a94c0fa0a00c94b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  trapRadiusPx: 450
+  trapRadiusPx: 300
   trapPullSpeedPx: 150
-  trapDurationSec: 8
+  trapDurationSec: 5
   trapVisualPrefab: {fileID: 6307931423425355767, guid: ccaec324922db6740a6b470b28ac7c8e, type: 3}
   webRadiusPx: 300
-  webDurationSec: 8
+  webDurationSec: 5
   webVisualPrefab: {fileID: 8783809813265037788, guid: 45e65e9e75dceaa409db225e9d6d2813, type: 3}
   bombRadiusPx: 350
   bombDelaySec: 2
