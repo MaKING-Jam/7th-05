@@ -94,13 +94,13 @@ public class HandCursor : MonoBehaviour
     static bool EscToggledPause()
     {
         var gm = GameManager.Instance;
-        return Input.GetKeyDown(KeyCode.Escape) && gm != null && (gm.IsPaused || gm.CanPause);
+        return Input.GetKeyDown(KeyCode.Escape) && ((gm != null && (gm.IsPaused || gm.CanPause)) || SettingsMenu.Blocking);
     }
 
     static bool IsButton(GameObject go)
     {
         var s = go != null ? go.GetComponentInParent<Selectable>() : null;
-        return s != null && s.IsInteractable();
+        return s != null && !(s is Slider) && s.IsInteractable(); // 슬라이더는 소리 X (효과음 슬라이더는 놓을 때 미리 듣기)
     }
 
     void OnDestroy() => Cursor.visible = true;

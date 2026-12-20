@@ -90,13 +90,6 @@ public class DebugHUD : MonoBehaviour
         if (bigStyle == null)
             bigStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 12f), alignment = TextAnchor.UpperCenter, font = KoreanFont() }; // 폰트가 이미 굵어서 Bold 빼야 안 늘어남
 
-        // 시간 초과: 결과 화면 전까지 화면 가운데 크게
-        if (gm.IsTimeUp)
-        {
-            bigStyle.normal.textColor = new Color(1f, 0.35f, 0.3f);
-            GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), "시간 초과!", bigStyle);
-        }
-
         // 강화 고르기 남은 시간: 화면 위 가운데 크게
         if (gm.State == GameState.ItemSelect && um != null && um.SelectTimeLeft > 0f)
         {
