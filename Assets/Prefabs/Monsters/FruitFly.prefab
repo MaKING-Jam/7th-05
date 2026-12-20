@@ -99,10 +99,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 1
-  moveSpeed: 1.8
+  moveSpeed: 1.5
   scoreValue: 100
   movementArea: {fileID: 0}
-  directionChangeInterval: 1.5
+  directionChangeInterval: 1
   edgePadding: 0.2
   breedingInterval: 10
   offspringScale: 0.6
@@ -140,4 +140,4 @@ CircleCollider2D:
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: 0.1416203}
   serializedVersion: 2
-  m_Radius: 1.8323058
+  m_Radius: 1.4658

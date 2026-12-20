@@ -32,8 +32,8 @@ public class WaveSet : ScriptableObject
     [Tooltip("대왕 말벌과 함께 나오는 일반 말벌 수 (최초 / 재등장마다 증가)")]
     public int waspSwarmStart = 3;
     public int waspSwarmStep = 3;
-    [Tooltip("재등장마다 보스 체력 증가량 (기획: 증가한다고만 되어 있음 → 임시 1)")]
-    public int bossHpStep = 1;
+    [Tooltip("재등장마다 보스 체력 증가량 (3차 피드백: +4)")]
+    public int bossHpStep = 4;
 
     public struct Composition
     {
