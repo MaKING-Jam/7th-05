@@ -2170,13 +2170,13 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1105157485}
+  m_Father: {fileID: 826815615}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -40}
-  m_SizeDelta: {x: 400, y: 64}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 151, y: -102}
+  m_SizeDelta: {x: 196, y: 66}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &826815612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2197,7 +2197,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Score 0
+  m_text: 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
   m_sharedMaterial: {fileID: 1868778628932142683, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
@@ -2206,8 +2206,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2228,10 +2228,10 @@ MonoBehaviour:
   m_fontSizeBase: 44
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 22
+  m_fontSizeMin: 18
   m_fontSizeMax: 44
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -2273,6 +2273,82 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 826815610}
+  m_CullTransparentMesh: 1
+--- !u!1 &826815614
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 826815615}
+  - component: {fileID: 826815617}
+  - component: {fileID: 826815616}
+  m_Layer: 0
+  m_Name: ScoreBoard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &826815615
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815614}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 826815611}
+  m_Father: {fileID: 1105157485}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 32, y: -7.409973}
+  m_SizeDelta: {x: 275, y: 169}
+  m_Pivot: {x: 0, y: 1}
+--- !u!114 &826815616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 0fd7649ef0074bb4cbdbefb38ede3b28, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &826815617
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815614}
   m_CullTransparentMesh: 1
 --- !u!1 &826815620
 GameObject:
@@ -2590,7 +2666,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   worldCamera: {fileID: 1894528317}
-  scoreText: {fileID: 826815611}
+  scoreText: {fileID: 826815615}
   minimumDisplayedCombo: 5
   cameraStrength: 0.2
   scoreStrength: 12
@@ -2695,23 +2771,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &945158030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 945158021}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 61e777b94d734692858a952d340db011, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  panel: {fileID: 21300000, guid: f14bd342e783e76408bcfcd584ed1df4, type: 3}
-  redButton: {fileID: 21300000, guid: fcff41412bbd2bc4fbabac001475031e, type: 3}
-  creamButton: {fileID: 21300000, guid: 7ba48b50068b2544682e344ed6f8ab70, type: 3}
-  mosquito: {fileID: 21300000, guid: 9f03968d6b5784c41902a3180847c998, type: 3}
-  font: {fileID: 12800000, guid: 9e55245485e07ee4db123fc298761fd0, type: 3}
 --- !u!114 &945158022
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2903,6 +2962,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &945158030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 945158021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61e777b94d734692858a952d340db011, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  panel: {fileID: 21300000, guid: f14bd342e783e76408bcfcd584ed1df4, type: 3}
+  redButton: {fileID: 21300000, guid: fcff41412bbd2bc4fbabac001475031e, type: 3}
+  creamButton: {fileID: 21300000, guid: 7ba48b50068b2544682e344ed6f8ab70, type: 3}
+  mosquito: {fileID: 21300000, guid: 9f03968d6b5784c41902a3180847c998, type: 3}
+  font: {fileID: 12800000, guid: 9e55245485e07ee4db123fc298761fd0, type: 3}
 --- !u!1 &949945013
 GameObject:
   m_ObjectHideFlags: 0
@@ -3476,7 +3552,7 @@ RectTransform:
   m_Children:
   - {fileID: 826815651}
   - {fileID: 1451734815}
-  - {fileID: 826815611}
+  - {fileID: 826815615}
   - {fileID: 826815621}
   - {fileID: 826815631}
   m_Father: {fileID: 0}
@@ -3610,6 +3686,7 @@ MonoBehaviour:
   panel: {fileID: 639431682}
   timerText: {fileID: 2069839487}
   waveText: {fileID: 826815605}
+  scoreBoard: {fileID: 826815614}
   scoreText: {fileID: 826815612}
   timeWarning: {fileID: 0}
   warningSeconds: 10

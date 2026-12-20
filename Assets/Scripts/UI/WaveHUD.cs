@@ -7,6 +7,7 @@ public sealed class WaveHUD : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private TMP_Text waveText;
+    [SerializeField] private GameObject scoreBoard;
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private Image timeWarning;
     [SerializeField, Min(1)] private int warningSeconds = 10;
@@ -63,14 +64,15 @@ public sealed class WaveHUD : MonoBehaviour
     {
         inGame = visible;
         if (panel) panel.SetActive(visible);
-        scoreText.gameObject.SetActive(visible);
+        if (scoreBoard) scoreBoard.SetActive(visible);
+        else if (scoreText) scoreText.gameObject.SetActive(visible);
         if (timeWarning) timeWarning.enabled = false;
         displayedSeconds = -1;
     }
 
     private void ShowScore(int score)
     {
-        scoreText.text = $"Score {score:N0}";
+        scoreText.text = score.ToString();
     }
 
     private void ShowWave(int index)
