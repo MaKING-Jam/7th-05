@@ -36,7 +36,7 @@ public class BossHealthBar : MonoBehaviour
     void Awake()
     {
         monster = GetComponent<MonsterBase>();
-        body = GetComponent<SpriteRenderer>();
+        body = GetComponentInChildren<SpriteRenderer>();
     }
 
     void Start()

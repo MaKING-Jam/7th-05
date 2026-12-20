@@ -50,7 +50,7 @@ public class BigWasp : MonsterBase
         // SpriteRenderer 연결 및 원래 색상 저장
         if (spriteRenderer == null)
         {
-            spriteRenderer = GetComponent<SpriteRenderer>();
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
         if (spriteRenderer != null)

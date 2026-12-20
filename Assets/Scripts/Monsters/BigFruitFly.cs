@@ -64,11 +64,12 @@ public class BigFruitFly : BreedingFly
         if (IsDead) return;
 
         // 처치 이벤트는 박수 판정 안에서 즉시 보낸다. 분열 연출에는 충돌체가 없다.
-        if (fruitFlyPrefab && TryGetComponent<SpriteRenderer>(out var body))
+        var body = GetComponentInChildren<SpriteRenderer>();
+        if (fruitFlyPrefab && body)
         {
             var visual = new GameObject("Big Fruit Fly Split");
             Split = visual.AddComponent<FruitFlySplit>();
-            Split.Begin(body, fruitFlyPrefab, normalScale);
+            Split.Begin(body, fruitFlyPrefab, Vector3.Scale(normalScale, body.transform.localScale));
         }
         base.Die();
     }
