@@ -64,9 +64,13 @@ public sealed class PauseMenu : MonoBehaviour
 
     void OnDisable()
     {
-        game.PauseChanged -= Refresh;
-        game.Resume();
-        overlay.SetActive(false);
+        if (game)
+        {
+            game.PauseChanged -= Refresh;
+            game.Resume();
+        }
+        // 플레이 종료 시 별도 루트인 overlay가 먼저 파괴될 수 있다.
+        if (overlay) overlay.SetActive(false);
     }
 
     void OnDestroy()
@@ -76,6 +80,7 @@ public sealed class PauseMenu : MonoBehaviour
 
     void Refresh()
     {
+        if (!overlay || !game) return;
         overlay.SetActive(game.CanPause || game.IsPaused);
         openButton.SetActive(!game.IsPaused);
         if (dialog.activeSelf == game.IsPaused) return;

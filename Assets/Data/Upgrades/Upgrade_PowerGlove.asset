@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: Upgrade_PowerGlove
   m_EditorClassIdentifier: 
   displayName: "\uD30C\uC6CC \uC7A5\uAC11"
-  description: "\uBC15\uC218 \uACF5\uACA9\uB825 +1\n\uCD5C\uB300: \uCC98\uCE58\uD55C
-    \uBAAC\uC2A4\uD130\uAC00 \uD3ED\uBC1C(\uBC18\uACBD 100px, \uD53C\uD574 1, \uBC15\uC218\uB2F9
-    \uCD5C\uB300 3\uBC88)"
+  description: "박수 공격력 +1\n최대: 처치 지점에서 0.1초 간격으로 최대 3번 연쇄 폭발(반경 150px, 피해 2)"
   cardSummary: "박수 공격력 ↑"
   icon: {fileID: 21300000, guid: eabf6427e581e4e4c95b609064e6cf1e, type: 3}
   kind: 0
@@ -25,7 +23,7 @@ MonoBehaviour:
   extraEffects: []
   maxEffectTitleImage: {fileID: 21300000, guid: 462684b8df0b23249b3126b24f966b15, type: 3}
   maxEffectTitle: "[초필살 핵주먹]"
-  maxEffectDescription: "박수로 처치한 몬스터가 폭발합니다. 박수 한 번에 최대 3번까지 연쇄 폭발합니다."
+  maxEffectDescription: "처치 지점에서 0.1초 간격으로 최대 3번 연쇄 폭발합니다. 폭발마다 반경 150px 안에 피해 2를 줍니다."
   maxEffectSound: {fileID: 0}
   consumable: 0
   charges: 1

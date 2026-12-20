@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour, IHand
     public bool IsMovementLocked { get; private set; }
     public Vector2 PalmPointPosition => palmPoint != null ? (Vector2)palmPoint.position : (Vector2)transform.position;
     private PlayerInput input;
+    private DashTrail dashTrail;
 
     private Vector3 baseScale;
     private float stunTimer;
@@ -39,12 +40,18 @@ public class PlayerController : MonoBehaviour, IHand
     {
         input = GetComponent<PlayerInput>();
         baseScale = transform.localScale;
+        if (animator && animator.TryGetComponent<SpriteRenderer>(out var visual))
+            dashTrail = new DashTrail(visual);
     }
+
+    private void LateUpdate() => dashTrail?.Tick();
+    private void OnDestroy() => dashTrail?.Dispose();
 
     private void OnEnable() => HandRegistry.Register(this);
     private void OnDisable()
     {
         HandRegistry.Unregister(this);
+        dashTrail?.Clear();
         EndStun();
     }
 
