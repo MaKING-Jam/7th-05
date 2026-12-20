@@ -2569,9 +2569,9 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294962790
-  m_fontColor: {r: 0.22327036, g: 1, b: 0.44313762, a: 1}
+  m_fontColor: {r: 0, g: 0.64779866, b: 0.18399021, a: 1}
   m_enableVertexGradient: 0
-  m_colorMode: 3
+  m_colorMode: 0
   m_fontColorGradient:
     topLeft: {r: 1, g: 1, b: 1, a: 1}
     topRight: {r: 1, g: 1, b: 1, a: 1}
@@ -2609,7 +2609,7 @@ MonoBehaviour:
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
   m_enableExtraPadding: 0
-  checkPaddingRequired: 0
+  checkPaddingRequired: 1
   m_isRichText: 1
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
