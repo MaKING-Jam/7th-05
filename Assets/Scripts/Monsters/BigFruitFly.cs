@@ -1,15 +1,13 @@
 using UnityEngine;
 
-public class BigFruitFly : MonsterBase
+public class BigFruitFly : BreedingFly
 {
-    [Header("Breeding Settings")]
-    [SerializeField] private float breedingInterval = 10f;
-
     [Header("Initial Spawn Settings")]
     [SerializeField] private int initialFlyCount = 3;
     [SerializeField] private FruitFly fruitFlyPrefab;
 
-    private float breedingTimer = 0f;
+    protected override bool CanBreed => fruitFlyPrefab != null;
+    protected override bool PauseBreedingWhenLocked => true;
 
     protected override void Awake()
     {
@@ -19,23 +17,6 @@ public class BigFruitFly : MonsterBase
         if (GetComponent<BossHealthBar>() == null) gameObject.AddComponent<BossHealthBar>();
 
         SpawnInitialFlies();
-    }
-
-    protected override void Update()
-    {
-        base.Update();
-
-        if (IsDead || MonsterStatus.IsLocked(gameObject))
-            return;
-
-        // 대왕초파리는 10초마다 계속 번식
-        breedingTimer += Time.deltaTime;
-
-        if (breedingTimer >= breedingInterval)
-        {
-            breedingTimer = 0f;
-            Breed();
-        }
     }
 
     // 보스 등장 시 일반 초파리 3마리 생성
@@ -65,23 +46,11 @@ public class BigFruitFly : MonsterBase
 
     // 10초마다 초파리 1마리 생성
     // 생성된 초파리는 번식 불가, 점수 0점
-    private void Breed()
+    protected override FruitFly CreateOffspring(Vector3 position, Vector3 normalScale)
     {
-        if (fruitFlyPrefab == null)
-            return;
-
-        Vector3 spawnPosition = transform.position
-            + (Vector3)(Random.insideUnitCircle * 0.3f);
-
-        FruitFly child = Instantiate(
-            fruitFlyPrefab,
-            spawnPosition,
-            Quaternion.identity
-        );
-
+        var child = Instantiate(fruitFlyPrefab, position, Quaternion.identity);
         child.InitializeSpecialOffspring(0);
-
-        GameEvents.RaiseMonsterSpawned(child.gameObject);
+        return child;
     }
 
     // 대왕초파리 사망 시 일반 초파리 5마리로 분열

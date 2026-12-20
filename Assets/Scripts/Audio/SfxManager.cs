@@ -218,6 +218,8 @@ public class SfxManager : MonoBehaviour
     void OnSpawned(GameObject go)
     {
         if (IsBoss(go)) Play("boss_appear");
+        else if (go && go.TryGetComponent<FruitFly>(out var fly) && fly.IsNewborn)
+            Play("item_use", 0.8f);
         else Play("monster_spawn", 1f, 0.3f);
     }
 
