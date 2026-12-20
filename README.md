@@ -87,7 +87,7 @@
 | 이름 | 역할 | 담당 업무 |
 | --- | --- | --- |
 | 황혜원 | PM, 기획, 그래픽, 사운드 | 프로젝트 총괄, 게임 기획, 그래픽 및 사운드 제작 |
-| 김유나 | 리드 프로그래머 | Unity·Git 환경 구성, GameManager, 웨이브 시스템, 강화 아이템 |
+| 김유나 | 리드 프로그래머, 사운드 | Unity·Git 환경 구성, GameManager, 웨이브 시스템, 강화 아이템, 효과음 |
 | 조혜민 | 서브 프로그래머 | 몬스터, UI, 리더보드, 사운드 매니저 |
 | 김지선 | 서브 프로그래머, 그래픽 | 2인 입력, 손 이동, 박수 판정, 스프라이트, 애니메이션, 이펙트 |
 
@@ -103,11 +103,24 @@
 
 | 리소스 | 제작자 | 출처 | 라이선스 | 사용 위치 |
 | --- | --- | --- | --- | --- |
-| (작성 예정) | | | | |
+| Cartoon FX Remaster Free | Jean Moreno | [Unity Asset Store](https://assetstore.unity.com/packages/vfx/particles/cartoon-fx-remaster-free-109565) | Unity Asset Store EULA (Extension Asset, 사용자별 1개 라이선스) | 박수 이펙트 |
+| 카페24 써라운드 | 카페24 | [fonts.cafe24.com](https://fonts.cafe24.com/) | SIL Open Font License | 게임 내 전체 텍스트 |
+| 小さな大脱走 | 松浦洋介 | [OpenTracks](https://opentracks.com/bgm/detail/14676) | OpenTracks Audio Usage License | 메인 화면 BGM |
+| バタバタ逃走劇 | こばっと | [OpenTracks](https://opentracks.com/bgm/detail/23672) | OpenTracks Audio Usage License | 인게임 BGM |
+| Impact Sounds | Kenney | [kenney.nl](https://kenney.nl) | CC0 | 효과음 (벌레 처치, 바퀴벌레 도주, 콤보 끊김) |
+| Mixkit 무료 효과음 | Mixkit | [mixkit.co](https://mixkit.co) | Mixkit Sound Effects Free License | 효과음 (버튼, 콤보, 웨이브 시작·클리어, 아이템 선택, 게임 오버 등) |
+
+효과음은 길이와 음량만 다듬어 사용했습니다(`Assets/Resources/Sfx/Pick`).
+
+- Kenney: `cockroach_flee`, `combo_break`, `kill`, `kill_v2`, `kill_v3`
+- Mixkit: `button`, `caffeine`, `clap_fail`, `clap_fail_v2`, `combo_up`, `restart`, `dash`, `game_over`, `giant_clap`, `laser`, `upgrade_pick`, `wave_clear`, `wave_start`
+  - 원본: 1491 Arrow whoosh, 2141 Punch through air, 1109 Select click, 866 Fairy arcade sparkle, 216 Arcade game jump coin, 212 Retro game notification, 269 Quick win video game notification, 472 Slow sad trombone fail, 2155 Impact of a strong punch, 1681 Laser weapon shot, 1490 Fast whoosh transition, 2350 Magic sparkle whoosh
+
+그 밖의 효과음(박수, 몬스터, 폭탄, 보스 등)은 Claude로 코드를 짜서 직접 합성했습니다.
 
 ### 생성형 AI 사용 내역
 
 | 사용한 AI 도구 | 사용 분야 | 활용 내용 |
 | --- | --- | --- |
 | ChatGPT | 프로그래밍, 기획, 그래픽 | 코드 작성 보조, 기획 아이디어 정리, 기획서 콘셉트 이미지 제작 |
-| Claude (Claude Code) | 프로그래밍, 문서 | 코드 작성 보조 및 오류 분석, README 작성 보조 |
+| Claude (Claude Code) | 프로그래밍, 사운드, 문서 | 코드 작성 보조 및 오류 분석, 효과음 합성, README 작성 보조 |
