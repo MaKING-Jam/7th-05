@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: "\uD2B8\uB7A9"
   description: "\uB2E4\uC74C \uC6E8\uC774\uBE0C \uCCAB \uBC15\uC218 \uB54C \uC0DD\uC131.
-    5\uCD08\uAC04 300px \uC548 \uBAAC\uC2A4\uD130\uB97C \uB04C\uC5B4\uB2F9\uAE40"
+    7\uCD08\uAC04 450px \uC548 \uBAAC\uC2A4\uD130\uB97C \uB04C\uC5B4\uB2F9\uAE40"
   cardSummary: "몬스터 끌어당기기"
   icon: {fileID: 21300000, guid: ee138c13235f6d8478250ddc9661520c, type: 3}
   kind: 1
