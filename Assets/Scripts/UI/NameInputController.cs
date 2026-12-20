@@ -23,17 +23,25 @@ public class NameInputController : MonoBehaviour
         {
             errorMessage.text = "";
         }
+
+        // 이름 입력창에 자동으로 포커스 설정
+        if (nameInput != null)
+        {
+            nameInput.ActivateInputField();
+        }
     }
 
 
-    // 이전 버튼: 조작법 2로 돌아가기
+    // 이전 버튼: 조작법 2 화면으로 돌아가기
     public void BackToTutorial2()
     {
-        // MainMenu로 돌아왔을 때
-        // 조작법 2를 보여주기 위한 표시
+        Debug.Log("이름 입력 화면 → 조작법 2 복귀 요청");
+
+        // MainMenuController에서 복귀 화면을 확인하도록 저장
         PlayerPrefs.SetInt("ReturnToTutorial2", 1);
         PlayerPrefs.Save();
 
+        // MainMenu 씬으로 이동
         SceneManager.LoadScene(mainMenuSceneName);
     }
 
@@ -41,6 +49,13 @@ public class NameInputController : MonoBehaviour
     // 게임 시작 버튼
     public void StartGame()
     {
+        // InputField 연결 확인
+        if (nameInput == null)
+        {
+            Debug.LogError("NameInputController: Name Input이 연결되지 않았습니다.");
+            return;
+        }
+
         // 입력한 이름 가져오기
         string playerName = nameInput.text.Trim();
 
@@ -63,6 +78,15 @@ public class NameInputController : MonoBehaviour
         // 플레이어 이름 저장
         PlayerPrefs.SetString("PlayerName", playerName);
         PlayerPrefs.Save();
+
+        Debug.Log("플레이어 이름 저장 완료: " + playerName);
+
+        // 게임 Scene 이름 확인
+        if (string.IsNullOrEmpty(gameSceneName))
+        {
+            Debug.LogError("게임 Scene 이름이 설정되지 않았습니다.");
+            return;
+        }
 
         // 실제 게임 Scene으로 이동
         SceneManager.LoadScene(gameSceneName);
