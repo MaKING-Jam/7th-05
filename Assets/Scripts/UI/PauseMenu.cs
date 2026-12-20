@@ -40,7 +40,7 @@ public sealed class PauseMenu : MonoBehaviour
         blocker.rectTransform.anchorMax = Vector2.one;
 
         var frame = Picture(dialog.transform, "Panel", panel, Vector2.zero, new Vector2(1480, 956));
-        Label(frame.transform, "일시 정지", 86, new Vector2(0, 318), false);
+        Label(frame.transform, "일시 정지", 86, new Vector2(0, 354), false);
         var bug = Picture(frame.transform, "Mosquito", mosquito, new Vector2(0, -12), new Vector2(480, 357));
         bug.rectTransform.localScale = new Vector3(-1, 1, 1);
         resume = MakeButton(frame.transform, "이어 하기", redButton, new Vector2(-272, -296), game.Resume);
