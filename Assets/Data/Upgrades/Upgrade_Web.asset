@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: "\uAC70\uBBF8\uC904"
   description: "\uB2E4\uC74C \uC6E8\uC774\uBE0C \uCCAB \uBC15\uC218 \uB54C \uC0DD\uC131.
-    8\uCD08\uAC04 300px \uC548 \uBAAC\uC2A4\uD130 \uC774\uB3D9 \uC815\uC9C0"
+    5\uCD08\uAC04 300px \uC548 \uBAAC\uC2A4\uD130 \uC774\uB3D9 \uC815\uC9C0"
   cardSummary: "몬스터 이동 정지"
   icon: {fileID: 21300000, guid: d408cbbc826549e48930dc846ae2a97c, type: 3}
   kind: 1
