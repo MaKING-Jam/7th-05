@@ -28,6 +28,8 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
     private float directionChangeTimer;
     private bool isDead;
     private MonsterHitVisual hitVisual;
+    private SpriteRenderer body;
+    private float previousX;
 
     // 다른 시스템에서 몬스터 사망을 감지할 수 있도록 제공
     public event Action<MonsterBase> Died;
@@ -62,6 +64,10 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
             moveDirection = Vector2.right;
         }
 
+        body = GetComponent<SpriteRenderer>();
+        previousX = transform.position.x;
+        if (body) body.flipX = moveDirection.x > 0f;
+
         directionChangeTimer = 0f;
 
         // 박수 판정(Physics2D.OverlapCircle)에 걸리려면 콜라이더 필요
@@ -83,6 +89,18 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
 
         Move();
         UpdateDirectionChange();
+    }
+
+    // 돌진, 도주, 분열까지 반영한 실제 이동 방향을 사용한다.
+    // 정지하거나 수직으로 움직일 때는 마지막 방향을 유지한다.
+    private void LateUpdate()
+    {
+        if (isDead || !body) return;
+        float x = transform.position.x;
+        float dx = x - previousX;
+        previousX = x;
+        if (Mathf.Abs(dx) > 0.00001f)
+            body.flipX = dx > 0f;
     }
 
     // 몬스터 이동
@@ -237,7 +255,7 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
             return;
 
         currentHealth -= damage;
-        if (isActiveAndEnabled && TryGetComponent<SpriteRenderer>(out var body))
+        if (isActiveAndEnabled && body)
         {
             var waves = WaveManager.Instance;
             var flash = waves ? waves.PlayMonsterHit(body.bounds.center) : null;
