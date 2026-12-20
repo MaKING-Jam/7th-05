@@ -1,77 +1,94 @@
 using UnityEngine;
 
-public class FruitFly : MonsterBase
+public class FruitFly : BreedingFly
 {
-    [Header("Breeding Settings")]
-    [SerializeField] private float breedingInterval = 10f;
     [SerializeField] private float offspringScale = 0.6f;
 
-    private float breedingTimer = 0f;
+    private static readonly AnimationCurve Growth = new AnimationCurve(
+        new Keyframe(0f, 0.25f), new Keyframe(0.14f, 1.18f),
+        new Keyframe(0.22f, 0.92f), new Keyframe(0.30f, 1f));
     private bool canBreed = true;
+    protected override bool CanBreed => canBreed;
+    public bool IsNewborn { get; private set; }
+    public bool IsSplitting { get; private set; }
+    private Vector3 birthScale;
+    private Vector2 launch;
+    private float birthTime;
 
-    protected override void Awake()
+    protected override FruitFly CreateOffspring(Vector3 position, Vector3 normalScale)
     {
-        base.Awake();
+        canBreed = false;
+        var child = Instantiate(this, position, transform.rotation);
+        // 어미의 출산 순간 늘어난 크기를 물려받지 않는다.
+        child.transform.localScale = normalScale * offspringScale;
+        child.InitializeSpecialOffspring(0);
+        return child;
+    }
+
+    public void PlayBirth(float parentSize)
+    {
+        float side = Random.value < 0.5f ? -1f : 1f;
+        StartLaunch(new Vector2(side * 0.42f, -0.55f) * Mathf.Sqrt(parentSize));
+    }
+
+    public void PlaySplit(Vector2 displacement)
+    {
+        // 사망 분열로 나온 초파리는 번식과 점수 지급이 가능한 일반 몬스터다.
+        IsSplitting = true;
+        moveDirection = displacement.normalized;
+        StartLaunch(displacement);
+    }
+
+    private void StartLaunch(Vector2 displacement)
+    {
+        birthTime = 0f;
+        IsNewborn = true;
+        birthScale = transform.localScale;
+        transform.localScale = birthScale * Growth.Evaluate(0f);
+        launch = displacement;
     }
 
     protected override void Update()
     {
-        base.Update();
-
-        // 죽었거나 이미 번식한 초파리는 번식하지 않음
-        if (IsDead || !canBreed)
+        if (!IsNewborn)
+        {
+            base.Update();
             return;
-
-        breedingTimer += Time.deltaTime;
-
-        // 생성 후 10초가 지나면 한 번만 번식
-        if (breedingTimer >= breedingInterval)
-        {
-            Breed();
-            canBreed = false;
         }
-    }
+        if (IsDead || GameManager.Paused) return;
 
-    // 일반 초파리의 일회성 번식
-    private void Breed()
-    {
-        Vector3 spawnPosition = transform.position
-            + (Vector3)(Random.insideUnitCircle * 0.3f);
-
-        GameObject child = Instantiate(
-            gameObject,
-            spawnPosition,
-            transform.rotation
-        );
-
-        FruitFly childFly = child.GetComponent<FruitFly>();
-
-        if (childFly != null)
+        float previous = birthTime;
+        birthTime += Time.deltaTime * (IsSplitting ? 0.30f / 0.35f : 1f);
+        transform.localScale = birthScale * Growth.Evaluate(birthTime);
+        if (!MonsterStatus.IsLocked(gameObject))
         {
-            childFly.InitializeOffspring(
-                transform.localScale * offspringScale
-            );
+            Vector2 target = (Vector2)transform.position + (BirthOffset(birthTime) - BirthOffset(previous));
+            Vector2 next = target;
+            if (ClampToArea(ref next) && IsSplitting)
+            {
+                // 벽에 붙지 않도록 남은 이동량과 이후 비행 방향을 안쪽으로 반사한다.
+                if (next.x != target.x) launch.x = -launch.x;
+                if (next.y != target.y) launch.y = -launch.y;
+                moveDirection = launch.normalized;
+                next += next - target;
+                ClampToArea(ref next);
+            }
+            transform.position = new Vector3(next.x, next.y, transform.position.z);
         }
-
-        GameEvents.RaiseMonsterSpawned(child);
+        if (birthTime >= 0.30f) IsNewborn = IsSplitting = false;
     }
 
-    // 일반 초파리가 낳은 새끼 초기화
-    private void InitializeOffspring(Vector3 childScale)
+    private Vector2 BirthOffset(float t)
     {
-        canBreed = false;
-        breedingTimer = 0f;
-        scoreValue = 0;
-        GivesScore = false;
-
-        transform.localScale = childScale;
+        float progress = Mathf.Clamp01(t / 0.30f);
+        if (IsSplitting) return launch * (1f - Mathf.Pow(1f - progress, 3f));
+        return launch * (1f - (1f - progress) * (1f - progress))
+            + Vector2.down * (0.18f * Mathf.Sin(Mathf.PI * progress));
     }
 
-    // 대왕초파리가 10초마다 생성하는 초파리 초기화
     public void InitializeSpecialOffspring(int points)
     {
         canBreed = false;
-        breedingTimer = 0f;
         scoreValue = points;
         GivesScore = points > 0;
     }

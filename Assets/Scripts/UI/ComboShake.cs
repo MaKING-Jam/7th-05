@@ -14,6 +14,7 @@ public sealed class ComboShake : MonoBehaviour
 
     float elapsed;
     bool playing;
+    bool burstOnly;
     bool applied;
     Vector3 cameraOrigin;
     Vector2 scoreOrigin;
@@ -21,12 +22,14 @@ public sealed class ComboShake : MonoBehaviour
     void OnEnable()
     {
         GameEvents.ComboChanged += OnComboChanged;
+        FruitFlySplit.Burst += OnBurst;
         GameEvents.StateChanged += OnStateChanged;
     }
 
     void OnDisable()
     {
         GameEvents.ComboChanged -= OnComboChanged;
+        FruitFlySplit.Burst -= OnBurst;
         GameEvents.StateChanged -= OnStateChanged;
         StopShake();
     }
@@ -40,10 +43,19 @@ public sealed class ComboShake : MonoBehaviour
         elapsed = 0f;
     }
 
+    void OnBurst()
+    {
+        if (playing && !burstOnly) return;
+        burstOnly = true;
+        playing = true;
+        elapsed = 0f;
+    }
+
     void StopShake()
     {
         playing = false;
         Restore();
+        burstOnly = false;
     }
 
     void Update() => Restore();
@@ -52,7 +64,7 @@ public sealed class ComboShake : MonoBehaviour
     {
         if (!applied) return;
         if (worldCamera) worldCamera.transform.position = cameraOrigin;
-        if (scoreText) scoreText.anchoredPosition = scoreOrigin;
+        if (scoreText && !burstOnly) scoreText.anchoredPosition = scoreOrigin;
         applied = false;
     }
 
@@ -71,9 +83,9 @@ public sealed class ComboShake : MonoBehaviour
         if (worldCamera)
         {
             cameraOrigin = worldCamera.transform.position;
-            worldCamera.transform.position = cameraOrigin - (Vector3)offset * cameraStrength;
+            worldCamera.transform.position = cameraOrigin - (Vector3)offset * cameraStrength * (burstOnly ? 0.35f : 1f);
         }
-        if (scoreText)
+        if (scoreText && !burstOnly)
         {
             scoreOrigin = scoreText.anchoredPosition;
             scoreText.anchoredPosition = scoreOrigin + offset * scoreStrength;
