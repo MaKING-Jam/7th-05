@@ -144,7 +144,8 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
-        if (!Input.GetKeyDown(startKey)) return;
+        // 시작 화면 씬 흐름에선 Enter(=2P 박수)로 결과 화면이 넘어가 빈 메인 상태가 되지 않게. 결과 화면은 버튼으로만
+        if (autoStartOnLoad || !Input.GetKeyDown(startKey)) return;
         if (State == GameState.Result && Time.unscaledTime - resultTime < 1f) return; // 박수 치던 Enter 로 결과를 건너뛰지 않게
         if (State == GameState.Main) StartGame();
         else if (State == GameState.Result) ReturnToMain();

@@ -7,7 +7,7 @@ using UnityEngine;
 /// </summary>
 public class TempRankingGUI : MonoBehaviour
 {
-    const bool Enabled = true; // 정식 UI 나오면 false 또는 파일 삭제
+    const bool Enabled = false; // 정식 이름 입력(NameInputScene)이 생겨서 끔
 
     string nameInput;
 

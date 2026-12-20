@@ -72,7 +72,7 @@ public static class SescoSetup
         MakeStat("Upgrade_Sneakers", "운동화", "손 이동 속도 +50px/s\n최대: 3번째 박수마다 3초간 질주(속도 2.2배, 스턴 무시)", StatType.HandSpeed, 0.5f, 3);
         MakeStat("Upgrade_PowerGlove", "파워 장갑", "박수 공격력 +1\n최대: 처치 지점에서 0.1초 간격으로 최대 3번 연쇄 폭발(반경 150px, 피해 2)", StatType.ClapDamage, 1f, 2);
         // 오브젝트 생성형 (다음 웨이브 첫 박수 때 자동 생성)
-        MakeConsumable("Upgrade_Trap", "트랩", "다음 웨이브 첫 박수 때 생성. 5초간 300px 안 몬스터를 끌어당김", ConsumableType.Trap);
+        MakeConsumable("Upgrade_Trap", "트랩", "다음 웨이브 첫 박수 때 생성. 7초간 375px 안 몬스터를 끌어당김", ConsumableType.Trap);
         MakeConsumable("Upgrade_Web", "거미줄", "다음 웨이브 첫 박수 때 생성. 5초간 300px 안 몬스터 이동 정지", ConsumableType.Web);
         MakeConsumable("Upgrade_Bomb", "폭탄", "다음 웨이브 첫 박수 때 생성. 2초 후 폭발, 350px 안 몬스터에 피해 2", ConsumableType.Bomb);
 

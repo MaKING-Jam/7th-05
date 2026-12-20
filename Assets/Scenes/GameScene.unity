@@ -2948,7 +2948,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: def64bfa821c39542a94c0fa0a00c94b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  trapRadiusPx: 450
+  trapRadiusPx: 375
   trapPullSpeedPx: 150
   trapDurationSec: 7
   trapVisualPrefab: {fileID: 6307931423425355767, guid: ccaec324922db6740a6b470b28ac7c8e, type: 3}

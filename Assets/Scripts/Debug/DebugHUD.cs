@@ -22,16 +22,17 @@ public class DebugHUD : MonoBehaviour
     void Update()
     {
         if (GameManager.Paused) return;
+        if (Input.GetKeyDown(KeyCode.R) && GameManager.Instance != null && GameManager.Instance.State == GameState.Result) GameManager.Instance.RestartGame();
+        if (!DebugFlags.Enabled) return;
         if (Input.GetKeyDown(toggleKey)) show = !show;
         if (Input.GetKeyDown(killAllKey) && WaveManager.Instance != null) WaveManager.Instance.DebugKillAll();
         if (Input.GetKeyDown(skipWaveKey) && GameManager.Instance != null) GameManager.Instance.DebugSkipWave();
-        if (Input.GetKeyDown(KeyCode.R) && GameManager.Instance != null && GameManager.Instance.State == GameState.Result) GameManager.Instance.RestartGame();
     }
 
     void OnGUI()
     {
         if (GameManager.Paused) return;
-        if (!show) return;
+        if (!show || !DebugFlags.Enabled) return;
         var gm = GameManager.Instance;
         var wm = WaveManager.Instance;
         var um = UpgradeManager.Instance;

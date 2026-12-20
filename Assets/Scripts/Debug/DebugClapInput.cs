@@ -15,7 +15,7 @@ public class DebugClapInput : MonoBehaviour
     void Awake()
     {
         if (cam == null) cam = Camera.main;
-        if (!keepWithRealClap && FindObjectOfType<ClapController>() != null) enabled = false;
+        if (!DebugFlags.Enabled || (!keepWithRealClap && FindObjectOfType<ClapController>() != null)) enabled = false;
     }
 
     void Update()
