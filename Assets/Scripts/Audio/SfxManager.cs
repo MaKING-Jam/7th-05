@@ -62,6 +62,15 @@ public class SfxManager : MonoBehaviour
         instance.source.PlayOneShot(clips[i], volume);
     }
 
+    /// 메뉴 버튼 소리: 일시정지(AudioListener.pause) 중에도 나게 따로 재생
+    public static void PlayUI(string name)
+    {
+        if (instance == null) return;
+        var clips = instance.Clips(name);
+        if (clips.Length > 0) instance.uiSource.PlayOneShot(clips[0], SfxVolume);
+    }
+    AudioSource uiSource;
+
     // ───────── 반복 소리 (기 모으기 "우오오옹") ─────────
     AudioSource loopSource;
     string loopName;
@@ -144,6 +153,9 @@ public class SfxManager : MonoBehaviour
         source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.volume = SfxVolume;
+        uiSource = gameObject.AddComponent<AudioSource>();
+        uiSource.playOnAwake = false;
+        uiSource.ignoreListenerPause = true;
         loopSource = gameObject.AddComponent<AudioSource>();
         loopSource.playOnAwake = false;
         loopSource.loop = true;

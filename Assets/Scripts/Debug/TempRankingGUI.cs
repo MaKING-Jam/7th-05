@@ -45,22 +45,6 @@ public class TempRankingGUI : MonoBehaviour
             next = Leaderboard.FilterName(next);
             if (next != nameInput) { nameInput = next; Leaderboard.PlayerName = next; }
         }
-        else if (gm.State == GameState.Result)
-        {
-            var top = Leaderboard.Top;
-            var r = new Rect(Screen.width / 2f - 220, 20, 440, 70 + 28 * Mathf.Max(1, top.Count));
-            GUI.Box(r, Leaderboard.IsOnline ? "Ranking (online)" : "Ranking (this device)", box);
-            float y = r.y + 40;
-            if (Leaderboard.IsBusy) GUI.Label(new Rect(r.x + 20, y, 400, 28), "Loading...", label);
-            else
-                for (int i = 0; i < top.Count; i++, y += 28)
-                {
-                    var e = top[i];
-                    bool me = i + 1 == Leaderboard.MyRank && e.score == Leaderboard.MyEntry.score && e.name == Leaderboard.MyEntry.name;
-                    GUI.Label(new Rect(r.x + 20, y, 400, 28), $"{(me ? "▶ " : "")}{i + 1}. {e.name}   {e.score} pts   wave {e.wave}", label);
-                }
-            if (!Leaderboard.IsBusy && Leaderboard.MyRank > 0)
-                GUI.Label(new Rect(r.x + 20, r.yMax + 4, 400, 28), $"My score {Leaderboard.MyEntry.score}  ·  rank #{Leaderboard.MyRank}", label);
-        }
+        // 결과 화면 랭킹은 PauseMenu 게임 실패 화면으로 옮김
     }
 }
