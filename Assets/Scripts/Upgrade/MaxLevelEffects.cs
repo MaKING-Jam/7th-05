@@ -22,6 +22,7 @@ public class MaxLevelEffects : MonoBehaviour
     public const float GiantRadius = 1.2f;       // 120px (3차 피드백 1.8 → 1.2)
     public const int GiantDamage = 1;            // 3차 피드백 2 → 1 (파워 장갑이면 그 공격력)
     public const float GiantHandScale = 2f;
+    public const float GiantReadyScale = 1.5f;   // [김유나] 거대 박수 직전(4번째 박수 뒤) 손 크기
     public const float GiantHandTime = 0.5f;     // "일시적으로" (기획 미정, 임시값)
     public const float CaffeineTime = 3f;
     public const float CaffeineCooldown = 0.15f;
@@ -41,7 +42,11 @@ public class MaxLevelEffects : MonoBehaviour
 
     public static int AttackCount { get; private set; }
     /// 손 크기 추가 배율 (PlayerController 가 곱함)
-    public static float HandScaleMultiplier => instance != null && instance.giantTimer > 0f ? GiantHandScale : 1f;
+    public static float HandScaleMultiplier => instance != null ? instance.handScale : 1f;
+    // [김유나] 다음 박수가 거대 박수면 미리 커져서 예고
+    float TargetHandScale => giantTimer > 0f ? GiantHandScale : IsGiantTurn(AttackCount + 1) ? GiantReadyScale : 1f;
+    const float HandScaleBlendTime = 0.15f;      // 크기 바뀔 때 튀지 않게
+    float handScale = 1f;
     /// 이동 속도 추가 배율 (PlayerController 가 곱함)
     public static float SpeedMultiplier => IsDashing ? DashSpeedMul : 1f;
     /// 질주 중이면 말벌 스턴 무시
@@ -100,6 +105,7 @@ public class MaxLevelEffects : MonoBehaviour
         AttackCount = 0;
         if (instance == null) return;
         instance.giantTimer = 0f;
+        instance.handScale = 1f;
         instance.dashTimer = 0f;
         instance.caffeineTimer = 0f;
     }
@@ -221,6 +227,7 @@ public class MaxLevelEffects : MonoBehaviour
         if (giantTimer > 0f) giantTimer -= Time.deltaTime;
         if (dashTimer > 0f) dashTimer -= Time.deltaTime;
         if (caffeineTimer > 0f) caffeineTimer -= Time.deltaTime;
+        handScale = Mathf.MoveTowards(handScale, TargetHandScale, (GiantHandScale - 1f) / HandScaleBlendTime * Time.deltaTime);
 
         if (Input.GetKeyDown(KeyCode.M) && UpgradeManager.Instance != null
             && GameManager.Instance != null && GameManager.Instance.State == GameState.InGame)

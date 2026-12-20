@@ -1,4 +1,6 @@
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -54,13 +56,14 @@ public class HandCursor : MonoBehaviour
     {
         if (SceneManager.GetActiveScene().name == mainMenuScene) return true;
         var gm = GameManager.Instance;
-        return gm != null && (gm.State == GameState.Main || gm.IsPaused);
+        return gm != null && (gm.State == GameState.Main || gm.State == GameState.Result || gm.IsPaused);
     }
 
     void Update()
     {
         bool show = ShouldShow();
         if (image.enabled != show) { image.enabled = show; Cursor.visible = !show; }
+        if (ButtonPressed(show) || EscToggledPause()) SfxManager.PlayUI("button");
         if (!show) return;
 
         bool down = Input.GetMouseButton(0);
@@ -68,6 +71,36 @@ public class HandCursor : MonoBehaviour
 
         RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, Input.mousePosition, null, out var local);
         image.rectTransform.anchoredPosition = local + ((RectTransform)transform).rect.size * 0.5f;
+    }
+
+    static readonly List<RaycastResult> hits = new List<RaycastResult>();
+
+    /// 이번 프레임에 버튼을 눌렀는지. 마우스 클릭은 언제나(게임 중 일시정지 버튼 포함),
+    /// Enter/Space 는 손 커서가 보일 때만 (게임 중 Enter = 박수 키)
+    static bool ButtonPressed(bool show)
+    {
+        var es = EventSystem.current;
+        if (es == null) return false;
+        if (Input.GetMouseButtonDown(0))
+        {
+            hits.Clear();
+            es.RaycastAll(new PointerEventData(es) { position = Input.mousePosition }, hits);
+            return hits.Count > 0 && IsButton(hits[0].gameObject); // 맨 위에 맞은 것만 (가려진 버튼 X)
+        }
+        return show && Input.GetButtonDown("Submit") && IsButton(es.currentSelectedGameObject);
+    }
+
+    /// ESC 로 일시정지를 열거나 닫음 (PauseMenu 가 ESC 처리, 순서 상관없이 맞게: 막 열렸거나 열 수 있는 상태)
+    static bool EscToggledPause()
+    {
+        var gm = GameManager.Instance;
+        return Input.GetKeyDown(KeyCode.Escape) && gm != null && (gm.IsPaused || gm.CanPause);
+    }
+
+    static bool IsButton(GameObject go)
+    {
+        var s = go != null ? go.GetComponentInParent<Selectable>() : null;
+        return s != null && s.IsInteractable();
     }
 
     void OnDestroy() => Cursor.visible = true;

@@ -17,15 +17,17 @@ public abstract class FieldEffect : MonoBehaviour
         if (next != GameState.InGame) Destroy(gameObject);
     }
 
-    /// 반경 안의 몬스터(IDamageable) 오브젝트 목록
-    protected List<GameObject> MonstersInRadius(float radius)
+    /// 반경 안의 몬스터(IDamageable) 오브젝트 목록. centerOnly 면 몸 중심이 반경 안인 것만 (기본: 몸 가장자리만 닿아도)
+    protected List<GameObject> MonstersInRadius(float radius, bool centerOnly = false)
     {
         var result = new List<GameObject>();
         int n = Physics2D.OverlapCircleNonAlloc(transform.position, radius, buffer);
         for (int i = 0; i < n; i++)
         {
             var d = buffer[i].GetComponentInParent<IDamageable>() as Component;
-            if (d != null && !result.Contains(d.gameObject)) result.Add(d.gameObject);
+            if (d == null || result.Contains(d.gameObject)) continue;
+            if (centerOnly && Vector2.Distance(d.transform.position, transform.position) > radius) continue;
+            result.Add(d.gameObject);
         }
         return result;
     }
@@ -57,9 +59,9 @@ public abstract class LockingFieldEffect : FieldEffect
 {
     protected readonly HashSet<MonsterStatus> locked = new HashSet<MonsterStatus>();
 
-    protected void LockInRadius(float radius)
+    protected void LockInRadius(float radius, bool centerOnly = false)
     {
-        foreach (var m in MonstersInRadius(radius))
+        foreach (var m in MonstersInRadius(radius, centerOnly))
         {
             var s = MonsterStatus.GetOrAdd(m);
             if (locked.Add(s)) s.Lock();
