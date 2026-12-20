@@ -1,9 +1,10 @@
 using System.Text;
+using TMPro;
 using UnityEngine;
 
 /// <summary>
 /// 임시 HUD (OnGUI). 진짜 UI 가 생기면 꺼도 됨.
-/// F2: 남은 몬스터 전부 처치 (웨이브 클리어 테스트), F3: 다음 웨이브로 건너뛰기
+/// F2: 남은 몬스터 전부 처치 (웨이브 클리어 테스트), F3: 다음 웨이브로 건너뛰기 (아이템 선택 중엔 자동 선택)
 /// </summary>
 public class DebugHUD : MonoBehaviour
 {
@@ -20,15 +21,23 @@ public class DebugHUD : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.Paused) return;
+        if (Input.GetKeyDown(KeyCode.R) && GameManager.Instance != null && GameManager.Instance.State == GameState.Result) GameManager.Instance.RestartGame();
+        if (!DebugFlags.Enabled) return;
         if (Input.GetKeyDown(toggleKey)) show = !show;
         if (Input.GetKeyDown(killAllKey) && WaveManager.Instance != null) WaveManager.Instance.DebugKillAll();
-        if (Input.GetKeyDown(skipWaveKey) && GameManager.Instance != null) GameManager.Instance.DebugSkipWave();
-        if (Input.GetKeyDown(KeyCode.R) && GameManager.Instance != null && GameManager.Instance.State == GameState.Result) GameManager.Instance.RestartGame();
+        if (Input.GetKeyDown(skipWaveKey))
+        {
+            var um = UpgradeManager.Instance;
+            if (um != null && um.IsOffering) um.Choose(Random.Range(0, um.CurrentOffers.Count)); // 아이템 선택 중: 시간 초과처럼 무작위로 고름
+            else if (GameManager.Instance != null) GameManager.Instance.DebugSkipWave();
+        }
     }
 
     void OnGUI()
     {
-        if (!show) return;
+        if (GameManager.Paused) return;
+        if (!show || !DebugFlags.Enabled) return;
         var gm = GameManager.Instance;
         var wm = WaveManager.Instance;
         var um = UpgradeManager.Instance;
@@ -39,6 +48,7 @@ public class DebugHUD : MonoBehaviour
         {
             style = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 40f) };
             style.normal.textColor = Color.white;
+            style.font = KoreanFont();
         }
 
         sb.Clear();
@@ -84,14 +94,7 @@ public class DebugHUD : MonoBehaviour
         GUI.Label(area, content, style);
 
         if (bigStyle == null)
-            bigStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 12f), alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold };
-
-        // 시간 초과: 결과 화면 전까지 화면 가운데 크게
-        if (gm.IsTimeUp)
-        {
-            bigStyle.normal.textColor = new Color(1f, 0.35f, 0.3f);
-            GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), "시간 초과!", bigStyle);
-        }
+            bigStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height / 12f), alignment = TextAnchor.UpperCenter, font = KoreanFont() }; // 폰트가 이미 굵어서 Bold 빼야 안 늘어남
 
         // 강화 고르기 남은 시간: 화면 위 가운데 크게
         if (gm.State == GameState.ItemSelect && um != null && um.SelectTimeLeft > 0f)
@@ -103,4 +106,11 @@ public class DebugHUD : MonoBehaviour
     }
 
     GUIStyle bigStyle;
+
+    // 웹 빌드엔 OS 한글 폰트가 없어서 OnGUI 글자가 안 보임 → TMP 기본 폰트(카페24 써라운드)의 원본 ttf 사용
+    static Font KoreanFont()
+    {
+        var fa = TMP_Settings.instance != null ? TMP_Settings.defaultFontAsset : null;
+        return fa != null ? fa.sourceFontFile : null;
+    }
 }

@@ -57,7 +57,7 @@ public static class SescoSetup
         set.specialEvery = 4;
         set.fruitFlySwarmStart = 3; set.fruitFlySwarmStep = 4;
         set.waspSwarmStart = 3; set.waspSwarmStep = 3;
-        set.bossHpStep = 1; // 기획: 재등장마다 보스 체력 증가 (수치 미정, 임시)
+        set.bossHpStep = 4; // 3차 피드백: 재등장마다 보스 체력 +4
         EditorUtility.SetDirty(set);
 
         // 기획에서 빠진 아이템 정리
@@ -65,15 +65,15 @@ public static class SescoSetup
         AssetDatabase.DeleteAsset($"{UpgradeDir}/Upgrade_HandDistance.asset");
 
         // 능력치 강화형
-        MakeStat("Upgrade_BigGlove", "왕장갑", "손 크기, 박수 반경 +15px, 두 손 최대 거리 +40px\n최대: 3번째 박수마다 거대 박수(반경 180px, 피해 2)", StatType.ClapRange, 0.15f, 3,
+        MakeStat("Upgrade_BigGlove", "왕장갑", "손 크기, 박수 반경 +15px, 두 손 최대 거리 +40px\n최대: 5번째 박수마다 거대 박수(반경 120px)", StatType.ClapRange, 0.15f, 3,
             new StatEffect(StatType.MaxHandDistance, 0.4f), new StatEffect(StatType.HandScale, 0.3f)); // 2차 플테: 손이 더 커 보이게 +15% → +30%
         MakeStat("Upgrade_EnergyDrink", "에너지 드링크", "박수 쿨타임 -0.15초\n최대: 3번째 박수마다 3초간 쿨타임 0.15초", StatType.ClapCooldown, -0.15f, 3);
-        MakeStat("Upgrade_CoupleRing", "우정 팔찌", "동시 입력 허용 시간 +0.05초\n최대: 3번째 박수마다 십자 레이저", StatType.TimingWindow, 0.05f, 3);
-        MakeStat("Upgrade_Sneakers", "운동화", "손 이동 속도 +50px/s\n최대: 3번째 박수마다 3초간 질주(속도 +50%, 스턴 무시)", StatType.HandSpeed, 0.5f, 3);
-        MakeStat("Upgrade_PowerGlove", "파워 장갑", "박수 공격력 +1\n최대: 처치한 몬스터가 폭발(반경 100px, 피해 1, 박수당 최대 3번)", StatType.ClapDamage, 1f, 2);
+        MakeStat("Upgrade_CoupleRing", "우정 팔찌", "동시 입력 허용 시간 +0.05초\n최대: 5번째 박수마다 십자 레이저", StatType.TimingWindow, 0.05f, 3);
+        MakeStat("Upgrade_Sneakers", "운동화", "손 이동 속도 +50px/s\n최대: 3번째 박수마다 3초간 질주(속도 2.2배, 스턴 무시)", StatType.HandSpeed, 0.5f, 3);
+        MakeStat("Upgrade_PowerGlove", "파워 장갑", "박수 공격력 +1\n최대: 처치 지점에서 0.1초 간격으로 최대 3번 연쇄 폭발(반경 150px, 피해 2)", StatType.ClapDamage, 1f, 2);
         // 오브젝트 생성형 (다음 웨이브 첫 박수 때 자동 생성)
-        MakeConsumable("Upgrade_Trap", "트랩", "다음 웨이브 첫 박수 때 생성. 8초간 450px 안 몬스터를 끌어당김", ConsumableType.Trap);
-        MakeConsumable("Upgrade_Web", "거미줄", "다음 웨이브 첫 박수 때 생성. 8초간 300px 안 몬스터 이동 정지", ConsumableType.Web);
+        MakeConsumable("Upgrade_Trap", "트랩", "다음 웨이브 첫 박수 때 생성. 7초간 375px 안 몬스터를 끌어당김", ConsumableType.Trap);
+        MakeConsumable("Upgrade_Web", "거미줄", "다음 웨이브 첫 박수 때 생성. 5초간 300px 안 몬스터 이동 정지", ConsumableType.Web);
         MakeConsumable("Upgrade_Bomb", "폭탄", "다음 웨이브 첫 박수 때 생성. 2초 후 폭발, 350px 안 몬스터에 피해 2", ConsumableType.Bomb);
 
         AssetDatabase.SaveAssets();

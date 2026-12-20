@@ -13,15 +13,15 @@ public class ItemInventory : MonoBehaviour
     public static ItemInventory Instance { get; private set; }
 
     // 기획(노션 12/19) 값. 필드 이름을 px 단위로 바꿔서 씬에 저장된 예전 값은 무시됨
-    [Header("트랩 (450px, 150px/s, 8초)")]
-    [SerializeField] float trapRadiusPx = 450f;
+    [Header("트랩 (375px, 150px/s, 7초)")]
+    [SerializeField] float trapRadiusPx = 375f; // [김유나] 300 → 450 → 375
     [SerializeField] float trapPullSpeedPx = 150f;
-    [SerializeField] float trapDurationSec = 8f;
+    [SerializeField] float trapDurationSec = 7f; // [김유나] 8 → 5 → 7
     [SerializeField] GameObject trapVisualPrefab;
 
-    [Header("거미줄 (300px, 8초)")]
+    [Header("거미줄 (300px, 7초)")]
     [SerializeField] float webRadiusPx = 300f;
-    [SerializeField] float webDurationSec = 8f;
+    [SerializeField] float webDurationSec = 7f; // [김유나] 8 → 5 → 7
     [SerializeField] GameObject webVisualPrefab;
 
     [Header("폭탄 (350px, 2초 후 폭발, 피해 2)")]
@@ -39,6 +39,18 @@ public class ItemInventory : MonoBehaviour
     int bombDamage => bombDamage2;
     [SerializeField] GameObject bombVisualPrefab;
     [SerializeField] ParticleSystem bombExplosionPrefab;
+
+    [Header("초필살 핵주먹")]
+    [SerializeField] ParticleSystem powerGloveExplosionPrefab;
+
+    public void PlayPowerGloveExplosion(Vector2 center, float radius)
+    {
+        if (!powerGloveExplosionPrefab) return;
+        // 중심 폭발의 최대 지름(5유닛)을 실제 판정 지름(3유닛)에 맞춘다.
+        float diameter = powerGloveExplosionPrefab.main.startSize.constantMax;
+        if (diameter > 0f)
+            BombEffect.PlayExplosion(powerGloveExplosionPrefab, center, 2f * radius / diameter);
+    }
 
     [Header("디버그")]
     [Tooltip("인게임에서 T/Y/U 키로 트랩/거미줄/폭탄을 손 중점에 바로 생성")]
@@ -107,7 +119,8 @@ public class ItemInventory : MonoBehaviour
 
     void Update()
     {
-        if (!debugKeys || !IsInGame()) return;
+        if (GameManager.Paused) return;
+        if (!debugKeys || !DebugFlags.Enabled || !IsInGame()) return;
         Vector2 p = HandRegistry.Midpoint(PlayCenter());
         if (Input.GetKeyDown(KeyCode.T)) Spawn(ConsumableType.Trap, p);
         if (Input.GetKeyDown(KeyCode.Y)) Spawn(ConsumableType.Web, p);

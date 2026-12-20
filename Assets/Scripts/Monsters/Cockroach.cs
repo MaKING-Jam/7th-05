@@ -6,9 +6,9 @@ public class Cockroach : MonsterBase
     [SerializeField] private float detectionRadius = 1.2f;
 
     [Header("Escape Settings")]
-    [SerializeField] private float escapeSpeed = 4f;
-    [SerializeField] private float escapeDuration = 0.5f;
-    [SerializeField] private float escapeCooldown = 3f;
+    [SerializeField] private float escapeSpeed = 7f;
+    [SerializeField] private float escapeDuration = 0.7f;
+    [SerializeField] private float escapeCooldown = 1.5f;
 
     private bool isEscaping = false;
     private Vector2 escapeDirection;
@@ -18,11 +18,6 @@ public class Cockroach : MonsterBase
 
     protected override void Awake()
     {
-        maxHealth = 1;
-        moveSpeed = 1.6f;
-        scoreValue = 100;
-        directionChangeInterval = 1.5f;
-
         base.Awake();
     }
 
@@ -100,30 +95,12 @@ public class Cockroach : MonsterBase
             (Vector2)transform.position
             + escapeDirection * escapeSpeed * Time.deltaTime;
 
-        if (movementArea != null)
+        // [김유나] 화면 밖·타이머 자리로 나가지 않게 (예전엔 movementArea 가 없으면 검사 안 함)
+        if (ClampToArea(ref nextPosition))
         {
-            Bounds bounds = movementArea.bounds;
-
-            float minX = bounds.min.x + edgePadding;
-            float maxX = bounds.max.x - edgePadding;
-            float minY = bounds.min.y + edgePadding;
-            float maxY = bounds.max.y - edgePadding;
-
-            bool hitBoundary =
-                nextPosition.x < minX ||
-                nextPosition.x > maxX ||
-                nextPosition.y < minY ||
-                nextPosition.y > maxY;
-
-            if (hitBoundary)
-            {
-                nextPosition.x = Mathf.Clamp(nextPosition.x, minX, maxX);
-                nextPosition.y = Mathf.Clamp(nextPosition.y, minY, maxY);
-
-                transform.position = nextPosition;
-                EndEscape();
-                return;
-            }
+            transform.position = nextPosition;
+            EndEscape();
+            return;
         }
 
         transform.position = nextPosition;

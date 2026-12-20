@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 단위 메모: 100 PPU 기준 → 기획서 px ÷ 100 = 유닛 (500px/s = 5, 반경 70px = 0.7)
@@ -104,14 +105,33 @@ public static class ClapUtility
 
     /// 박수 한 번의 피해(기본 + 최대 강화 효과 + 핵주먹 폭발)를 처리하는 중이면 true.
     /// GameManager 는 이 동안의 처치 점수를 모았다가 ClapResolved 때 콤보 배율로 지급함
-    public static bool IsResolving { get; private set; }
-    static readonly System.Collections.Generic.List<Vector2> killPositions = new System.Collections.Generic.List<Vector2>();
-    static int resolvingKills;
+    public static bool IsResolving => activeKills != null;
+    static readonly List<Vector2> killPositions = new List<Vector2>();
+    static List<Vector2> activeKills;
 
     static void OnKilledWhileResolving(GameObject monster, int score)
     {
-        resolvingKills++;
-        if (monster != null) killPositions.Add(monster.transform.position);
+        if (monster != null) activeKills.Add(monster.transform.position);
+    }
+
+    // 대기 중에는 폭탄이나 다른 박수의 처치를 수집하지 않는다.
+    static void BeginDamage(List<Vector2> kills)
+    {
+        activeKills = kills;
+        GameEvents.MonsterKilled += OnKilledWhileResolving;
+    }
+
+    static void EndDamage()
+    {
+        GameEvents.MonsterKilled -= OnKilledWhileResolving;
+        activeKills = null;
+    }
+
+    public static void ResolveExplosion(Vector2 center, List<Vector2> kills)
+    {
+        BeginDamage(kills);
+        try { MaxLevelEffects.Explode(center); }
+        finally { EndDamage(); }
     }
 
     /// 두 손 거리 ≤ 최대 거리 && 입력 시간차 ≤ 허용 시간
@@ -126,34 +146,34 @@ public static class ClapUtility
     public static int Clap(Vector2 position, bool success = true)
     {
         int hits = 0;
+        bool chain = false;
         if (success)
         {
-            IsResolving = true;
-            resolvingKills = 0;
             killPositions.Clear();
-            GameEvents.MonsterKilled += OnKilledWhileResolving;
+            BeginDamage(killPositions);
             try
             {
-                // 최대 강화 특수 효과: 박수 공격 3회마다 (MaxLevelEffects)
-                bool special = MaxLevelEffects.RegisterAttack();
-                bool giant = special && MaxLevelEffects.BigGloveMaxed;
+                // 최대 강화 특수 효과: 박수 공격 N회마다 (MaxLevelEffects)
+                int attackCount = MaxLevelEffects.RegisterAttack();
+                bool giant = MaxLevelEffects.IsGiantTurn(attackCount);
                 int damage = PlayerStats.ClapDamage;
                 hits = DamageInRadius(position,
                     giant ? MaxLevelEffects.GiantRadius : PlayerStats.ClapRange,
                     giant ? Mathf.Max(MaxLevelEffects.GiantDamage, damage) : damage, DamageSource.Clap);
-                if (special) hits += MaxLevelEffects.TriggerAfterClap(position);
+                hits += MaxLevelEffects.TriggerAfterClap(position, attackCount);
                 // 파워 장갑 최대: 이번 박수로 처치된 몬스터가 폭발 (폭발 처치도 연쇄, 박수당 최대 3번)
-                if (MaxLevelEffects.PowerGloveMaxed) hits += MaxLevelEffects.ChainExplosions(killPositions);
+                chain = MaxLevelEffects.PowerGloveMaxed && killPositions.Count > 0;
+                if (chain) hits += MaxLevelEffects.Explode(killPositions[0]);
             }
             finally
             {
-                GameEvents.MonsterKilled -= OnKilledWhileResolving;
-                IsResolving = false;
+                EndDamage();
             }
         }
         LastClapHit = hits > 0;
         // Clapped 보다 먼저: 메인/아이템 선택 화면 박수로 상태가 바뀌기 전에 콤보 처리
-        GameEvents.RaiseClapResolved(hits, success ? resolvingKills : 0);
+        GameEvents.RaiseClapResolved(hits, success ? killPositions.Count : 0);
+        if (chain) MaxLevelEffects.ContinueExplosions(killPositions);
         GameEvents.RaiseClapped(position, success);
         return hits;
     }

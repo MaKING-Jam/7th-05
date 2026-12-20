@@ -179,7 +179,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  - {fileID: 1868778628932142683, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -223,8 +223,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0:30
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 1868778628932142683, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -248,7 +248,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 7.2
+  m_fontSize: 6.65
   m_fontSizeBase: 7.2
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -588,8 +588,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -678,7 +678,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -759,8 +759,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -849,7 +849,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1062,8 +1062,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uC120\uD0DD \uC2DC\uAC04"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1087,7 +1087,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 2.75
+  m_fontSize: 2.6
   m_fontSizeBase: 2.8
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -1152,7 +1152,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1233,8 +1233,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1323,7 +1323,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1894,8 +1894,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1984,7 +1984,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2065,8 +2065,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Wave 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 1868778628932142683, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2090,7 +2090,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 22.3
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -2170,13 +2170,13 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1105157485}
+  m_Father: {fileID: 826815615}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -40}
-  m_SizeDelta: {x: 400, y: 64}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 151, y: -102}
+  m_SizeDelta: {x: 196, y: 66}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &826815612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2197,17 +2197,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Score 0
+  m_text: 0
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 1868778628932142683, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2228,10 +2228,10 @@ MonoBehaviour:
   m_fontSizeBase: 44
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 22
+  m_fontSizeMin: 18
   m_fontSizeMax: 44
   m_fontStyle: 1
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -2273,6 +2273,82 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 826815610}
+  m_CullTransparentMesh: 1
+--- !u!1 &826815614
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 826815615}
+  - component: {fileID: 826815617}
+  - component: {fileID: 826815616}
+  m_Layer: 0
+  m_Name: ScoreBoard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &826815615
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815614}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 826815611}
+  m_Father: {fileID: 1105157485}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 32, y: -7.409973}
+  m_SizeDelta: {x: 275, y: 169}
+  m_Pivot: {x: 0, y: 1}
+--- !u!114 &826815616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 0fd7649ef0074bb4cbdbefb38ede3b28, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &826815617
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815614}
   m_CullTransparentMesh: 1
 --- !u!1 &826815620
 GameObject:
@@ -2333,15 +2409,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: +100
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 79459efec17a4d00a321bdcc27bbc385, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e5552e84e038c0640bd4f63f98c0a56d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4283818495
-  m_fontColor: {r: 1, g: 0.88235295, b: 0.33333334, a: 1}
+  m_fontColor: {r: 1, g: 0.24394158, b: 0.17924517, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2485,17 +2561,17 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1 Combo!
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 79459efec17a4d00a321bdcc27bbc385, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e5552e84e038c0640bd4f63f98c0a56d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294962790
-  m_fontColor: {r: 0.4, g: 0.93333334, b: 1, a: 1}
+  m_fontColor: {r: 0, g: 0.64779866, b: 0.18399021, a: 1}
   m_enableVertexGradient: 0
-  m_colorMode: 3
+  m_colorMode: 0
   m_fontColorGradient:
     topLeft: {r: 1, g: 1, b: 1, a: 1}
     topRight: {r: 1, g: 1, b: 1, a: 1}
@@ -2533,7 +2609,7 @@ MonoBehaviour:
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
   m_enableExtraPadding: 0
-  checkPaddingRequired: 0
+  checkPaddingRequired: 1
   m_isRichText: 1
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
@@ -2590,8 +2666,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   worldCamera: {fileID: 1894528317}
-  scoreText: {fileID: 826815611}
-  minimumDisplayedCombo: 5
+  scoreText: {fileID: 826815615}
+  minimumDisplayedCombo: 3
   cameraStrength: 0.2
   scoreStrength: 12
   duration: 0.25
@@ -2671,6 +2747,140 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &826815660
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 826815661}
+  - component: {fileID: 826815663}
+  - component: {fileID: 826815662}
+  m_Layer: 0
+  m_Name: TimeUpPopup
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &826815661
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815660}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1105157485}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1500, y: 340}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &826815662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "\uC2DC\uAC04 \uCD08\uACFC!"
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e088337becfb41c89400ffe8b10b9d13, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278913988
+  m_fontColor: {r: 0.76862746, g: 0.043137256, b: 0.043137256, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 200
+  m_fontSizeBase: 200
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 200
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 4096
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_enableWordWrapping: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 1
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &826815663
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 826815660}
+  m_CullTransparentMesh: 1
 --- !u!1 &945158021
 GameObject:
   m_ObjectHideFlags: 0
@@ -2687,6 +2897,7 @@ GameObject:
   - component: {fileID: 945158024}
   - component: {fileID: 945158023}
   - component: {fileID: 945158022}
+  - component: {fileID: 945158030}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -2737,18 +2948,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: def64bfa821c39542a94c0fa0a00c94b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  trapRadiusPx: 450
+  trapRadiusPx: 375
   trapPullSpeedPx: 150
-  trapDurationSec: 8
+  trapDurationSec: 7
   trapVisualPrefab: {fileID: 6307931423425355767, guid: ccaec324922db6740a6b470b28ac7c8e, type: 3}
   webRadiusPx: 300
-  webDurationSec: 8
+  webDurationSec: 7
   webVisualPrefab: {fileID: 8783809813265037788, guid: 45e65e9e75dceaa409db225e9d6d2813, type: 3}
   bombRadiusPx: 350
   bombDelaySec: 2
   bombDamage2: 2
   bombVisualPrefab: {fileID: 4891307816910267311, guid: e260c4f4555b43f0af458a56ec23081b, type: 3}
   bombExplosionPrefab: {fileID: 725748389856807712, guid: 4bda94453d2ca7444a0fff05b2d425f5, type: 3}
+  powerGloveExplosionPrefab: {fileID: 2433282508523890284, guid: 3ef3ae421f71c5c4e97fe12dc2fc6312, type: 3}
   debugKeys: 1
 --- !u!114 &945158025
 MonoBehaviour:
@@ -2810,6 +3022,8 @@ MonoBehaviour:
   - type: 6
     prefab: {fileID: 2051050183426751916, guid: e3f8a4dd8bf47e34aa35c4a089cacf57, type: 3}
   defaultMonsterPrefab: {fileID: 7575891626307603139, guid: 6d3360bc01de40649ab5fddeacb43f41, type: 3}
+  monsterHitEffect: {fileID: 4021103657954561960, guid: 5c755f9bc5253ea418e919994537dcc7, type: 3}
+  hitFlashShader: {fileID: 4800000, guid: 354e355ea29841baaf8602eb55e85e17, type: 3}
   monsterDeathEffect: {fileID: 5985634496115995770, guid: 463cf9f7af4680240898f6aeba3fe3e6, type: 3}
   deathEffectSortingOrder: 2
   playArea: {fileID: 588624124}
@@ -2833,7 +3047,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   baseClapCooldown: 1
-  baseClapRange: 0.5
+  baseClapRange: 0.35
   baseTimingWindow: 0.3
   baseHandSpeed: 5
   baseScoreMultiplier: 1
@@ -2864,9 +3078,11 @@ MonoBehaviour:
   resultRoot: {fileID: 1999968162}
   clearDelay: 1
   failDelay: 1.5
+  pickHoldTime: 1.5
   startByClap: 1
   startKey: 13
   skipMainForTesting: 0
+  autoStartOnLoad: 1
 --- !u!4 &945158029
 Transform:
   m_ObjectHideFlags: 0
@@ -2882,6 +3098,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &945158030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 945158021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61e777b94d734692858a952d340db011, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  panel: {fileID: 21300000, guid: f14bd342e783e76408bcfcd584ed1df4, type: 3}
+  redButton: {fileID: 21300000, guid: fcff41412bbd2bc4fbabac001475031e, type: 3}
+  creamButton: {fileID: 21300000, guid: 7ba48b50068b2544682e344ed6f8ab70, type: 3}
+  mosquito: {fileID: 21300000, guid: 9f03968d6b5784c41902a3180847c998, type: 3}
+  font: {fileID: 12800000, guid: 9e55245485e07ee4db123fc298761fd0, type: 3}
+  pauseButtonSprite: {fileID: 21300000, guid: bc05c6f6e16a0c149ae9cdc5c3260e01, type: 3}
+  pauseButtonPosition: {x: -135, y: -97.8}
 --- !u!1 &949945013
 GameObject:
   m_ObjectHideFlags: 0
@@ -2941,8 +3176,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3031,7 +3266,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3279,7 +3514,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -99
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.41568628}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.69411767}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -3455,9 +3690,10 @@ RectTransform:
   m_Children:
   - {fileID: 826815651}
   - {fileID: 1451734815}
-  - {fileID: 826815611}
+  - {fileID: 826815615}
   - {fileID: 826815621}
   - {fileID: 826815631}
+  - {fileID: 826815661}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3589,8 +3825,10 @@ MonoBehaviour:
   panel: {fileID: 639431682}
   timerText: {fileID: 2069839487}
   waveText: {fileID: 826815605}
+  scoreBoard: {fileID: 826815614}
   scoreText: {fileID: 826815612}
-  timeWarning: {fileID: 0}
+  timeWarning: {fileID: 826815653}
+  timeUpPopup: {fileID: 826815661}
   warningSeconds: 10
   maxWarningAlpha: 0.35
 --- !u!1 &1528924007
@@ -3664,8 +3902,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: WAVE 1 CLEAR!
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 3c2287d1b03c50742bedc9b433006ba4, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 145310f87660d434795b8738f2812324, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3754,7 +3992,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 3c2287d1b03c50742bedc9b433006ba4, type: 2}
+  - {fileID: 2100000, guid: 145310f87660d434795b8738f2812324, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4037,8 +4275,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4127,7 +4365,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4209,8 +4447,8 @@ MonoBehaviour:
   m_text: "\uC6D0\uD558\uB294 \uAC15\uD654 \uC544\uC774\uD15C\uC744 \uBC15\uC218\uB85C
     \uC120\uD0DD\uD558\uC138\uC694"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4299,7 +4537,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4380,8 +4618,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4470,7 +4708,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4805,8 +5043,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4895,7 +5133,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5049,8 +5287,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 01:00
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 1868778628932142683, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5074,7 +5312,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
+  m_fontSize: 55.35
   m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -5183,8 +5421,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a52a24e31e479dd4c92262e4a7b30c5d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 214f374766373db428a90b1ca6480ab6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5273,7 +5511,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 11187aee9d6661d4eabc4f0eeffab2ae, type: 2}
+  - {fileID: 2100000, guid: 8ae36ceacc0e3c4488f3e57f46d6f730, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

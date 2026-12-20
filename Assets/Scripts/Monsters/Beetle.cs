@@ -13,20 +13,18 @@ public class Beetle : MonsterBase
     private bool isShellBroken = false;
     private float speedBoostTimer = 0f;
     private Color originalColor;
+    private float baseMoveSpeed;
 
     protected override void Awake()
     {
-        maxHealth = 2;
-        moveSpeed = 1.2f;
-        scoreValue = 200;
-        directionChangeInterval = 2f;
 
         base.Awake();
+        baseMoveSpeed = moveSpeed; // 수치는 Beetle.prefab 인스펙터에서
 
         // SpriteRenderer 연결
         if (spriteRenderer == null)
         {
-            spriteRenderer = GetComponent<SpriteRenderer>();
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
         // 원래 색상 저장
@@ -46,7 +44,7 @@ public class Beetle : MonsterBase
 
         if (speedBoostTimer >= speedBoostDuration)
         {
-            moveSpeed = 1.2f;
+            moveSpeed = baseMoveSpeed;
             isShellBroken = false;
             speedBoostTimer = 0f;
         }
@@ -56,7 +54,7 @@ public class Beetle : MonsterBase
     {
         if (IsDead) return;
 
-        bool isFirstHit = CurrentHealth == 2;
+        bool isFirstHit = CurrentHealth == MaxHealth;
 
         base.TakeDamage(damage);
 

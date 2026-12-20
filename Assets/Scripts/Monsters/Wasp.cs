@@ -3,15 +3,23 @@ using UnityEngine;
 public class Wasp : MonsterBase
 {
     [Header("Attack Settings")]
-    [SerializeField] private float attackInterval = 5f;
+    [Tooltip("공격 간격은 매번 이 범위에서 무작위 (말벌 떼가 같이 공격하지 않게)")]
+    [SerializeField] private float attackIntervalMin = 2f;
+    [SerializeField] private float attackIntervalMax = 4f;
+    [Tooltip("처음 공격까지 최소 시간 (스폰하자마자 공격하지 않게)")]
+    [SerializeField] private float firstAttackMin = 1f;
     [SerializeField] private float warningDuration = 0.5f;
-    [SerializeField] private float dashSpeed = 4.8f;
-    [SerializeField] private float maxDashDistance = 2.4f;
-    [SerializeField] private float handHitRadius = 0.7f;
-    [SerializeField] private float stunDuration = 2f;
+    [SerializeField] private float dashSpeed = 7f;
+    [SerializeField] private float maxDashDistance = 4.8f;
+    [SerializeField] private float handHitRadius = 0.5f;
+    [SerializeField] private float stunDuration = 3f;
 
     [Header("Visual Settings")]
     [SerializeField] private SpriteRenderer spriteRenderer;
+    [Tooltip("공격 예고 때 돌진 경로 화살표")]
+    [SerializeField] private bool showDashArrow = true;
+    [SerializeField] private Color arrowColor = new Color(1f, 0.15f, 0.1f, 0.75f);
+    [SerializeField] private float arrowWidth = 0.1f;
 
     private enum AttackState
     {
@@ -23,33 +31,33 @@ public class Wasp : MonsterBase
     private AttackState attackState = AttackState.Normal;
 
     private float attackTimer = 0f;
+    private float nextAttackTime;
     private float warningTimer = 0f;
     private float dashDistance = 0f;
 
     private Vector2 dashDirection;
     private bool hasHitHand = false;
-    
+    private DashArrow arrow;
+
     private Color originalColor;
 
     protected override void Awake()
     {
-        maxHealth = 1;
-        moveSpeed = 2.4f;
-        scoreValue = 300;
-        directionChangeInterval = 1f;
-
         base.Awake();
 
         // SpriteRenderer 연결 및 원래 색상 저장
         if (spriteRenderer == null)
         {
-            spriteRenderer = GetComponent<SpriteRenderer>();
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         }
 
         if (spriteRenderer != null)
         {
             originalColor = spriteRenderer.color;
         }
+
+        // 처음 공격 시점을 말벌마다 다르게
+        nextAttackTime = Random.Range(firstAttackMin, attackIntervalMax);
     }
 
     protected override void Update()
@@ -95,7 +103,7 @@ public class Wasp : MonsterBase
     {
         attackTimer += Time.deltaTime;
 
-        if (attackTimer >= attackInterval)
+        if (attackTimer >= nextAttackTime)
         {
             StartWarning();
         }
@@ -120,8 +128,15 @@ public class Wasp : MonsterBase
         attackState = AttackState.Warning;
         warningTimer = 0f;
         attackTimer = 0f;
+        nextAttackTime = Random.Range(attackIntervalMin, attackIntervalMax);
         dashDistance = 0f;
         hasHitHand = false;
+
+        if (showDashArrow)
+        {
+            if (arrow == null) arrow = DashArrow.Create(transform, arrowColor, arrowWidth);
+            arrow.Show(transform.position, dashDirection, maxDashDistance);
+        }
     }
 
     // 0.5초간 공격 예고
@@ -162,30 +177,13 @@ public class Wasp : MonsterBase
             (Vector2)transform.position
             + dashDirection * moveDistance;
 
-        if (movementArea != null)
+        // [김유나] 화면 밖·타이머 자리로 나가지 않게 (예전엔 movementArea 가 없으면 검사 안 함)
+        if (ClampToArea(ref nextPosition))
         {
-            Bounds bounds = movementArea.bounds;
-
-            float minX = bounds.min.x + edgePadding;
-            float maxX = bounds.max.x - edgePadding;
-            float minY = bounds.min.y + edgePadding;
-            float maxY = bounds.max.y - edgePadding;
-
-            bool hitBoundary =
-                nextPosition.x < minX ||
-                nextPosition.x > maxX ||
-                nextPosition.y < minY ||
-                nextPosition.y > maxY;
-
-            if (hitBoundary)
-            {
-                nextPosition.x = Mathf.Clamp(nextPosition.x, minX, maxX);
-                nextPosition.y = Mathf.Clamp(nextPosition.y, minY, maxY);
-
-                transform.position = nextPosition;
-                EndDash();
-                return;
-            }
+            transform.position = nextPosition;
+            CheckHandHit();
+            EndDash();
+            return;
         }
 
         transform.position = nextPosition;
@@ -231,6 +229,7 @@ public class Wasp : MonsterBase
     {
         attackState = AttackState.Normal;
         dashDistance = 0f;
+        if (arrow != null) arrow.Hide();
 
         // 원래 색상으로 복구
         if (spriteRenderer != null)

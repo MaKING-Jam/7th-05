@@ -33,6 +33,9 @@ public class UpgradeManager : MonoBehaviour
     readonly List<UpgradeData> offers = new List<UpgradeData>();
     readonly Dictionary<UpgradeData, int> stacks = new Dictionary<UpgradeData, int>();
     UpgradeData lastChosen;
+    UpgradeCard pickedCard;   // [김유나] 고른 뒤 다음 웨이브 전까지 남겨 두는 카드
+    Vector3 pickedBaseScale;
+    const float PickedScale = 1.12f;
     static readonly Collider2D[] buffer = new Collider2D[16];
 
     public IReadOnlyList<UpgradeData> CurrentOffers => offers;
@@ -140,13 +143,16 @@ public class UpgradeManager : MonoBehaviour
 
         offers.Clear();
         SelectTimeLeft = 0f;
-        HideCards();
+        ShowOnlyPicked(index); // 다음 웨이브까지 고른 카드만 남김 (GameManager 가 잠깐 기다렸다 넘어감)
         GameEvents.RaiseUpgradeChosen(chosen);
     }
 
     void Update()
     {
-        if (!IsOffering) return;
+        if (pickedCard) // 고른 카드 살짝 커지기
+            pickedCard.transform.localScale = Vector3.MoveTowards(pickedCard.transform.localScale,
+                pickedBaseScale * PickedScale, pickedBaseScale.magnitude * Time.unscaledDeltaTime * 1.2f);
+        if (!IsOffering || GameManager.Paused) return; // [김유나] 일시정지 중엔 선택 시간·숫자키 멈춤 (시간이 unscaled 라서)
         if (SelectTimeLeft > 0f)
         {
             int before = Mathf.CeilToInt(SelectTimeLeft);
@@ -192,6 +198,15 @@ public class UpgradeManager : MonoBehaviour
         }
     }
 
+    void ShowOnlyPicked(int index)
+    {
+        HideCards();
+        if (cards == null || index >= cards.Length || cards[index] == null) return;
+        pickedCard = cards[index];
+        pickedBaseScale = pickedCard.transform.localScale;
+        pickedCard.gameObject.SetActive(true);
+    }
+
     void ShowCards()
     {
         if (cards == null) return;
@@ -206,6 +221,8 @@ public class UpgradeManager : MonoBehaviour
 
     void HideCards()
     {
+        if (pickedCard) pickedCard.transform.localScale = pickedBaseScale;
+        pickedCard = null;
         if (cards == null) return;
         foreach (var c in cards) if (c != null) c.gameObject.SetActive(false);
     }

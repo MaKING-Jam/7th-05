@@ -62,6 +62,68 @@ public class SfxManager : MonoBehaviour
         instance.source.PlayOneShot(clips[i], volume);
     }
 
+    /// 메뉴 버튼 소리: 일시정지(AudioListener.pause) 중에도 나게 따로 재생
+    public static void PlayUI(string name)
+    {
+        if (instance == null) return;
+        var clips = instance.Clips(name);
+        if (clips.Length > 0) instance.uiSource.PlayOneShot(clips[0], SfxVolume);
+    }
+    AudioSource uiSource;
+
+    // ───────── 반복 소리 (기 모으기 "우오오옹") ─────────
+    AudioSource loopSource;
+    string loopName;
+    float loopStart, loopRise, loopMax, loopVolume;
+    bool loopActive; // StartLoop ~ StopLoop 사이 (최대 시간이 지나 소리가 끝나도 다시 안 켜지게)
+    const float LoopFadeOut = 0.25f;
+
+    /// 반복 재생 시작 (이미 켜져 있으면 그대로). rise 초 동안 음이 올라가고, maxTime 초 뒤 서서히 꺼짐
+    public static void StartLoop(string name, float volume = 0.6f, float rise = 1.5f, float maxTime = 1.5f)
+    {
+        if (instance == null) return;
+        if (instance.loopActive && instance.loopName == name) return;
+        var clips = instance.Clips(name);
+        if (clips.Length == 0) return;
+        var s = instance.loopSource;
+        s.clip = clips[0];
+        instance.loopVolume = SfxVolume * volume;
+        s.volume = instance.loopVolume;
+        s.pitch = 1f;
+        instance.loopName = name;
+        instance.loopStart = Time.unscaledTime;
+        instance.loopRise = rise;
+        instance.loopMax = maxTime;
+        instance.loopActive = true;
+        s.Play();
+    }
+
+    /// 반복 소리 끝. 소리가 실제로 나고 있었으면 true
+    public static bool StopLoop(string name)
+    {
+        if (instance == null || !instance.loopActive || instance.loopName != name) return false;
+        instance.loopActive = false;
+        bool playing = instance.loopSource.isPlaying;
+        instance.loopSource.Stop();
+        return playing;
+    }
+
+    void LateUpdate()
+    {
+        if (loopSource == null || !loopSource.isPlaying) return;
+        float elapsed = Time.unscaledTime - loopStart;
+        // 우오오옹: 1 → 1.6 으로 음이 올라가며 기가 모이는 느낌
+        float t = loopRise > 0f ? Mathf.Clamp01(elapsed / loopRise) : 1f;
+        loopSource.pitch = Mathf.Lerp(1f, 1.6f, t * (2f - t));
+        // 최대 시간(1.5초) 지나면 서서히 꺼짐
+        if (loopMax > 0f && elapsed > loopMax - LoopFadeOut)
+        {
+            float k = Mathf.Clamp01((loopMax - elapsed) / LoopFadeOut);
+            loopSource.volume = loopVolume * k;
+            if (k <= 0f) loopSource.Stop();
+        }
+    }
+
     // 효과음 세트와 무관하게 프리팹에 지정된 클립을 재생한다.
     public static void PlayClip(AudioClip clip)
     {
@@ -91,12 +153,18 @@ public class SfxManager : MonoBehaviour
         source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.volume = SfxVolume;
+        uiSource = gameObject.AddComponent<AudioSource>();
+        uiSource.playOnAwake = false;
+        uiSource.ignoreListenerPause = true;
+        loopSource = gameObject.AddComponent<AudioSource>();
+        loopSource.playOnAwake = false;
+        loopSource.loop = true;
         LogSet();
     }
 
     void Update()
     {
-        if (!Input.GetKeyDown(KeyCode.F4)) return;
+        if (!DebugFlags.Enabled || !Input.GetKeyDown(KeyCode.F4)) return;
         Set = Sets[(System.Array.IndexOf(Sets, Set) + 1) % Sets.Length];
         LogSet();
         Play("clap");
@@ -149,7 +217,7 @@ public class SfxManager : MonoBehaviour
     void OnClapped(Vector2 _, bool success)
     {
         if (!success) Play("clap_fail");
-        else if (FindObjectOfType<ClapController>() == null) Play("clap");
+        else if (FindObjectOfType<ClapController>() == null) Play("clap", 1.6f); // [김유나] 박수 소리 키움
     }
 
     // 박수로 잡은 건 여기서 한 번에: 1마리 kill, 2마리 이상 multi_kill_2~5
@@ -162,6 +230,10 @@ public class SfxManager : MonoBehaviour
     void OnSpawned(GameObject go)
     {
         if (IsBoss(go)) Play("boss_appear");
+        else if (go && go.TryGetComponent<FruitFly>(out var fly) && fly.IsNewborn)
+        {
+            if (!fly.IsSplitting) Play("item_use", 0.8f);
+        }
         else Play("monster_spawn", 1f, 0.3f);
     }
 
@@ -169,6 +241,7 @@ public class SfxManager : MonoBehaviour
 
     void OnKilled(GameObject go, int __)
     {
+        if (go && go.TryGetComponent<BigFruitFly>(out var boss) && boss.Split) return;
         if (IsBoss(go)) Play("boss_kill");
         else if (!ClapUtility.IsResolving) Play("kill"); // 폭탄 등 박수 밖에서 죽은 것
     }

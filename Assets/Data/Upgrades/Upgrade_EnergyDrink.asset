@@ -15,15 +15,17 @@ MonoBehaviour:
   displayName: "\uC5D0\uB108\uC9C0 \uB4DC\uB9C1\uD06C"
   description: "\uBC15\uC218 \uCFE8\uD0C0\uC784 -0.15\uCD08\n\uCD5C\uB300: 3\uBC88\uC9F8
     \uBC15\uC218\uB9C8\uB2E4 3\uCD08\uAC04 \uCFE8\uD0C0\uC784 0.15\uCD08"
-  cardSummary: "박수 공격 쿨타임 ↓"
+  cardSummary: "\uBC15\uC218 \uACF5\uACA9 \uCFE8\uD0C0\uC784 \u2193"
   icon: {fileID: 21300000, guid: 7652cf9e96328894184d414a40bc562a, type: 3}
   kind: 0
   stat: 0
   modifier: 0
   value: -0.15
   extraEffects: []
-  maxEffectTitle: "[카페인 99999%]"
-  maxEffectDescription: "박수 3회마다 3초 동안 박수 대기 시간이 0.15초로 줄어듭니다."
+  maxEffectTitleImage: {fileID: 21300000, guid: 092af7dcb4693914099a4a69c39dac60, type: 3}
+  maxEffectTitle: "[\uCE74\uD398\uC778 99999%]"
+  maxEffectDescription: "\uBC15\uC218 3\uD68C\uB9C8\uB2E4 3\uCD08\uAC04 \uCFE8\uD0C0\uC784
+    0.15\uCD08\uB85C \uAC10\uC18C"
   maxEffectSound: {fileID: 0}
   consumable: 0
   charges: 1

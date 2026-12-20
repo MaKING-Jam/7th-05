@@ -20,15 +20,19 @@ public class BombEffect : FieldEffect
         timeLeft -= Time.deltaTime;
         if (timeLeft > 0f) return;
         Vector2 center = transform.position;
-        if (explosionPrefab)
-        {
-            // 폭탄이 사라진 뒤에도 재생되도록 독립 생성한다. CFXR이 재생 후 정리한다.
-            var explosion = Instantiate(explosionPrefab, center, explosionPrefab.transform.rotation);
-            foreach (var particles in explosion.GetComponentsInChildren<ParticleSystemRenderer>(true))
-                particles.sortingOrder += 1;
-        }
+        PlayExplosion(explosionPrefab, center, 1f);
         ClapUtility.DamageInRadius(center, radius, damage, DamageSource.Bomb);
         SfxManager.Play("bomb_explode");
         Destroy(gameObject);
+    }
+
+    public static void PlayExplosion(ParticleSystem prefab, Vector2 center, float scale)
+    {
+        if (!prefab) return;
+        // CFXR이 재생 후 정리한다. 원본 프리팹과 폭탄의 크기는 그대로 둔다.
+        var explosion = Instantiate(prefab, center, prefab.transform.rotation);
+        explosion.transform.localScale *= scale;
+        foreach (var particles in explosion.GetComponentsInChildren<ParticleSystemRenderer>(true))
+            particles.sortingOrder += 1;
     }
 }

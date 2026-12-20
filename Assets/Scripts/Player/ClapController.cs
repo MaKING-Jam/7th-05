@@ -70,6 +70,7 @@ public class ClapController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (GameManager.Paused) return;
         // 실패한 박수의 쿨타임 동안에는 가까이 있어도 준비 자세로 돌아가지 않는다.
         bool holdIdle = currentState == ClapState.Cooldown && failedClap;
         clapAnimation.UpdatePrepare(!holdIdle && IsWithinClapDistance(), GetClapCenter());
@@ -77,7 +78,8 @@ public class ClapController : MonoBehaviour
 
     private void Update()
     {
-        if (soloTestClapKey != KeyCode.None && Input.GetKeyDown(soloTestClapKey))
+        if (GameManager.Paused) return;
+        if (DebugFlags.Enabled && soloTestClapKey != KeyCode.None && Input.GetKeyDown(soloTestClapKey))
         {
             HandleP1Clap();
             HandleP2Clap();
@@ -131,6 +133,7 @@ public class ClapController : MonoBehaviour
         // 스턴(말벌) 중인 손은 박수 불가
         var hand = player.GetComponent<PlayerController>();
         if (hand != null && hand.IsStunned) return;
+        if (TempRankingGUI.IsTyping) return; // [김유나] 이름 입력 중엔 박수 안 나감
 
         switch (currentState)
         {
@@ -193,7 +196,7 @@ public class ClapController : MonoBehaviour
     {
         if (clapAnimation.IsClapping) clapAnimation.Cancel(); // 카페인 연타: 이전 박수 애니를 끊고 새로 (손이 닿는 0.1초는 쿨타임 0.15초 안에 끝남)
         Vector2 clapCenter = GetClapCenter(); //공격 위치 (Cancel 로 손이 제자리로 돌아온 뒤)
-        SfxManager.Play("clap"); // [김유나] 두 번째 입력 순간에 바로 박수 소리 (손 닿는 애니 0.1초 뒤 처치 소리가 이어짐)
+        SfxManager.Play("clap", 1.6f); // [김유나] 두 번째 입력 순간에 바로 박수 소리 (손 닿는 애니 0.1초 뒤 처치 소리가 이어짐)
         clapAnimation.PlayClap(clapCenter, Attack);
     }
 

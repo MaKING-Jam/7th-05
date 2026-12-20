@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,13 +8,21 @@ public sealed class WaveHUD : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private TMP_Text waveText;
+    [SerializeField] private GameObject scoreBoard;
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private Image timeWarning;
+    [SerializeField] private RectTransform timeUpPopup;
     [SerializeField, Min(1)] private int warningSeconds = 10;
     [SerializeField, Range(0f, 1f)] private float maxWarningAlpha = 0.35f;
 
     private int displayedSeconds = -1;
     private bool inGame;
+    private Coroutine popAnimation;
+    private static readonly AnimationCurve PopScale = new AnimationCurve(
+        new Keyframe(0f, 0.05f, 0f, 7f),
+        new Keyframe(0.21f, 1.15f),
+        new Keyframe(0.31f, 0.96f),
+        new Keyframe(0.40f, 1f));
 
     private void Awake()
     {
@@ -31,6 +40,7 @@ public sealed class WaveHUD : MonoBehaviour
     {
         GameEvents.StateChanged += OnStateChanged;
         GameEvents.WaveStarted += ShowWave;
+        GameEvents.WaveFailed += ShowTimeUp;
         GameEvents.TimerChanged += ShowTime;
         GameEvents.ScoreChanged += ShowScore;
 
@@ -43,12 +53,14 @@ public sealed class WaveHUD : MonoBehaviour
             ShowWave(wave.CurrentIndex);
             ShowTime(wave.TimeRemaining, wave.TimeLimit);
         }
+        if (inGame && game.IsTimeUp) ShowTimeUp(game.CurrentWave);
     }
 
     private void OnDisable()
     {
         GameEvents.StateChanged -= OnStateChanged;
         GameEvents.WaveStarted -= ShowWave;
+        GameEvents.WaveFailed -= ShowTimeUp;
         GameEvents.TimerChanged -= ShowTime;
         GameEvents.ScoreChanged -= ShowScore;
         SetVisible(false);
@@ -62,20 +74,51 @@ public sealed class WaveHUD : MonoBehaviour
     private void SetVisible(bool visible)
     {
         inGame = visible;
+        HideTimeUp();
         if (panel) panel.SetActive(visible);
-        scoreText.gameObject.SetActive(visible);
+        if (scoreBoard) scoreBoard.SetActive(visible);
+        else if (scoreText) scoreText.gameObject.SetActive(visible);
         if (timeWarning) timeWarning.enabled = false;
         displayedSeconds = -1;
     }
 
     private void ShowScore(int score)
     {
-        scoreText.text = $"Score {score:N0}";
+        scoreText.text = score.ToString();
     }
 
     private void ShowWave(int index)
     {
+        HideTimeUp();
         waveText.text = $"Wave {index + 1}";
+    }
+
+    private void ShowTimeUp(int _)
+    {
+        if (!inGame || !timeUpPopup) return;
+        HideTimeUp();
+        // 같은 Canvas의 TimeWarning과 점수 팝업 위에 표시한다.
+        timeUpPopup.SetAsLastSibling();
+        timeUpPopup.gameObject.SetActive(true);
+        popAnimation = StartCoroutine(PopTimeUp());
+    }
+
+    private IEnumerator PopTimeUp()
+    {
+        for (float t = 0f; t < 0.4f; t += Time.deltaTime)
+        {
+            timeUpPopup.localScale = Vector3.one * PopScale.Evaluate(t);
+            yield return null;
+        }
+        timeUpPopup.localScale = Vector3.one;
+        popAnimation = null;
+    }
+
+    private void HideTimeUp()
+    {
+        if (popAnimation != null) StopCoroutine(popAnimation);
+        popAnimation = null;
+        if (timeUpPopup) timeUpPopup.gameObject.SetActive(false);
     }
 
     private void ShowTime(float remaining, float total)

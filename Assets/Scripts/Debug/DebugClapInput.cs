@@ -15,11 +15,12 @@ public class DebugClapInput : MonoBehaviour
     void Awake()
     {
         if (cam == null) cam = Camera.main;
-        if (!keepWithRealClap && FindObjectOfType<ClapController>() != null) enabled = false;
+        if (!DebugFlags.Enabled || (!keepWithRealClap && FindObjectOfType<ClapController>() != null)) enabled = false;
     }
 
     void Update()
     {
+        if (GameManager.Paused) return;
         if (cam == null || !Input.GetMouseButtonDown(0)) return;
         if (!ClapCooldown.OnClapKeyPressed()) return; // 쿨타임 중 누르면 쿨타임 초기화
         lastPos = cam.ScreenToWorldPoint(Input.mousePosition);

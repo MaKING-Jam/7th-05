@@ -29,6 +29,7 @@ public class PlayerInput : MonoBehaviour
     }
     private void HandleClap(InputAction.CallbackContext context)
     {
+        if (GameManager.Paused) return;
         OnClapPressed?.Invoke();
     }
 }

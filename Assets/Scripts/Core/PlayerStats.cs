@@ -5,7 +5,7 @@ using UnityEngine;
 public enum StatType
 {
     ClapCooldown,     // 박수 쿨타임(초)            기본 1.0  / 에너지 드링크 -0.15 ×3
-    ClapRange,        // 박수 공격 반경(유닛)        기본 0.7 (70px) / 왕장갑 +0.15 ×3
+    ClapRange,        // 박수 공격 반경(유닛)        기본 0.35 (35px) / 왕장갑 +0.15 ×3
     TimingWindow,     // 두 손 입력 허용 시간차(초)   기본 0.3  / 우정 팔찌 +0.05 ×3
     HandSpeed,        // 손 이동 속도(유닛/초)       기본 5 (500px/s) / 운동화 +0.5 ×3
     ScoreMultiplier,  // 처치 점수 배율             기본 1.0  (트로피는 기획에서 빠짐, 지금은 안 씀)
@@ -48,7 +48,7 @@ public class PlayerStats : MonoBehaviour
 
     [Header("기본값 (기획서 기준, 100PPU)")]
     [SerializeField] float baseClapCooldown = 1.0f;
-    [SerializeField] float baseClapRange = 0.7f; // 2차 플테: 대충 쳐도 잡혀서 90px → 70px (혜원 확정 전 임시)
+    [SerializeField] float baseClapRange = 0.35f; // 3차 플테: 더 좁게 (실제 닿는 거리 = 이 값 + 몬스터 콜라이더 반지름)
     [SerializeField] float baseTimingWindow = 0.3f;
     [SerializeField] float baseHandSpeed = 5f;
     [SerializeField] float baseScoreMultiplier = 1f;
@@ -67,7 +67,7 @@ public class PlayerStats : MonoBehaviour
     public static float ClapCooldown => MaxLevelEffects.CaffeineActive
         ? Mathf.Min(MaxLevelEffects.CaffeineCooldown, Get(StatType.ClapCooldown, 1f))
         : Get(StatType.ClapCooldown, 1f);
-    public static float ClapRange => Get(StatType.ClapRange, 0.7f);
+    public static float ClapRange => Get(StatType.ClapRange, 0.35f);
     public static float TimingWindow => Get(StatType.TimingWindow, 0.3f);
     public static float HandSpeed => Get(StatType.HandSpeed, 5f);
     public static float ScoreMultiplier => Get(StatType.ScoreMultiplier, 1f);

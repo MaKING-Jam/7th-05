@@ -38,14 +38,45 @@ public class GameManager : MonoBehaviour
     [SerializeField] float clearDelay = 1.0f;
     [Tooltip("시간 초과 후 결과 화면까지 대기 시간")]
     [SerializeField] float failDelay = 1.5f;
+    [Tooltip("[김유나] 아이템 고른 뒤 고른 카드만 보여 주는 시간 (초)")]
+    [SerializeField] float pickHoldTime = 1.5f;
     [Tooltip("메인 화면에서 박수 치면 게임 시작")]
     [SerializeField] bool startByClap = true;
     [Tooltip("메인에서 시작 / 결과에서 메인으로 (임시 키)")]
     [SerializeField] KeyCode startKey = KeyCode.Return;
     [Tooltip("테스트용: 플레이 누르면 바로 게임 시작")]
     [SerializeField] bool skipMainForTesting = false;
+    [Tooltip("[김유나] 게임 씬이 열리면 바로 1웨이브 (시작 화면·이름 입력은 MainMenu/NameInputScene 이 맡음)")]
+    [SerializeField] bool autoStartOnLoad = true;
 
     public GameState State { get; private set; } = GameState.Main;
+    // 정지는 웨이브를 벗어나지 않으므로 StateChanged를 발생시키지 않는다.
+    public bool IsPaused { get; private set; }
+    public static bool Paused => Instance != null && Instance.IsPaused;
+    public bool CanPause => isActiveAndEnabled && !IsPaused && ((State == GameState.InGame && !IsTimeUp && pending == null) || State == GameState.ItemSelect); // [김유나] 아이템 고를 때도 일시정지
+    public event Action PauseChanged;
+    float previousScale;
+    bool previousAudioPause;
+
+    public void Pause()
+    {
+        if (!CanPause) return;
+        previousScale = Time.timeScale;
+        previousAudioPause = AudioListener.pause;
+        IsPaused = true;
+        Time.timeScale = 0f;
+        AudioListener.pause = true;
+        PauseChanged?.Invoke();
+    }
+
+    public void Resume()
+    {
+        if (!IsPaused) return;
+        IsPaused = false;
+        Time.timeScale = previousScale;
+        AudioListener.pause = previousAudioPause;
+        PauseChanged?.Invoke();
+    }
     public int Score { get; private set; }
     public int CurrentWave { get; private set; }   // 0부터 (화면 표시는 +1)
     public int WavesCleared { get; private set; }
@@ -95,6 +126,7 @@ public class GameManager : MonoBehaviour
 
     void OnDisable()
     {
+        Resume();
         GameEvents.MonsterKilled -= HandleMonsterKilled;
         GameEvents.WaveCleared -= HandleWaveCleared;
         GameEvents.WaveFailed -= HandleWaveFailed;
@@ -106,13 +138,14 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         ApplyRoots(State);
-        if (skipMainForTesting) StartGame();
+        if (skipMainForTesting || autoStartOnLoad) StartGame();
         else GameEvents.RaiseStateChanged(State, State);
     }
 
     void Update()
     {
-        if (!Input.GetKeyDown(startKey)) return;
+        // 시작 화면 씬 흐름에선 Enter(=2P 박수)로 결과 화면이 넘어가 빈 메인 상태가 되지 않게. 결과 화면은 버튼으로만
+        if (autoStartOnLoad || !Input.GetKeyDown(startKey)) return;
         if (State == GameState.Result && Time.unscaledTime - resultTime < 1f) return; // 박수 치던 Enter 로 결과를 건너뛰지 않게
         if (State == GameState.Main) StartGame();
         else if (State == GameState.Result) ReturnToMain();
@@ -145,6 +178,7 @@ public class GameManager : MonoBehaviour
     public void ReturnToMain()
     {
         CancelPending();
+        if (upgradeManager != null) upgradeManager.CancelOffer(); // [김유나] 아이템 고르다 메인으로 가면 카드·타이머 정리
         if (waveManager != null) waveManager.StopWave(true);
         SetState(GameState.Main);
     }
@@ -200,17 +234,24 @@ public class GameManager : MonoBehaviour
     /// 박수 한 번 처리 끝: 콤보 갱신 → (처치 점수 합 + 동시 처치 보너스) × 콤보 배율 (기획 12/19 점수 공식)
     void HandleClapResolved(int hits, int kills)
     {
+        if (State == GameState.InGame && !IsTimeUp)
+            SetCombo(hits > 0 ? Combo + 1 : 0);
+        AwardChainKills(0, kills, ComboMultiplier);
+    }
+
+    // 지연 폭발은 콤보를 올리지 않고 해당 박수의 동시 처치 보너스 차액만 더한다.
+    public void AwardChainKills(int previousKills, int kills, float multiplier)
+    {
         int killScore = clapKillScore;
         Vector2 positionSum = clapKillPositionSum;
         clapKillScore = 0;
         clapKillPositionSum = Vector2.zero;
         if (State != GameState.InGame || IsTimeUp) return;
 
-        SetCombo(hits > 0 ? Combo + 1 : 0);
-        int sum = killScore + MultiKillBonusFor(kills);
+        int sum = killScore + MultiKillBonusFor(previousKills + kills) - MultiKillBonusFor(previousKills);
         if (sum <= 0) return;
 
-        int awarded = Mathf.RoundToInt(sum * PlayerStats.ScoreMultiplier * ComboMultiplier);
+        int awarded = Mathf.RoundToInt(sum * PlayerStats.ScoreMultiplier * multiplier);
         AddScore(awarded);
         // 보너스와 반올림을 포함한 한 번의 박수 점수를 처치 지점들의 중심에 표시한다.
         if (kills > 0 && awarded > 0)
@@ -243,7 +284,8 @@ public class GameManager : MonoBehaviour
     void HandleUpgradeChosen(UpgradeData upgrade)
     {
         if (State != GameState.ItemSelect) return;
-        NextWave();
+        CancelPending();
+        pending = StartCoroutine(After(pickHoldTime, NextWave)); // 고른 카드만 잠깐 보여 주고 다음 웨이브 (일시정지 중엔 멈춤)
     }
 
     // ───────── 내부 흐름 ─────────
@@ -257,6 +299,7 @@ public class GameManager : MonoBehaviour
 
     void NextWave()
     {
+        if (upgradeManager != null) upgradeManager.CancelOffer(); // [김유나] 남겨 둔 고른 카드 정리
         CurrentWave++;
         SetState(GameState.InGame);
         waveManager.StartWave(CurrentWave);
@@ -279,6 +322,7 @@ public class GameManager : MonoBehaviour
 
     void SetState(GameState next)
     {
+        Resume();
         IsTimeUp = false;
         var prev = State;
         State = next;

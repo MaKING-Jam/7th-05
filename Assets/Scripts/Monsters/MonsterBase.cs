@@ -27,6 +27,9 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
 
     private float directionChangeTimer;
     private bool isDead;
+    private MonsterHitVisual hitVisual;
+    private SpriteRenderer body;
+    private float previousX;
 
     // 다른 시스템에서 몬스터 사망을 감지할 수 있도록 제공
     public event Action<MonsterBase> Died;
@@ -61,6 +64,10 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
             moveDirection = Vector2.right;
         }
 
+        body = GetComponentInChildren<SpriteRenderer>();
+        previousX = transform.position.x;
+        if (body) body.flipX = moveDirection.x > 0f;
+
         directionChangeTimer = 0f;
 
         // 박수 판정(Physics2D.OverlapCircle)에 걸리려면 콜라이더 필요
@@ -82,6 +89,18 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
 
         Move();
         UpdateDirectionChange();
+    }
+
+    // 돌진, 도주, 분열까지 반영한 실제 이동 방향을 사용한다.
+    // 정지하거나 수직으로 움직일 때는 마지막 방향을 유지한다.
+    private void LateUpdate()
+    {
+        if (isDead || !body) return;
+        float x = transform.position.x;
+        float dx = x - previousX;
+        previousX = x;
+        if (Mathf.Abs(dx) > 0.00001f)
+            body.flipX = dx > 0f;
     }
 
     // 몬스터 이동
@@ -125,6 +144,28 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
             Rect r = WaveManager.Instance != null ? WaveManager.Instance.PlayRect : new Rect(-8.5f, -4.5f, 17f, 9f);
             return new Bounds(r.center, r.size);
         }
+    }
+
+    /// [김유나] 돌진·도망처럼 직접 움직일 때 쓰는 경계 검사.
+    /// next 가 플레이 영역 밖이거나 타이머 자리(NoEntryArea)면 안쪽으로 고치고 true
+    protected bool ClampToArea(ref Vector2 next)
+    {
+        Bounds bounds = MovementBounds;
+        float minX = bounds.min.x + edgePadding;
+        float maxX = bounds.max.x - edgePadding;
+        float minY = bounds.min.y + edgePadding;
+        float maxY = bounds.max.y - edgePadding;
+
+        bool hit = next.x < minX || next.x > maxX || next.y < minY || next.y > maxY;
+        next.x = Mathf.Clamp(next.x, minX, maxX);
+        next.y = Mathf.Clamp(next.y, minY, maxY);
+
+        if (WaveManager.NoEntryArea.Contains(next))
+        {
+            next.y = WaveManager.NoEntryArea.yMin;
+            hit = true;
+        }
+        return hit;
     }
 
     // 플레이 영역 경계 확인 및 방향 반전
@@ -214,11 +255,15 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
             return;
 
         currentHealth -= damage;
-
-        if (currentHealth <= 0)
+        if (isActiveAndEnabled && body)
         {
-            Die();
+            var waves = WaveManager.Instance;
+            var flash = waves ? waves.PlayMonsterHit(body.bounds.center) : null;
+            if (!hitVisual) hitVisual = new GameObject("Monster Hit").AddComponent<MonsterHitVisual>();
+            hitVisual.Play(body, flash, currentHealth <= 0);
         }
+
+        if (currentHealth <= 0) Die();
     }
 
     // 몬스터 사망 처리

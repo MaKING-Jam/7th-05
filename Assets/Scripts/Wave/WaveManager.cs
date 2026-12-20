@@ -27,6 +27,11 @@ public class WaveManager : MonoBehaviour
     [Tooltip("종류별 프리팹이 없을 때 쓰는 몬스터")]
     [SerializeField] GameObject defaultMonsterPrefab;
 
+    [Header("피격 이펙트")]
+    [SerializeField] ParticleSystem monsterHitEffect;
+    [SerializeField] Shader hitFlashShader;
+    Material hitFlash;
+
     [Header("처치 이펙트")]
     [SerializeField] ParticleSystem monsterDeathEffect;
     [SerializeField] int deathEffectSortingOrder = 2;
@@ -47,10 +52,11 @@ public class WaveManager : MonoBehaviour
     public int SpawnedCount { get; private set; }
     public int AliveCount => alive.Count;
     /// 아직 안 나온 몬스터 포함 남은 수
-    public int RemainingCount => alive.Count + Mathf.Max(0, TotalThisWave - SpawnedCount);
+    public int RemainingCount => alive.Count + pendingSplits.Count + Mathf.Max(0, TotalThisWave - SpawnedCount);
     public IReadOnlyList<GameObject> AliveMonsters => alive;
 
     readonly List<GameObject> alive = new List<GameObject>();
+    readonly List<FruitFlySplit> pendingSplits = new List<FruitFlySplit>();
     Coroutine delayedRoutine;
     int lastReported = -1;
     int bossHpBonus; // 특수 웨이브 재등장 시 대왕 몬스터 체력 추가
@@ -113,6 +119,7 @@ public class WaveManager : MonoBehaviour
     public void StopWave(bool clearMonsters)
     {
         IsRunning = false;
+        CancelSplits();
         if (delayedRoutine != null) StopCoroutine(delayedRoutine);
         delayedRoutine = null;
         if (clearMonsters)
@@ -125,6 +132,7 @@ public class WaveManager : MonoBehaviour
     /// 디버그: 남은 몬스터 즉시 전부 처치 (아직 안 나온 몬스터도)
     public void DebugKillAll()
     {
+        CancelSplits();
         if (delayedRoutine != null) { StopCoroutine(delayedRoutine); delayedRoutine = null; }
         SpawnedCount = TotalThisWave;
         foreach (var m in alive.ToArray())
@@ -135,17 +143,30 @@ public class WaveManager : MonoBehaviour
         }
     }
 
+    void CancelSplits()
+    {
+        foreach (var split in pendingSplits)
+        {
+            if (!split) continue;
+            split.enabled = false;
+            Destroy(split.gameObject);
+        }
+        pendingSplits.Clear();
+    }
+
     void Update()
     {
+        if (GameManager.Paused) return;
         if (!IsRunning) return;
 
         TimeRemaining -= Time.deltaTime;
         GameEvents.RaiseTimerChanged(Mathf.Max(0f, TimeRemaining), TimeLimit);
 
         alive.RemoveAll(m => m == null); // 이벤트 없이 Destroy 된 몬스터 정리
+        if (pendingSplits.Count > 0) pendingSplits.RemoveAll(split => !split || !split.enabled);
         ReportCount();
 
-        if (SpawnedCount >= TotalThisWave && alive.Count == 0)
+        if (RemainingCount == 0)
         {
             StopWave(false);
             GameEvents.RaiseWaveCleared(CurrentIndex);
@@ -218,12 +239,42 @@ public class WaveManager : MonoBehaviour
         return PushOutOfNoEntry(new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)));
     }
 
+    public Material PlayMonsterHit(Vector3 position)
+    {
+        if (monsterHitEffect)
+        {
+            var effect = Instantiate(monsterHitEffect, position, monsterHitEffect.transform.rotation);
+            effect.transform.localScale *= 0.55f;
+            foreach (var particles in effect.GetComponentsInChildren<ParticleSystemRenderer>(true))
+                particles.sortingOrder = deathEffectSortingOrder - 1;
+        }
+        if (!hitFlash && hitFlashShader) hitFlash = new Material(hitFlashShader);
+        return hitFlash;
+    }
+
+    void OnDestroy()
+    {
+        if (hitFlash) Destroy(hitFlash);
+    }
+
     void HandleMonsterKilled(GameObject monster, int score)
     {
-        if (!alive.Remove(monster) || !monster || !monsterDeathEffect) return;
+        if (!alive.Remove(monster) || !monster) return;
+        if (monster.TryGetComponent<BigFruitFly>(out var boss) && boss.Split)
+        {
+            pendingSplits.Add(boss.Split);
+            return;
+        }
+        PlayDeathEffect(monster.transform.position, 1f);
+    }
+
+    public void PlayDeathEffect(Vector3 position, float scale)
+    {
+        if (!monsterDeathEffect) return;
 
         // 몬스터가 파괴된 뒤에도 처치 위치에서 이펙트가 끝까지 재생되도록 분리한다.
-        var effect = Instantiate(monsterDeathEffect, monster.transform.position, monsterDeathEffect.transform.rotation);
+        var effect = Instantiate(monsterDeathEffect, position, monsterDeathEffect.transform.rotation);
+        effect.transform.localScale *= scale;
         if (effect.TryGetComponent<ParticleSystemRenderer>(out var renderer))
             renderer.sortingOrder = deathEffectSortingOrder;
     }
