@@ -10,7 +10,7 @@ using UnityEngine;
 ///   우정 팔찌 [천하무적우정합체 초강력빔] : 두 손 중점에서 화면 끝까지 십자 레이저 (피해 1)
 ///   운동화   [슈퍼울트라와다다 질주]    : 3초간 질주 (이동 속도 2.2배, 말벌 스턴 무시)
 /// 항상 발동 (2단계):
-///   파워 장갑 [초필살 핵주먹]          : 박수로 처치된 몬스터가 폭발 (반경 100px, 피해 1). 폭발 처치도 폭발, 박수당 최대 3번
+///   파워 장갑 [초필살 핵주먹]          : 처치 지점에서 0.1초 간격으로 최대 3번 연쇄 폭발 (반경 150px, 피해 2)
 /// "박수 공격" = 타이밍·거리 조건을 통과한 박수 (몬스터 타격 여부 무관), 인게임에서만 셈.
 /// 씬에 안 놓아도 자동 생성됨. 디버그: 인게임에서 M 키 → 능력치 아이템 전부 최대 단계.
 /// </summary>
@@ -32,7 +32,9 @@ public class MaxLevelEffects : MonoBehaviour
     public const float LaserWidth = 0.6f;        // 두께 (기획 미정, 임시 60px)
     public const float DashTime = 3f;
     public const float DashSpeedMul = 2.2f;      // 3차 피드백 1.5 → 2.2
-    public const float ExplosionRadius = 1f;     // 100px
+    public const float ExplosionRadius = 1.5f;   // 150px
+    public const int ExplosionDamage = 2;
+    const float ExplosionInterval = 0.1f;
     public const int MaxExplosions = 3;
 
     static MaxLevelEffects instance;
@@ -70,11 +72,25 @@ public class MaxLevelEffects : MonoBehaviour
         instance = this;
     }
 
-    void OnEnable() => GameEvents.StateChanged += OnStateChanged;
-    void OnDisable() => GameEvents.StateChanged -= OnStateChanged;
+    int waveVersion;
+    void OnEnable()
+    {
+        GameEvents.StateChanged += OnStateChanged;
+        GameEvents.WaveStarted += InvalidateChains;
+    }
+
+    void OnDisable()
+    {
+        GameEvents.StateChanged -= OnStateChanged;
+        GameEvents.WaveStarted -= InvalidateChains;
+        waveVersion++;
+    }
+
+    void InvalidateChains(int _) => waveVersion++;
 
     void OnStateChanged(GameState prev, GameState next)
     {
+        waveVersion++;
         // 새 게임 시작(메인/결과 → 인게임) 시 초기화
         if (next == GameState.InGame && prev != GameState.ItemSelect) ResetAll();
     }
@@ -135,19 +151,32 @@ public class MaxLevelEffects : MonoBehaviour
         return hits;
     }
 
-    /// 파워 장갑 최대 [초필살 핵주먹]: kills = 이번 박수로 처치된 몬스터 위치.
-    /// 폭발로 처치된 몬스터는 ClapUtility 가 kills 뒤에 계속 추가하므로 연쇄됨. 박수당 최대 3번. 맞힌 수 반환
-    public static int ChainExplosions(List<Vector2> kills)
+    public static int Explode(Vector2 center)
     {
-        int hits = 0;
-        for (int i = 0; i < kills.Count && i < MaxExplosions; i++)
+        if (ItemInventory.Instance) ItemInventory.Instance.PlayPowerGloveExplosion(center, ExplosionRadius);
+        SfxManager.Play("explosion", 0.8f, 0f);
+        return ClapUtility.DamageInRadius(center, ExplosionRadius, ExplosionDamage, DamageSource.Clap);
+    }
+
+    public static void ContinueExplosions(List<Vector2> kills)
+    {
+        var game = GameManager.Instance;
+        if (!instance || !game || kills.Count < 2 || game.State != GameState.InGame) return;
+        // 다른 박수가 먼저 들어와도 원래 박수의 처치 목록과 배율을 유지한다.
+        instance.StartCoroutine(instance.Chain(new List<Vector2>(kills), game, game.ComboMultiplier));
+    }
+
+    IEnumerator Chain(List<Vector2> kills, GameManager game, float multiplier)
+    {
+        int version = waveVersion;
+        for (int i = 1; i < kills.Count && i < MaxExplosions; i++)
         {
-            hits += ClapUtility.DamageInRadius(kills[i], ExplosionRadius, 1, DamageSource.Clap);
-            Flash.Circle(kills[i], ExplosionRadius, new Color(1f, 0.45f, 0.1f), 0.25f);
+            yield return new WaitForSeconds(ExplosionInterval);
+            if (version != waveVersion || !game || game.IsTimeUp || game.State != GameState.InGame) yield break;
+            int previousKills = kills.Count;
+            ClapUtility.ResolveExplosion(kills[i], kills);
+            game.AwardChainKills(previousKills, kills.Count - previousKills, multiplier);
         }
-        if (kills.Count > 0) SfxManager.Play("explosion");
-        if (kills.Count > 0) Debug.Log($"[최대 강화] 초필살 핵주먹: 폭발 {Mathf.Min(kills.Count, MaxExplosions)}번, 맞힌 수 {hits}");
-        return hits;
     }
 
     static int CrossLaser(Vector2 pos)

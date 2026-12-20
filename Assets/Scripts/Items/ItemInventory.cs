@@ -40,6 +40,18 @@ public class ItemInventory : MonoBehaviour
     [SerializeField] GameObject bombVisualPrefab;
     [SerializeField] ParticleSystem bombExplosionPrefab;
 
+    [Header("초필살 핵주먹")]
+    [SerializeField] ParticleSystem powerGloveExplosionPrefab;
+
+    public void PlayPowerGloveExplosion(Vector2 center, float radius)
+    {
+        if (!powerGloveExplosionPrefab) return;
+        // 중심 폭발의 최대 지름(5유닛)을 실제 판정 지름(3유닛)에 맞춘다.
+        float diameter = powerGloveExplosionPrefab.main.startSize.constantMax;
+        if (diameter > 0f)
+            BombEffect.PlayExplosion(powerGloveExplosionPrefab, center, 2f * radius / diameter);
+    }
+
     [Header("디버그")]
     [Tooltip("인게임에서 T/Y/U 키로 트랩/거미줄/폭탄을 손 중점에 바로 생성")]
     [SerializeField] bool debugKeys = true;

@@ -228,17 +228,24 @@ public class GameManager : MonoBehaviour
     /// 박수 한 번 처리 끝: 콤보 갱신 → (처치 점수 합 + 동시 처치 보너스) × 콤보 배율 (기획 12/19 점수 공식)
     void HandleClapResolved(int hits, int kills)
     {
+        if (State == GameState.InGame && !IsTimeUp)
+            SetCombo(hits > 0 ? Combo + 1 : 0);
+        AwardChainKills(0, kills, ComboMultiplier);
+    }
+
+    // 지연 폭발은 콤보를 올리지 않고 해당 박수의 동시 처치 보너스 차액만 더한다.
+    public void AwardChainKills(int previousKills, int kills, float multiplier)
+    {
         int killScore = clapKillScore;
         Vector2 positionSum = clapKillPositionSum;
         clapKillScore = 0;
         clapKillPositionSum = Vector2.zero;
         if (State != GameState.InGame || IsTimeUp) return;
 
-        SetCombo(hits > 0 ? Combo + 1 : 0);
-        int sum = killScore + MultiKillBonusFor(kills);
+        int sum = killScore + MultiKillBonusFor(previousKills + kills) - MultiKillBonusFor(previousKills);
         if (sum <= 0) return;
 
-        int awarded = Mathf.RoundToInt(sum * PlayerStats.ScoreMultiplier * ComboMultiplier);
+        int awarded = Mathf.RoundToInt(sum * PlayerStats.ScoreMultiplier * multiplier);
         AddScore(awarded);
         // 보너스와 반올림을 포함한 한 번의 박수 점수를 처치 지점들의 중심에 표시한다.
         if (kills > 0 && awarded > 0)

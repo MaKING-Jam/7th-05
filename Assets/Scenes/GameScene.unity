@@ -2767,6 +2767,7 @@ MonoBehaviour:
   bombDamage2: 2
   bombVisualPrefab: {fileID: 4891307816910267311, guid: e260c4f4555b43f0af458a56ec23081b, type: 3}
   bombExplosionPrefab: {fileID: 725748389856807712, guid: 4bda94453d2ca7444a0fff05b2d425f5, type: 3}
+  powerGloveExplosionPrefab: {fileID: 2433282508523890284, guid: 3ef3ae421f71c5c4e97fe12dc2fc6312, type: 3}
   debugKeys: 1
 --- !u!114 &945158025
 MonoBehaviour:
