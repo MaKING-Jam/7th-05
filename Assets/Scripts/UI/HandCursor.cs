@@ -56,7 +56,7 @@ public class HandCursor : MonoBehaviour
     {
         if (SceneManager.GetActiveScene().name == mainMenuScene) return true;
         var gm = GameManager.Instance;
-        return gm != null && (gm.State == GameState.Main || gm.IsPaused);
+        return gm != null && (gm.State == GameState.Main || gm.State == GameState.Result || gm.IsPaused);
     }
 
     void Update()
