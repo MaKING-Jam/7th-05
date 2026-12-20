@@ -63,9 +63,8 @@ public class HandCursor : MonoBehaviour
     {
         bool show = ShouldShow();
         if (image.enabled != show) { image.enabled = show; Cursor.visible = !show; }
+        if (ButtonPressed(show) || EscToggledPause()) SfxManager.PlayUI("button");
         if (!show) return;
-
-        if (ButtonPressed()) SfxManager.PlayUI("button");
 
         bool down = Input.GetMouseButton(0);
         SetSprite(down ? handClap : hand, down ? clapTip : handTip);
@@ -76,8 +75,9 @@ public class HandCursor : MonoBehaviour
 
     static readonly List<RaycastResult> hits = new List<RaycastResult>();
 
-    /// 이번 프레임에 버튼을 눌렀는지 (마우스 클릭 또는 선택된 버튼에서 Enter/Space)
-    static bool ButtonPressed()
+    /// 이번 프레임에 버튼을 눌렀는지. 마우스 클릭은 언제나(게임 중 일시정지 버튼 포함),
+    /// Enter/Space 는 손 커서가 보일 때만 (게임 중 Enter = 박수 키)
+    static bool ButtonPressed(bool show)
     {
         var es = EventSystem.current;
         if (es == null) return false;
@@ -87,7 +87,14 @@ public class HandCursor : MonoBehaviour
             es.RaycastAll(new PointerEventData(es) { position = Input.mousePosition }, hits);
             return hits.Count > 0 && IsButton(hits[0].gameObject); // 맨 위에 맞은 것만 (가려진 버튼 X)
         }
-        return Input.GetButtonDown("Submit") && IsButton(es.currentSelectedGameObject);
+        return show && Input.GetButtonDown("Submit") && IsButton(es.currentSelectedGameObject);
+    }
+
+    /// ESC 로 일시정지를 열거나 닫음 (PauseMenu 가 ESC 처리, 순서 상관없이 맞게: 막 열렸거나 열 수 있는 상태)
+    static bool EscToggledPause()
+    {
+        var gm = GameManager.Instance;
+        return Input.GetKeyDown(KeyCode.Escape) && gm != null && (gm.IsPaused || gm.CanPause);
     }
 
     static bool IsButton(GameObject go)
