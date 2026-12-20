@@ -2979,6 +2979,8 @@ MonoBehaviour:
   creamButton: {fileID: 21300000, guid: 7ba48b50068b2544682e344ed6f8ab70, type: 3}
   mosquito: {fileID: 21300000, guid: 9f03968d6b5784c41902a3180847c998, type: 3}
   font: {fileID: 12800000, guid: 9e55245485e07ee4db123fc298761fd0, type: 3}
+  pauseButtonSprite: {fileID: 21300000, guid: bc05c6f6e16a0c149ae9cdc5c3260e01, type: 3}
+  pauseButtonPosition: {x: -135, y: -97.8}
 --- !u!1 &949945013
 GameObject:
   m_ObjectHideFlags: 0

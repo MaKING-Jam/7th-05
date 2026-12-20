@@ -8,6 +8,11 @@ public sealed class PauseMenu : MonoBehaviour
     [SerializeField] Sprite panel, redButton, creamButton, mosquito;
     [SerializeField] Font font;
 
+    [Header("일시 정지 버튼")]
+    [SerializeField] Sprite pauseButtonSprite;
+    [Tooltip("화면 오른쪽 위에서 버튼 중심까지의 거리입니다. X는 왼쪽, Y는 아래쪽이 음수입니다.")]
+    [SerializeField] Vector2 pauseButtonPosition = new Vector2(-135, -75);
+
     GameManager game;
     GameObject overlay, openButton, dialog;
     Button resume;
@@ -25,12 +30,14 @@ public sealed class PauseMenu : MonoBehaviour
         scaler.referenceResolution = new Vector2(1724, 996);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-        var open = MakeButton(overlay.transform, "일시 정지", redButton, Vector2.zero, game.Pause);
+        var icon = Picture(overlay.transform, "일시 정지", pauseButtonSprite, Vector2.zero, Vector2.zero);
+        icon.SetNativeSize();
+        var open = BindButton(icon, game.Pause);
         open.navigation = new Navigation { mode = Navigation.Mode.None };
         openButton = open.gameObject;
         var rect = (RectTransform)open.transform;
         rect.anchorMin = rect.anchorMax = Vector2.one;
-        rect.anchoredPosition = new Vector2(-135, -75);
+        rect.anchoredPosition = pauseButtonPosition;
 
         var blocker = Picture(overlay.transform, "Pause dialog", null, Vector2.zero, Vector2.zero);
         dialog = blocker.gameObject;
@@ -52,6 +59,9 @@ public sealed class PauseMenu : MonoBehaviour
 
     void Update()
     {
+#if UNITY_EDITOR
+        if (openButton) ((RectTransform)openButton.transform).anchoredPosition = pauseButtonPosition;
+#endif
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (game.IsPaused) game.Resume();
@@ -102,6 +112,12 @@ public sealed class PauseMenu : MonoBehaviour
     Button MakeButton(Transform parent, string caption, Sprite sprite, Vector2 position, UnityEngine.Events.UnityAction action)
     {
         var image = Picture(parent, caption, sprite, position, new Vector2(212, sprite == creamButton ? 111 : 98));
+        Label(image.transform, caption, 33, new Vector2(0, 2), sprite == creamButton);
+        return BindButton(image, action);
+    }
+
+    static Button BindButton(Image image, UnityEngine.Events.UnityAction action)
+    {
         image.raycastTarget = true;
         var button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
@@ -110,7 +126,6 @@ public sealed class PauseMenu : MonoBehaviour
         colors.pressedColor = new Color(.8f, .65f, .55f);
         button.colors = colors;
         button.onClick.AddListener(action);
-        Label(image.transform, caption, 33, new Vector2(0, 2), sprite == creamButton);
         return button;
     }
 
