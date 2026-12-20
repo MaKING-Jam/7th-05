@@ -12,7 +12,7 @@ public sealed class PauseMenu : MonoBehaviour
     GameManager game;
     GameObject overlay, openButton, dialog, result;
     Button resume, retry;
-    Text resultTitle, rankNote;
+    Text resultTitle;
     RectTransform rankTable;
     const string TitleScene = "MainMenu"; // [김유나] 시작 화면 씬
 
@@ -119,19 +119,18 @@ public sealed class PauseMenu : MonoBehaviour
         blocker.rectTransform.anchorMax = Vector2.one;
 
         var frame = Picture(result.transform, "Panel", panel, Vector2.zero, new Vector2(1480, 956));
-        resultTitle = Label(frame.transform, "", 80, new Vector2(0, 354), false);
+        resultTitle = Label(frame.transform, "", 86, new Vector2(0, 354), false);
         resultTitle.horizontalOverflow = HorizontalWrapMode.Overflow;
-        Label(frame.transform, "제한 시간 내 모든 벌레를 처치하지 못했어요!", 38, new Vector2(0, 164), true).horizontalOverflow = HorizontalWrapMode.Overflow;
-        var box = Picture(frame.transform, "Leaderboard", Resources.Load<Sprite>("UI/Leaderboard_Box"), new Vector2(0, -64), new Vector2(1124, 323));
+        Label(frame.transform, "제한 시간 내 모든 벌레를 처치하지 못했어요!", 38, new Vector2(0, 197), true).horizontalOverflow = HorizontalWrapMode.Overflow;
+        // Figma 게임 오버 (1920 기준) × 0.948: 박스 1186x422 @ y378, 표는 박스 정중앙
+        var box = Picture(frame.transform, "Leaderboard", Resources.Load<Sprite>("UI/Leaderboard_Box"), new Vector2(0, -46), new Vector2(1124, 400));
+        box.type = Image.Type.Sliced;
         rankTable = new GameObject("Ranking", typeof(RectTransform)).GetComponent<RectTransform>();
         rankTable.SetParent(box.transform, false);
         rankTable.sizeDelta = new Vector2(TableWidth, 274);
-        rankNote = Label(frame.transform, "", 22, new Vector2(0, -246), true);
-        rankNote.horizontalOverflow = HorizontalWrapMode.Overflow;
-        rankNote.color = RankBrown;
-        retry = MakeButton(frame.transform, "다시 시작", redButton, new Vector2(-272, -330), game.RestartGame);
-        MakeButton(frame.transform, "시작 화면", creamButton, new Vector2(0, -330), GoToTitle);
-        MakeButton(frame.transform, "게임 종료", redButton, new Vector2(272, -330), Quit);
+        retry = MakeButton(frame.transform, "다시 시작", redButton, new Vector2(-271, -323), game.RestartGame);
+        MakeButton(frame.transform, "시작 화면", creamButton, new Vector2(0, -323), GoToTitle);
+        MakeButton(frame.transform, "게임 종료", redButton, new Vector2(271, -323), Quit);
         result.SetActive(false);
     }
 
@@ -156,7 +155,6 @@ public sealed class PauseMenu : MonoBehaviour
 
         var top = Leaderboard.Top;
         bool ready = !Leaderboard.IsBusy;
-        rankNote.text = $"{(Leaderboard.IsOnline ? "온라인 랭킹" : "이 기기 랭킹")} · 이번 점수 {r.score:N0}";
         if (!ready || top.Count == 0)
         {
             Cell(rankTable, ready ? "아직 기록이 없어요" : "순위 불러오는 중...", 0, 0, TableWidth, 32, RankBrown);
@@ -183,7 +181,7 @@ public sealed class PauseMenu : MonoBehaviour
             if (!afterFirst) Divider(y);
             afterFirst = first;
             Color? bg = first ? FirstBg : me ? MeBg : (Color?)null;
-            Row(y, h, first ? 38 : 30, RankBrown, bg, $"{rank}위", e.name, e.score.ToString("N0"), first);
+            Row(y, h, first ? 38 : 30, RankBrown, bg, $"{rank}등", e.name, e.score.ToString("N0"), first);
             y -= h;
         }
     }
