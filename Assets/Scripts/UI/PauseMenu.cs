@@ -12,7 +12,8 @@ public sealed class PauseMenu : MonoBehaviour
     GameManager game;
     GameObject overlay, openButton, dialog, result;
     Button resume, retry;
-    Text resultTitle, ranking, myRecord;
+    Text resultTitle, rankNote;
+    RectTransform rankTable;
     const string TitleScene = "MainMenu"; // [김유나] 시작 화면 씬
 
     /// [김유나] 일시정지 창 [설정] 버튼. 설정 창 담당: PauseMenu.SettingsRequested += 설정창열기; (일시정지는 유지된 상태)
@@ -122,22 +123,16 @@ public sealed class PauseMenu : MonoBehaviour
         resultTitle.horizontalOverflow = HorizontalWrapMode.Overflow;
         Label(frame.transform, "제한 시간 내 모든 벌레를 처치하지 못했어요!", 38, new Vector2(0, 164), true).horizontalOverflow = HorizontalWrapMode.Overflow;
         var box = Picture(frame.transform, "Leaderboard", Resources.Load<Sprite>("UI/Leaderboard_Box"), new Vector2(0, -64), new Vector2(1124, 323));
-        ranking = Block(box.transform, new Vector2(-250, 0), new Vector2(560, 280), TextAnchor.MiddleLeft);
-        myRecord = Block(box.transform, new Vector2(300, 0), new Vector2(420, 280), TextAnchor.MiddleCenter);
+        rankTable = new GameObject("Ranking", typeof(RectTransform)).GetComponent<RectTransform>();
+        rankTable.SetParent(box.transform, false);
+        rankTable.sizeDelta = new Vector2(TableWidth, 274);
+        rankNote = Label(frame.transform, "", 22, new Vector2(0, -246), true);
+        rankNote.horizontalOverflow = HorizontalWrapMode.Overflow;
+        rankNote.color = RankBrown;
         retry = MakeButton(frame.transform, "다시 시작", redButton, new Vector2(-272, -330), game.RestartGame);
         MakeButton(frame.transform, "시작 화면", creamButton, new Vector2(0, -330), GoToTitle);
         MakeButton(frame.transform, "게임 종료", redButton, new Vector2(272, -330), Quit);
         result.SetActive(false);
-    }
-
-    Text Block(Transform parent, Vector2 position, Vector2 size, TextAnchor anchor)
-    {
-        var text = Label(parent, "", 30, position, true);
-        text.rectTransform.sizeDelta = size;
-        text.alignment = anchor;
-        text.alignByGeometry = false;
-        text.lineSpacing = 1.15f;
-        return text;
     }
 
     void OnRanking(System.Collections.Generic.IReadOnlyList<Leaderboard.Entry> _)
@@ -145,25 +140,92 @@ public sealed class PauseMenu : MonoBehaviour
         if (result.activeSelf) FillResult();
     }
 
-    /// 순위 상위 5명 + 내 점수·도달 웨이브·순위 (예전 임시 랭킹 화면 정보 그대로)
+    // ───────── 랭킹 표 (Figma 랭킹 표: 순위 / 닉네임 / 점수, 4줄) ─────────
+    // Figma 1920 기준 px × 0.948 (= 패널 1480 / Figma 패널 1561)
+    const float TableWidth = 1041, HeaderH = 46.5f, FirstH = 66.4f, RowH = 54;
+    static readonly float[] ColWidth = { 269, 503, 269 };
+    static readonly Color RankRed = new Color32(228, 64, 54, 255), RankBrown = new Color32(74, 43, 33, 255),
+        Line = new Color32(227, 199, 178, 255), FirstBg = new Color32(255, 237, 178, 255), MeBg = new Color32(250, 209, 194, 255);
+
+    /// 4줄: 내가 1~4위면 상위 4명, 아니면 상위 3명 + 4번째 줄에 내 순위 (내 줄은 분홍, 1위 줄은 노랑+왕관)
     void FillResult()
     {
         var r = game.LastResult;
         resultTitle.text = $"WAVE {r.waveReached} FAILED!";
+        for (int i = rankTable.childCount - 1; i >= 0; i--) Destroy(rankTable.GetChild(i).gameObject);
+
         var top = Leaderboard.Top;
-        var sb = new System.Text.StringBuilder();
-        if (Leaderboard.IsBusy) sb.Append("순위 불러오는 중...");
-        else if (top.Count == 0) sb.Append("아직 기록이 없어요");
-        for (int i = 0; !Leaderboard.IsBusy && i < Mathf.Min(5, top.Count); i++)
+        bool ready = !Leaderboard.IsBusy;
+        rankNote.text = $"{(Leaderboard.IsOnline ? "온라인 랭킹" : "이 기기 랭킹")} · 이번 점수 {r.score:N0}";
+        if (!ready || top.Count == 0)
+        {
+            Cell(rankTable, ready ? "아직 기록이 없어요" : "순위 불러오는 중...", 0, 0, TableWidth, 32, RankBrown);
+            return;
+        }
+
+        int myRank = Leaderboard.MyRank;
+        var rows = new System.Collections.Generic.List<(int rank, Leaderboard.Entry e, bool me)>();
+        for (int i = 0; i < Mathf.Min(4, top.Count); i++)
         {
             var e = top[i];
-            bool me = i + 1 == Leaderboard.MyRank && e.score == Leaderboard.MyEntry.score && e.name == Leaderboard.MyEntry.name;
-            if (i > 0) sb.Append('\n');
-            sb.Append(me ? $"<color=#E2483D>{i + 1}. {e.name}   {e.score}점   W{e.wave}</color>" : $"{i + 1}. {e.name}   {e.score}점   W{e.wave}");
+            rows.Add((i + 1, e, i + 1 == myRank && e.score == Leaderboard.MyEntry.score && e.name == Leaderboard.MyEntry.name));
         }
-        ranking.text = sb.ToString();
-        string rank = !Leaderboard.IsBusy && Leaderboard.MyRank > 0 ? $"\n{Leaderboard.MyRank}위" : "";
-        myRecord.text = $"내 점수\n<size=52>{r.score}</size>\n웨이브 {r.waveReached}{rank}\n<size=22>{(Leaderboard.IsOnline ? "온라인 랭킹" : "이 기기 랭킹")}</size>";
+        if (myRank > 4) { if (rows.Count == 4) rows.RemoveAt(3); rows.Add((myRank, Leaderboard.MyEntry, true)); }
+
+        float y = 137; // 표 위쪽 끝 (표 높이 274 의 절반)
+        Row(y, HeaderH, 25, RankRed, null, "순위", "닉네임", "점수", false);
+        y -= HeaderH;
+        bool afterFirst = false; // 1위 줄 바로 아래엔 구분선 없음 (헤더 아래 포함 나머지는 있음)
+        foreach (var (rank, e, me) in rows)
+        {
+            bool first = rank == 1;
+            float h = first ? FirstH : RowH;
+            if (!afterFirst) Divider(y);
+            afterFirst = first;
+            Color? bg = first ? FirstBg : me ? MeBg : (Color?)null;
+            Row(y, h, first ? 38 : 30, RankBrown, bg, $"{rank}위", e.name, e.score.ToString("N0"), first);
+            y -= h;
+        }
+    }
+
+    void Row(float top, float height, int size, Color color, Color? bg, string rank, string name, string score, bool crown)
+    {
+        float cy = top - height / 2;
+        if (bg.HasValue)
+        {
+            var back = Picture(rankTable, "Row", Resources.Load<Sprite>("UI/Row_Bg"), new Vector2(0, cy), new Vector2(TableWidth, height));
+            back.type = Image.Type.Sliced;
+            back.color = bg.Value;
+        }
+        float x = -TableWidth / 2;
+        Cell(rankTable, rank, x + ColWidth[0] / 2, cy, ColWidth[0], size, color);
+        x += ColWidth[0];
+        var nameText = Cell(rankTable, name, x + ColWidth[1] / 2, cy, ColWidth[1], size, color);
+        if (crown)
+        {
+            // 왕관 + 닉네임을 한 덩어리로 가운데 정렬
+            const float cw = 53, gap = 9.5f;
+            float w = nameText.preferredWidth, group = cw + gap + w, left = x + ColWidth[1] / 2 - group / 2;
+            Picture(rankTable, "Crown", Resources.Load<Sprite>("UI/Crown"), new Vector2(left + cw / 2, cy + 2), new Vector2(cw, 36));
+            nameText.rectTransform.anchoredPosition = new Vector2(left + cw + gap + w / 2, cy);
+        }
+        x += ColWidth[1];
+        Cell(rankTable, score, x + ColWidth[2] / 2, cy, ColWidth[2], size, color);
+    }
+
+    Text Cell(Transform parent, string text, float x, float y, float width, int size, Color color)
+    {
+        var t = Label(parent, text, size, new Vector2(x, y), true);
+        t.rectTransform.sizeDelta = new Vector2(width, size * 1.6f);
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.color = color;
+        return t;
+    }
+
+    void Divider(float y)
+    {
+        var line = Picture(rankTable, "Line", null, new Vector2(0, y), new Vector2(TableWidth, 2));
+        line.color = Line;
     }
 
     /// 시작 화면(MainMenu 씬)으로. 씬이 빌드에 없으면 기존처럼 게임 씬의 메인 상태로
