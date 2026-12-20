@@ -12,6 +12,7 @@
 | GitHub Copilot, Codex, ChatGPT, Claude | 프로그래밍 | 코드 작성 보조, 오류 분석, 코드 리뷰와 머지, 빌드 |
 | Claude | 사운드 | 효과음 코드 합성, 무료 효과음(Kenney CC0, Mixkit) 선별과 연결 |
 | ChatGPT | 그래픽 | 캐릭터, 배경, 로고 이미지 생성 |
+| Claude | 문서 | README·AI 공개 문서 작성 보조 |
 
 ## 제작 과정과 팀원 기여
 
