@@ -9,9 +9,12 @@ public class BigFruitFly : BreedingFly
     protected override bool CanBreed => fruitFlyPrefab != null;
     protected override bool PauseBreedingWhenLocked => true;
 
+    private Vector3 normalScale;
+
     protected override void Awake()
     {
         base.Awake();
+        normalScale = transform.lossyScale;
 
         // [김유나] 머리 위 체력바
         if (GetComponent<BossHealthBar>() == null) gameObject.AddComponent<BossHealthBar>();
@@ -53,34 +56,20 @@ public class BigFruitFly : BreedingFly
         return child;
     }
 
-    // 대왕초파리 사망 시 일반 초파리 5마리로 분열
-    // 생성된 초파리는 일반 초파리와 동일하게 동작
+
+    public FruitFlySplit Split { get; private set; }
+
     protected override void Die()
     {
-        if (IsDead)
-            return;
+        if (IsDead) return;
 
-        if (fruitFlyPrefab != null)
+        // 처치 이벤트는 박수 판정 안에서 즉시 보낸다. 분열 연출에는 충돌체가 없다.
+        if (fruitFlyPrefab && TryGetComponent<SpriteRenderer>(out var body))
         {
-            for (int i = 0; i < 5; i++)
-            {
-                Vector3 spawnPosition = transform.position
-                    + (Vector3)(Random.insideUnitCircle * 0.5f);
-
-                FruitFly child = Instantiate(
-                    fruitFlyPrefab,
-                    spawnPosition,
-                    Quaternion.identity
-                );
-
-                GameEvents.RaiseMonsterSpawned(child.gameObject);
-            }
+            var visual = new GameObject("Big Fruit Fly Split");
+            Split = visual.AddComponent<FruitFlySplit>();
+            Split.Begin(body, fruitFlyPrefab, normalScale);
         }
-        else
-        {
-            Debug.LogWarning("일반 초파리 Prefab이 연결되지 않았습니다.");
-        }
-
         base.Die();
     }
 }

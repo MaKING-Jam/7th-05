@@ -219,7 +219,9 @@ public class SfxManager : MonoBehaviour
     {
         if (IsBoss(go)) Play("boss_appear");
         else if (go && go.TryGetComponent<FruitFly>(out var fly) && fly.IsNewborn)
-            Play("item_use", 0.8f);
+        {
+            if (!fly.IsSplitting) Play("item_use", 0.8f);
+        }
         else Play("monster_spawn", 1f, 0.3f);
     }
 
@@ -227,6 +229,7 @@ public class SfxManager : MonoBehaviour
 
     void OnKilled(GameObject go, int __)
     {
+        if (go && go.TryGetComponent<BigFruitFly>(out var boss) && boss.Split) return;
         if (IsBoss(go)) Play("boss_kill");
         else if (!ClapUtility.IsResolving) Play("kill"); // 폭탄 등 박수 밖에서 죽은 것
     }
