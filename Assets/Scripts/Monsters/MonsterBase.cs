@@ -27,6 +27,7 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
 
     private float directionChangeTimer;
     private bool isDead;
+    private MonsterHitVisual hitVisual;
 
     // 다른 시스템에서 몬스터 사망을 감지할 수 있도록 제공
     public event Action<MonsterBase> Died;
@@ -236,41 +237,15 @@ public abstract class MonsterBase : MonoBehaviour, IDamageable
             return;
 
         currentHealth -= damage;
-
-        if (currentHealth <= 0)
+        if (isActiveAndEnabled && TryGetComponent<SpriteRenderer>(out var body))
         {
-            Die();
+            var waves = WaveManager.Instance;
+            var flash = waves ? waves.PlayMonsterHit(body.bounds.center) : null;
+            if (!hitVisual) hitVisual = new GameObject("Monster Hit").AddComponent<MonsterHitVisual>();
+            hitVisual.Play(body, flash, currentHealth <= 0);
         }
-        else
-        {
-            PlayHitPunch(); // [김유나] 한 대로 안 죽는 벌레(딱정벌레·보스) 타격감
-        }
-    }
 
-    // 맞았을 때 잠깐 찌그러졌다 돌아옴
-    private Coroutine hitPunch;
-    private Vector3 hitPunchBaseScale;
-
-    private void PlayHitPunch()
-    {
-        if (!isActiveAndEnabled) return;
-        if (hitPunch != null) StopCoroutine(hitPunch);
-        else hitPunchBaseScale = transform.localScale;
-        hitPunch = StartCoroutine(HitPunchRoutine());
-    }
-
-    private System.Collections.IEnumerator HitPunchRoutine()
-    {
-        const float duration = 0.18f;
-        for (float t = 0f; t < duration; t += Time.deltaTime)
-        {
-            float k = 1f - t / duration;
-            float squash = Mathf.Sin(t / duration * Mathf.PI * 3f) * 0.25f * k;
-            transform.localScale = Vector3.Scale(hitPunchBaseScale, new Vector3(1f + squash, 1f - squash, 1f));
-            yield return null;
-        }
-        transform.localScale = hitPunchBaseScale;
-        hitPunch = null;
+        if (currentHealth <= 0) Die();
     }
 
     // 몬스터 사망 처리

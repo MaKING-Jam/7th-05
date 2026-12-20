@@ -27,6 +27,11 @@ public class WaveManager : MonoBehaviour
     [Tooltip("종류별 프리팹이 없을 때 쓰는 몬스터")]
     [SerializeField] GameObject defaultMonsterPrefab;
 
+    [Header("피격 이펙트")]
+    [SerializeField] ParticleSystem monsterHitEffect;
+    [SerializeField] Shader hitFlashShader;
+    Material hitFlash;
+
     [Header("처치 이펙트")]
     [SerializeField] ParticleSystem monsterDeathEffect;
     [SerializeField] int deathEffectSortingOrder = 2;
@@ -217,6 +222,24 @@ public class WaveManager : MonoBehaviour
     {
         var r = PlayRect;
         return PushOutOfNoEntry(new Vector2(Random.Range(r.xMin, r.xMax), Random.Range(r.yMin, r.yMax)));
+    }
+
+    public Material PlayMonsterHit(Vector3 position)
+    {
+        if (monsterHitEffect)
+        {
+            var effect = Instantiate(monsterHitEffect, position, monsterHitEffect.transform.rotation);
+            effect.transform.localScale *= 0.55f;
+            foreach (var particles in effect.GetComponentsInChildren<ParticleSystemRenderer>(true))
+                particles.sortingOrder = deathEffectSortingOrder - 1;
+        }
+        if (!hitFlash && hitFlashShader) hitFlash = new Material(hitFlashShader);
+        return hitFlash;
+    }
+
+    void OnDestroy()
+    {
+        if (hitFlash) Destroy(hitFlash);
     }
 
     void HandleMonsterKilled(GameObject monster, int score)
