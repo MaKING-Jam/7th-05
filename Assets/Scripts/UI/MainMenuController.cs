@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using TMPro;
 
 public class MainMenuController : MonoBehaviour
 {
@@ -11,12 +10,21 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private GameObject tutorialPanel1;
     [SerializeField] private GameObject tutorialPanel2;
 
-    [Header("Name Panel")]
-    [SerializeField] private GameObject namePanel;
-    [SerializeField] private TMP_InputField nameInput;
+    [Header("Scene Names")]
+    [SerializeField] private string nameInputSceneName = "NameInputScene";
 
-    [Header("Game Scene")]
-    [SerializeField] private string gameSceneName = "GameScene";
+
+    private void Start()
+    {
+        bool returnToTutorial2 =
+            PlayerPrefs.GetInt("ReturnToTutorial2", 0) == 1;
+
+        PlayerPrefs.DeleteKey("ReturnToTutorial2");
+
+        mainPanel.SetActive(!returnToTutorial2);
+        tutorialPanel1.SetActive(false);
+        tutorialPanel2.SetActive(returnToTutorial2);
+    }
 
 
     // 메인 화면 → 조작법 1
@@ -43,37 +51,9 @@ public class MainMenuController : MonoBehaviour
     }
 
 
-    // 조작법 2 → 이름 입력 화면
-    public void OpenNamePanel()
+    // 조작법 2 → 이름 입력 Scene
+    public void OpenNameInputScene()
     {
-        tutorialPanel2.SetActive(false);
-        namePanel.SetActive(true);
-    }
-
-
-    // 이름 입력 화면 → 조작법 2
-    public void BackToTutorial2()
-    {
-        namePanel.SetActive(false);
-        tutorialPanel2.SetActive(true);
-    }
-
-
-    // 이름 입력 → 실제 게임 시작
-    public void StartGame()
-    {
-        string playerName = nameInput.text.Trim();
-
-        if (string.IsNullOrEmpty(playerName))
-        {
-            Debug.LogWarning("이름을 입력해 주세요.");
-            nameInput.ActivateInputField();
-            return;
-        }
-
-        PlayerPrefs.SetString("PlayerName", playerName);
-        PlayerPrefs.Save();
-
-        SceneManager.LoadScene(gameSceneName);
+        SceneManager.LoadScene(nameInputSceneName);
     }
 }
