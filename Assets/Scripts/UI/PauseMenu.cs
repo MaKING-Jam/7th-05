@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [DefaultExecutionOrder(-90)]
@@ -11,6 +12,10 @@ public sealed class PauseMenu : MonoBehaviour
     GameManager game;
     GameObject overlay, openButton, dialog;
     Button resume;
+    const string TitleScene = "MainMenu"; // [김유나] 시작 화면 씬
+
+    /// [김유나] 일시정지 창 [설정] 버튼. 설정 창 담당: PauseMenu.SettingsRequested += 설정창열기; (일시정지는 유지된 상태)
+    public static event System.Action SettingsRequested;
     static readonly Color Brown = new Color32(98, 32, 24, 255);
 
     void Awake()
@@ -44,8 +49,9 @@ public sealed class PauseMenu : MonoBehaviour
         var bug = Picture(frame.transform, "Mosquito", mosquito, new Vector2(0, -12), new Vector2(480, 357));
         bug.rectTransform.localScale = new Vector3(-1, 1, 1);
         resume = MakeButton(frame.transform, "이어 하기", redButton, new Vector2(-272, -296), game.Resume);
-        MakeButton(frame.transform, "메인 화면", creamButton, new Vector2(0, -296), game.ReturnToMain);
-        MakeButton(frame.transform, "게임 종료", redButton, new Vector2(272, -296), Quit);
+        // [김유나] Figma 게임 중단 화면: 이어 하기 / 설정 / 시작 화면
+        MakeButton(frame.transform, "설정", creamButton, new Vector2(0, -296), () => SettingsRequested?.Invoke());
+        MakeButton(frame.transform, "시작 화면", redButton, new Vector2(272, -296), GoToTitle);
         overlay.SetActive(false);
         dialog.SetActive(false);
     }
@@ -131,6 +137,13 @@ public sealed class PauseMenu : MonoBehaviour
         var outline = label.gameObject.AddComponent<Outline>();
         outline.effectColor = Brown;
         outline.effectDistance = new Vector2(1, -1) * (size / 16f);
+    }
+
+    /// 시작 화면(MainMenu 씬)으로. 씬이 빌드에 없으면 기존처럼 게임 씬의 메인 상태로
+    void GoToTitle()
+    {
+        game.ReturnToMain(); // 일시정지 풀고 웨이브·아이템 선택 정리
+        if (Application.CanStreamedLevelBeLoaded(TitleScene)) SceneManager.LoadScene(TitleScene);
     }
 
     void Quit()
