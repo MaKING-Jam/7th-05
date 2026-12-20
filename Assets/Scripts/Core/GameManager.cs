@@ -38,6 +38,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] float clearDelay = 1.0f;
     [Tooltip("시간 초과 후 결과 화면까지 대기 시간")]
     [SerializeField] float failDelay = 1.5f;
+    [Tooltip("[김유나] 아이템 고른 뒤 고른 카드만 보여 주는 시간 (초)")]
+    [SerializeField] float pickHoldTime = 1.5f;
     [Tooltip("메인 화면에서 박수 치면 게임 시작")]
     [SerializeField] bool startByClap = true;
     [Tooltip("메인에서 시작 / 결과에서 메인으로 (임시 키)")]
@@ -279,7 +281,8 @@ public class GameManager : MonoBehaviour
     void HandleUpgradeChosen(UpgradeData upgrade)
     {
         if (State != GameState.ItemSelect) return;
-        NextWave();
+        CancelPending();
+        pending = StartCoroutine(After(pickHoldTime, NextWave)); // 고른 카드만 잠깐 보여 주고 다음 웨이브 (일시정지 중엔 멈춤)
     }
 
     // ───────── 내부 흐름 ─────────
@@ -293,6 +296,7 @@ public class GameManager : MonoBehaviour
 
     void NextWave()
     {
+        if (upgradeManager != null) upgradeManager.CancelOffer(); // [김유나] 남겨 둔 고른 카드 정리
         CurrentWave++;
         SetState(GameState.InGame);
         waveManager.StartWave(CurrentWave);
