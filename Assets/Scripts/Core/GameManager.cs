@@ -46,6 +46,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] KeyCode startKey = KeyCode.Return;
     [Tooltip("테스트용: 플레이 누르면 바로 게임 시작")]
     [SerializeField] bool skipMainForTesting = false;
+    [Tooltip("[김유나] 게임 씬이 열리면 바로 1웨이브 (시작 화면·이름 입력은 MainMenu/NameInputScene 이 맡음)")]
+    [SerializeField] bool autoStartOnLoad = true;
 
     public GameState State { get; private set; } = GameState.Main;
     // 정지는 웨이브를 벗어나지 않으므로 StateChanged를 발생시키지 않는다.
@@ -136,7 +138,7 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         ApplyRoots(State);
-        if (skipMainForTesting) StartGame();
+        if (skipMainForTesting || autoStartOnLoad) StartGame();
         else GameEvents.RaiseStateChanged(State, State);
     }
 
