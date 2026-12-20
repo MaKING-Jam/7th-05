@@ -107,7 +107,7 @@ MonoBehaviour:
   attackInterval: 3
   warningDuration: 0.5
   dashSpeed: 6
-  dashDuration: 0.75
+  dashDuration: 0.8333
   handHitRadius: 0.8
   stunDuration: 3
   spriteRenderer: {fileID: 0}
