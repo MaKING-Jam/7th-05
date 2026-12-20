@@ -60,11 +60,33 @@ public class GloveSkin : MonoBehaviour
 
     readonly Dictionary<Component, (SpriteRenderer r, Sprite[] bare)> hands = new Dictionary<Component, (SpriteRenderer, Sprite[])>();
 
+    const float PickScale = 1.3f; // 강화 고르는 화면에선 손을 크게 (카드 위에 올리기 쉽게)
+    float pick = 1f;
+
     void LateUpdate()
     {
         var set = Current();
         Apply(HandRegistry.Left as Component, set);
         Apply(HandRegistry.Right as Component, set);
+
+        if (!GameManager.Paused)
+        {
+            bool selecting = GameManager.Instance && GameManager.Instance.State == GameState.ItemSelect;
+            pick = Mathf.MoveTowards(pick, selecting ? PickScale : 1f, Time.unscaledDeltaTime * 3f);
+        }
+        Enlarge(HandRegistry.Left as Component);
+        Enlarge(HandRegistry.Right as Component);
+    }
+
+    // 손 크기는 PlayerController.Update 가 새로 정함 (일시정지 중엔 안 정함) → 새로 정해졌을 때만 곱해서 겹쳐 커지지 않게
+    readonly Dictionary<Transform, (Vector3 normal, Vector3 shown)> enlarged = new Dictionary<Transform, (Vector3, Vector3)>();
+    void Enlarge(Component hand)
+    {
+        if (!hand) return;
+        var t = hand.transform;
+        var normal = enlarged.TryGetValue(t, out var e) && t.localScale == e.shown ? e.normal : t.localScale;
+        t.localScale = normal * pick;
+        enlarged[t] = (normal, t.localScale);
     }
 
     void Apply(Component hand, Sprite[] set)

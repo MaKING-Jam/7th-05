@@ -217,7 +217,7 @@ public class SfxManager : MonoBehaviour
     void OnClapped(Vector2 _, bool success)
     {
         if (!success) Play("clap_fail");
-        else if (FindObjectOfType<ClapController>() == null) Play("clap");
+        else if (FindObjectOfType<ClapController>() == null) Play("clap", 1.6f); // [김유나] 박수 소리 키움
     }
 
     // 박수로 잡은 건 여기서 한 번에: 1마리 kill, 2마리 이상 multi_kill_2~5
