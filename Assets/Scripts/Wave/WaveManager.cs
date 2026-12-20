@@ -52,10 +52,11 @@ public class WaveManager : MonoBehaviour
     public int SpawnedCount { get; private set; }
     public int AliveCount => alive.Count;
     /// 아직 안 나온 몬스터 포함 남은 수
-    public int RemainingCount => alive.Count + Mathf.Max(0, TotalThisWave - SpawnedCount);
+    public int RemainingCount => alive.Count + pendingSplits.Count + Mathf.Max(0, TotalThisWave - SpawnedCount);
     public IReadOnlyList<GameObject> AliveMonsters => alive;
 
     readonly List<GameObject> alive = new List<GameObject>();
+    readonly List<FruitFlySplit> pendingSplits = new List<FruitFlySplit>();
     Coroutine delayedRoutine;
     int lastReported = -1;
     int bossHpBonus; // 특수 웨이브 재등장 시 대왕 몬스터 체력 추가
@@ -118,6 +119,7 @@ public class WaveManager : MonoBehaviour
     public void StopWave(bool clearMonsters)
     {
         IsRunning = false;
+        CancelSplits();
         if (delayedRoutine != null) StopCoroutine(delayedRoutine);
         delayedRoutine = null;
         if (clearMonsters)
@@ -130,6 +132,7 @@ public class WaveManager : MonoBehaviour
     /// 디버그: 남은 몬스터 즉시 전부 처치 (아직 안 나온 몬스터도)
     public void DebugKillAll()
     {
+        CancelSplits();
         if (delayedRoutine != null) { StopCoroutine(delayedRoutine); delayedRoutine = null; }
         SpawnedCount = TotalThisWave;
         foreach (var m in alive.ToArray())
@@ -138,6 +141,17 @@ public class WaveManager : MonoBehaviour
             GameEvents.RaiseMonsterKilled(m, 0);
             Destroy(m);
         }
+    }
+
+    void CancelSplits()
+    {
+        foreach (var split in pendingSplits)
+        {
+            if (!split) continue;
+            split.enabled = false;
+            Destroy(split.gameObject);
+        }
+        pendingSplits.Clear();
     }
 
     void Update()
@@ -149,9 +163,10 @@ public class WaveManager : MonoBehaviour
         GameEvents.RaiseTimerChanged(Mathf.Max(0f, TimeRemaining), TimeLimit);
 
         alive.RemoveAll(m => m == null); // 이벤트 없이 Destroy 된 몬스터 정리
+        if (pendingSplits.Count > 0) pendingSplits.RemoveAll(split => !split || !split.enabled);
         ReportCount();
 
-        if (SpawnedCount >= TotalThisWave && alive.Count == 0)
+        if (RemainingCount == 0)
         {
             StopWave(false);
             GameEvents.RaiseWaveCleared(CurrentIndex);
@@ -244,10 +259,22 @@ public class WaveManager : MonoBehaviour
 
     void HandleMonsterKilled(GameObject monster, int score)
     {
-        if (!alive.Remove(monster) || !monster || !monsterDeathEffect) return;
+        if (!alive.Remove(monster) || !monster) return;
+        if (monster.TryGetComponent<BigFruitFly>(out var boss) && boss.Split)
+        {
+            pendingSplits.Add(boss.Split);
+            return;
+        }
+        PlayDeathEffect(monster.transform.position, 1f);
+    }
+
+    public void PlayDeathEffect(Vector3 position, float scale)
+    {
+        if (!monsterDeathEffect) return;
 
         // 몬스터가 파괴된 뒤에도 처치 위치에서 이펙트가 끝까지 재생되도록 분리한다.
-        var effect = Instantiate(monsterDeathEffect, monster.transform.position, monsterDeathEffect.transform.rotation);
+        var effect = Instantiate(monsterDeathEffect, position, monsterDeathEffect.transform.rotation);
+        effect.transform.localScale *= scale;
         if (effect.TryGetComponent<ParticleSystemRenderer>(out var renderer))
             renderer.sortingOrder = deathEffectSortingOrder;
     }

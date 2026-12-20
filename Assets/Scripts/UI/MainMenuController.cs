@@ -7,6 +7,7 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private GameObject mainPanel;
 
     [Header("Tutorial Panels")]
+    [SerializeField] private GameObject tutorialPanel0;
     [SerializeField] private GameObject tutorialPanel1;
     [SerializeField] private GameObject tutorialPanel2;
 
@@ -19,39 +20,61 @@ public class MainMenuController : MonoBehaviour
     {
         // Inspector 연결 상태 확인
         if (mainPanel == null ||
+            tutorialPanel0 == null ||
             tutorialPanel1 == null ||
             tutorialPanel2 == null)
         {
             Debug.LogError(
-                "MainMenuController: Panel이 연결되지 않았습니다. Inspector를 확인하세요."
+                "MainMenuController: Panel 연결 오류! Inspector를 확인하세요."
             );
             return;
         }
 
         // 최초에는 메인 화면만 표시
-        mainPanel.SetActive(true);
-        tutorialPanel1.SetActive(false);
-        tutorialPanel2.SetActive(false);
+        ShowPanel(mainPanel);
 
         // [김유나] 이름 입력 화면에서 [이전]으로 돌아오면 조작법 2부터 (NameInputController.BackToTutorial2 가 저장)
         if (PlayerPrefs.GetInt("ReturnToTutorial2", 0) == 1)
         {
             PlayerPrefs.DeleteKey("ReturnToTutorial2");
-            ShowTutorial2();
+            ShowPanel(tutorialPanel2);
         }
 
         Debug.Log("메인 화면 초기화 완료");
     }
 
 
-    // 메인 화면 → 조작법 1
+    // 지정한 패널 하나만 활성화하는 공통 함수
+    private void ShowPanel(GameObject targetPanel)
+    {
+        if (targetPanel == null)
+        {
+            Debug.LogError("ShowPanel: 대상 Panel이 연결되지 않았습니다.");
+            return;
+        }
+
+        mainPanel.SetActive(targetPanel == mainPanel);
+        tutorialPanel0.SetActive(targetPanel == tutorialPanel0);
+        tutorialPanel1.SetActive(targetPanel == tutorialPanel1);
+        tutorialPanel2.SetActive(targetPanel == tutorialPanel2);
+    }
+
+
+    // 메인 화면 → 게임 목표 설명
     public void OpenTutorial()
     {
-        Debug.Log("메인 화면 → 조작법 1");
+        Debug.Log("메인 화면 → 게임 목표 설명");
 
-        mainPanel.SetActive(false);
-        tutorialPanel1.SetActive(true);
-        tutorialPanel2.SetActive(false);
+        ShowPanel(tutorialPanel0);
+    }
+
+
+    // 게임 목표 설명 → 조작법 1
+    public void ShowTutorial1()
+    {
+        Debug.Log("게임 목표 설명 → 조작법 1");
+
+        ShowPanel(tutorialPanel1);
     }
 
 
@@ -60,27 +83,14 @@ public class MainMenuController : MonoBehaviour
     {
         Debug.Log("조작법 1 → 조작법 2");
 
-        mainPanel.SetActive(false);
-        tutorialPanel1.SetActive(false);
-        tutorialPanel2.SetActive(true);
-    }
-
-
-    // 조작법 2 → 조작법 1
-    public void ShowTutorial1()
-    {
-        Debug.Log("조작법 2 → 조작법 1");
-
-        mainPanel.SetActive(false);
-        tutorialPanel1.SetActive(true);
-        tutorialPanel2.SetActive(false);
+        ShowPanel(tutorialPanel2);
     }
 
 
     // 조작법 2 → 이름 입력 Scene
     public void OpenNameInputScene()
     {
-        Debug.Log("이름 입력 Scene으로 이동");
+        Debug.Log("조작법 2 → 이름 입력 Scene");
 
         if (string.IsNullOrEmpty(nameInputSceneName))
         {
@@ -103,13 +113,29 @@ public class MainMenuController : MonoBehaviour
     }
 
 
-    // 메인 화면으로 돌아가기
+    // 게임 목표 설명 → 메인 화면
     public void ReturnToMainMenu()
     {
-        Debug.Log("메인 화면으로 돌아가기");
+        Debug.Log("게임 목표 설명 → 메인 화면");
 
-        mainPanel.SetActive(true);
-        tutorialPanel1.SetActive(false);
-        tutorialPanel2.SetActive(false);
+        ShowPanel(mainPanel);
+    }
+
+
+    // 조작법 1 → 게임 목표 설명
+    public void ShowTutorial0()
+    {
+        Debug.Log("조작법 1 → 게임 목표 설명");
+
+        ShowPanel(tutorialPanel0);
+    }
+
+
+    // 조작법 2 → 조작법 1
+    public void ReturnToTutorial1()
+    {
+        Debug.Log("조작법 2 → 조작법 1");
+
+        ShowPanel(tutorialPanel1);
     }
 }

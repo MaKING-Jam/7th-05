@@ -1,41 +1,25 @@
 using UnityEngine;
 
-public class BigFruitFly : MonsterBase
+public class BigFruitFly : BreedingFly
 {
-    [Header("Breeding Settings")]
-    [SerializeField] private float breedingInterval = 10f;
-
     [Header("Initial Spawn Settings")]
     [SerializeField] private int initialFlyCount = 3;
     [SerializeField] private FruitFly fruitFlyPrefab;
 
-    private float breedingTimer = 0f;
+    protected override bool CanBreed => fruitFlyPrefab != null;
+    protected override bool PauseBreedingWhenLocked => true;
+
+    private Vector3 normalScale;
 
     protected override void Awake()
     {
         base.Awake();
+        normalScale = transform.lossyScale;
 
         // [김유나] 머리 위 체력바
         if (GetComponent<BossHealthBar>() == null) gameObject.AddComponent<BossHealthBar>();
 
         SpawnInitialFlies();
-    }
-
-    protected override void Update()
-    {
-        base.Update();
-
-        if (IsDead || MonsterStatus.IsLocked(gameObject))
-            return;
-
-        // 대왕초파리는 10초마다 계속 번식
-        breedingTimer += Time.deltaTime;
-
-        if (breedingTimer >= breedingInterval)
-        {
-            breedingTimer = 0f;
-            Breed();
-        }
     }
 
     // 보스 등장 시 일반 초파리 3마리 생성
@@ -65,53 +49,27 @@ public class BigFruitFly : MonsterBase
 
     // 10초마다 초파리 1마리 생성
     // 생성된 초파리는 번식 불가, 점수 0점
-    private void Breed()
+    protected override FruitFly CreateOffspring(Vector3 position, Vector3 normalScale)
     {
-        if (fruitFlyPrefab == null)
-            return;
-
-        Vector3 spawnPosition = transform.position
-            + (Vector3)(Random.insideUnitCircle * 0.3f);
-
-        FruitFly child = Instantiate(
-            fruitFlyPrefab,
-            spawnPosition,
-            Quaternion.identity
-        );
-
+        var child = Instantiate(fruitFlyPrefab, position, Quaternion.identity);
         child.InitializeSpecialOffspring(0);
-
-        GameEvents.RaiseMonsterSpawned(child.gameObject);
+        return child;
     }
 
-    // 대왕초파리 사망 시 일반 초파리 5마리로 분열
-    // 생성된 초파리는 일반 초파리와 동일하게 동작
+
+    public FruitFlySplit Split { get; private set; }
+
     protected override void Die()
     {
-        if (IsDead)
-            return;
+        if (IsDead) return;
 
-        if (fruitFlyPrefab != null)
+        // 처치 이벤트는 박수 판정 안에서 즉시 보낸다. 분열 연출에는 충돌체가 없다.
+        if (fruitFlyPrefab && TryGetComponent<SpriteRenderer>(out var body))
         {
-            for (int i = 0; i < 5; i++)
-            {
-                Vector3 spawnPosition = transform.position
-                    + (Vector3)(Random.insideUnitCircle * 0.5f);
-
-                FruitFly child = Instantiate(
-                    fruitFlyPrefab,
-                    spawnPosition,
-                    Quaternion.identity
-                );
-
-                GameEvents.RaiseMonsterSpawned(child.gameObject);
-            }
+            var visual = new GameObject("Big Fruit Fly Split");
+            Split = visual.AddComponent<FruitFlySplit>();
+            Split.Begin(body, fruitFlyPrefab, normalScale);
         }
-        else
-        {
-            Debug.LogWarning("일반 초파리 Prefab이 연결되지 않았습니다.");
-        }
-
         base.Die();
     }
 }

@@ -2569,9 +2569,9 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294962790
-  m_fontColor: {r: 0.22327036, g: 1, b: 0.44313762, a: 1}
+  m_fontColor: {r: 0, g: 0.64779866, b: 0.18399021, a: 1}
   m_enableVertexGradient: 0
-  m_colorMode: 3
+  m_colorMode: 0
   m_fontColorGradient:
     topLeft: {r: 1, g: 1, b: 1, a: 1}
     topRight: {r: 1, g: 1, b: 1, a: 1}
@@ -2609,7 +2609,7 @@ MonoBehaviour:
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
   m_enableExtraPadding: 0
-  checkPaddingRequired: 0
+  checkPaddingRequired: 1
   m_isRichText: 1
   m_parseCtrlCharacters: 1
   m_isOrthographic: 1
@@ -2667,7 +2667,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   worldCamera: {fileID: 1894528317}
   scoreText: {fileID: 826815615}
-  minimumDisplayedCombo: 5
+  minimumDisplayedCombo: 3
   cameraStrength: 0.2
   scoreStrength: 12
   duration: 0.25
@@ -2979,6 +2979,8 @@ MonoBehaviour:
   creamButton: {fileID: 21300000, guid: 7ba48b50068b2544682e344ed6f8ab70, type: 3}
   mosquito: {fileID: 21300000, guid: 9f03968d6b5784c41902a3180847c998, type: 3}
   font: {fileID: 12800000, guid: 9e55245485e07ee4db123fc298761fd0, type: 3}
+  pauseButtonSprite: {fileID: 21300000, guid: bc05c6f6e16a0c149ae9cdc5c3260e01, type: 3}
+  pauseButtonPosition: {x: -135, y: -97.8}
 --- !u!1 &949945013
 GameObject:
   m_ObjectHideFlags: 0
