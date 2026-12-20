@@ -83,7 +83,13 @@ public sealed class MaxEffectPopup : MonoBehaviour
         imageRect.offsetMin = imageRect.offsetMax = Vector2.zero;
         fallbackTitle = CreateText("FallbackTitle", font, 200f, .24f, .76f);
         fallbackTitle.fontStyle = FontStyles.Bold;
-        description = CreateText("Description", font, 64f, .02f, .24f);
+        description = CreateText("Description", font, 64f, .02f, .5f);
+        description.alignment = TextAlignmentOptions.Top;
+        description.faceColor = Color.white;
+        description.fontMaterial.EnableKeyword("OUTLINE_ON");
+        description.outlineColor = Color.white;
+        description.outlineWidth = 0.38f;
+        description.UpdateMeshPadding();
         sound = gameObject.AddComponent<AudioSource>();
         sound.playOnAwake = false;
         sound.spatialBlend = 0f;
@@ -104,8 +110,19 @@ public sealed class MaxEffectPopup : MonoBehaviour
         label.enableWordWrapping = true;
         label.enableAutoSizing = false;
         label.fontSize = size;
-        label.color = Color.black;
+        label.color = Color.white;
         return label;
+    }
+
+    void PositionDescription(Vector2 titleArea)
+    {
+        const float gap = -6f;
+        // 이미지 비율을 유지하면서 생기는 위아래 여백은 제외한다.
+        var sprite = titleImage.sprite;
+        float height = sprite
+            ? Mathf.Min(titleArea.y, titleArea.x * sprite.rect.height / sprite.rect.width)
+            : fallbackTitle.GetPreferredValues(fallbackTitle.text, fallbackTitle.rectTransform.rect.width, Mathf.Infinity).y;
+        description.rectTransform.offsetMax = new Vector2(0f, -height * .5f - gap);
     }
 
     IEnumerator Play()
@@ -122,8 +139,15 @@ public sealed class MaxEffectPopup : MonoBehaviour
             if (upgrade.maxEffectSound) sound.PlayOneShot(upgrade.maxEffectSound);
 
             float start = Time.time;
+            Vector2 lastSize = Vector2.zero;
             while (Time.time - start < Duration)
             {
+                Vector2 size = titleImage.rectTransform.rect.size;
+                if (size != lastSize)
+                {
+                    PositionDescription(size);
+                    lastSize = size;
+                }
                 group.alpha = 1f - (Time.time - start) / Duration;
                 yield return null;
             }
