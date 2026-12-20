@@ -229,7 +229,7 @@ public class MaxLevelEffects : MonoBehaviour
         if (caffeineTimer > 0f) caffeineTimer -= Time.deltaTime;
         handScale = Mathf.MoveTowards(handScale, TargetHandScale, (GiantHandScale - 1f) / HandScaleBlendTime * Time.deltaTime);
 
-        if (Input.GetKeyDown(KeyCode.M) && UpgradeManager.Instance != null
+        if (DebugFlags.Enabled && Input.GetKeyDown(KeyCode.M) && UpgradeManager.Instance != null
             && GameManager.Instance != null && GameManager.Instance.State == GameState.InGame)
         {
             UpgradeManager.Instance.DebugMaxAllStats();

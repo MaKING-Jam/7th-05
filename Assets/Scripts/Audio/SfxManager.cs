@@ -164,7 +164,7 @@ public class SfxManager : MonoBehaviour
 
     void Update()
     {
-        if (!Input.GetKeyDown(KeyCode.F4)) return;
+        if (!DebugFlags.Enabled || !Input.GetKeyDown(KeyCode.F4)) return;
         Set = Sets[(System.Array.IndexOf(Sets, Set) + 1) % Sets.Length];
         LogSet();
         Play("clap");

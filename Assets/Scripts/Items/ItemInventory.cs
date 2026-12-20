@@ -120,7 +120,7 @@ public class ItemInventory : MonoBehaviour
     void Update()
     {
         if (GameManager.Paused) return;
-        if (!debugKeys || !IsInGame()) return;
+        if (!debugKeys || !DebugFlags.Enabled || !IsInGame()) return;
         Vector2 p = HandRegistry.Midpoint(PlayCenter());
         if (Input.GetKeyDown(KeyCode.T)) Spawn(ConsumableType.Trap, p);
         if (Input.GetKeyDown(KeyCode.Y)) Spawn(ConsumableType.Web, p);

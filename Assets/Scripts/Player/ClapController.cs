@@ -79,7 +79,7 @@ public class ClapController : MonoBehaviour
     private void Update()
     {
         if (GameManager.Paused) return;
-        if (soloTestClapKey != KeyCode.None && Input.GetKeyDown(soloTestClapKey))
+        if (DebugFlags.Enabled && soloTestClapKey != KeyCode.None && Input.GetKeyDown(soloTestClapKey))
         {
             HandleP1Clap();
             HandleP2Clap();

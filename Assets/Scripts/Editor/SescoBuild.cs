@@ -6,27 +6,39 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
-/// Sesco → 3. WebGL 빌드
-/// itch.io 업로드용 설정(압축 끔 = 어느 서버에서도 실행됨)으로 Builds/WebGL 에 빌드.
+/// Sesco → 3. WebGL 빌드 (디버그 있음: Builds/WebGL, 디버그 없음: Builds/WebGL_NoDebug)
+/// itch.io 업로드용 설정(압축 끔 = 어느 서버에서도 실행됨).
+/// 디버그 없음 빌드는 SESCO_NO_DEBUG 를 켜서 DebugFlags.Enabled 가 false (디버그 키·HUD 전부 꺼짐).
 /// 결과 폴더 안의 파일들(index.html, Build, TemplateData)을 바로 zip 하면 됨 (폴더째 X).
 /// </summary>
 public static class SescoBuild
 {
-    const string GameScenePath = "Assets/Scenes/GameScene.unity";
-    const string OutputDir = "Builds/WebGL";
-
-    [MenuItem("Sesco/3. WebGL 빌드 (itch.io 용)")]
-    public static void BuildWebGL()
+    // 시작 화면 → 이름 입력 → 게임 순서 (첫 씬이 시작 씬)
+    static readonly string[] ScenePaths =
     {
-        if (!File.Exists(GameScenePath))
+        "Assets/Scenes/MainMenu.unity",
+        "Assets/Scenes/NameInputScene.unity",
+        "Assets/Scenes/GameScene.unity",
+    };
+
+    [MenuItem("Sesco/3. WebGL 빌드 (itch.io 용, 디버그 있음)")]
+    public static void BuildWebGL() => Build("Builds/WebGL", false);
+
+    [MenuItem("Sesco/4. WebGL 빌드 (itch.io 용, 디버그 없음)")]
+    public static void BuildWebGLNoDebug() => Build("Builds/WebGL_NoDebug", true);
+
+    static void Build(string OutputDir, bool noDebug)
+    {
+        var missing = ScenePaths.Where(p => !File.Exists(p)).ToArray();
+        if (missing.Length > 0)
         {
-            EditorUtility.DisplayDialog("WebGL 빌드", GameScenePath + " 가 없어요.", "확인");
+            EditorUtility.DisplayDialog("WebGL 빌드", string.Join("\n", missing) + " 가 없어요.", "확인");
             return;
         }
 
-        // 빌드 씬: GameScene 을 맨 앞에
-        var scenes = EditorBuildSettings.scenes.Where(s => s.path != GameScenePath).ToList();
-        scenes.Insert(0, new EditorBuildSettingsScene(GameScenePath, true));
+        // 빌드 씬: 위 순서를 맨 앞에
+        var scenes = ScenePaths.Select(p => new EditorBuildSettingsScene(p, true)).ToList();
+        scenes.AddRange(EditorBuildSettings.scenes.Where(s => !ScenePaths.Contains(s.path)));
         EditorBuildSettings.scenes = scenes.ToArray();
 
         // itch.io 호환: 압축 끔 (서버 헤더 설정 없이 실행)
@@ -49,10 +61,11 @@ public static class SescoBuild
 
         var options = new BuildPlayerOptions
         {
-            scenes = new[] { GameScenePath },
+            scenes = ScenePaths,
             locationPathName = OutputDir,
             target = BuildTarget.WebGL,
             options = BuildOptions.None,
+            extraScriptingDefines = noDebug ? new[] { "SESCO_NO_DEBUG" } : null,
         };
 
         var report = BuildPipeline.BuildPlayer(options);
