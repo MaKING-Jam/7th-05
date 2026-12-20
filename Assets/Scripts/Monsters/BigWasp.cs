@@ -6,7 +6,7 @@ public class BigWasp : MonsterBase
     [SerializeField] private float attackInterval = 3f;
     [SerializeField] private float warningDuration = 0.5f;
     [SerializeField] private float dashSpeed = 6f;
-    [SerializeField] private float dashDuration = 0.5f;
+    [SerializeField] private float dashDuration = 0.8333f; // [김유나] 이동 거리 = 속도 6 × 시간 = 5 (원래 3)
     [SerializeField] private float handHitRadius = 0.5f;
     [SerializeField] private float stunDuration = 3f;
 
